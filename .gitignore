@@ -9,13 +9,12 @@ dist/
 *.exe
 
 # Copies du socle faites par npm run build (la source est shared/lib)
-edge-*/lib/
+widgets/*/edge-*/lib/
 hub/ui/hub.js
 hub/ui/i18n.js
 hub/ui/i18n-en.js
 
 # Réglages locaux, secrets, journaux
-.claude/
 .env
 *.log
 discord.json

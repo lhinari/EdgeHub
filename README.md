@@ -77,12 +77,30 @@ You need Node.js 20+, Python 3 (for the simulator) and Rust with the Tauri 2 pre
 ```
 npm install
 npm run validate       # checks every widget with the iCUE widget CLI
-npm run package        # builds the .icuewidget files
+npm run package        # builds dist/edge-*.icuewidget
 cd hub/src-tauri
 npx tauri build        # builds the Windows installer
 ```
 
-Shared code lives in `shared/lib/` and is copied into each widget by `npm run build`: edit `shared/`, never the copies. Widget icons come from `scripts/icons.mjs` (`npm run icons`).
+Each widget lives in `widgets/<category>/edge-<name>/`. Shared code lives in `shared/lib/` and is copied into each widget by `npm run build`: edit `shared/`, never the copies. To add a widget, create its folder in the right category: the scripts and the installer pick it up on their own. Widget icons come from `scripts/icons.mjs` (`npm run icons`).
+
+## Project structure
+
+```
+widgets/
+├── audio/          Wave Link mixer, Wave Link compact, Music
+├── creative/       Reference, Palette, Commissions, Stopwatch
+├── gaming/         Games (Steam), Warframe
+├── productivity/   Clock, Weather, Calendar, List, Timer
+├── social/         Discord
+├── streaming/      Scenes, Chat, Events, Actions, Avatar, Next stream
+└── system/         My PC, Graphs
+hub/                Edge Hub (Rust + Tauri 2) and its settings window
+shared/lib/         code shared by every widget
+scripts/            build, packaging, icons, simulator server
+index.html          the simulator
+```
+
 
 ## Privacy
 

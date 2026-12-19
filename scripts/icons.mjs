@@ -3,6 +3,9 @@
 // Écrit resources/app-icon.svg (couleur : Hub, simulateur, boutique) et resources/icon.svg (blanc : liste d'iCUE).
 // Les PNG de la boutique (icon.png, icon@2x.png) se font ensuite avec : node scripts/icons-png.mjs
 import { writeFileSync } from 'node:fs';
+import { ROOT, widgets } from './widgets.mjs';
+process.chdir(ROOT);
+const DIRS = Object.fromEntries(widgets().map(w => [w.name, w.dir]));
 
 const W = '#fff';
 const s = (d, c = W, w = 2) => `<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
@@ -59,7 +62,9 @@ for (const [k, [top, bottom, art]] of Object.entries(ICONS)) {
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120"><defs><linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${top}"/><stop offset="1" stop-color="${bottom}"/></linearGradient></defs>` +
     `<rect width="120" height="120" rx="27" fill="url(#bg)"/><rect x=".75" y=".75" width="118.5" height="118.5" rx="26.3" fill="none" stroke="rgba(255,255,255,.18)" stroke-width="1.5"/>` +
     `<g transform="translate(24 24) scale(3)">${art}</g></svg>\n`;
-  writeFileSync(`edge-${k}/resources/app-icon.svg`, svg);
-  writeFileSync(`edge-${k}/resources/icon.svg`, `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120"><mask id="m"><g transform="translate(4 4) scale(4.667)">${mono(k, art)}</g></mask><rect width="120" height="120" fill="#fff" mask="url(#m)"/></svg>\n`);
+  const dir = DIRS[`edge-${k}`];
+  if (!dir) throw new Error('widget introuvable : edge-' + k);
+  writeFileSync(`${dir}/resources/app-icon.svg`, svg);
+  writeFileSync(`${dir}/resources/icon.svg`, `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120"><mask id="m"><g transform="translate(4 4) scale(4.667)">${mono(k, art)}</g></mask><rect width="120" height="120" fill="#fff" mask="url(#m)"/></svg>\n`);
 }
 console.log(Object.keys(ICONS).length + ' icônes écrites');

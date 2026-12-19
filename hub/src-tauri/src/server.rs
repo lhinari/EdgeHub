@@ -653,7 +653,16 @@ fn file_for(hub: &Hub, path: &str) -> Option<PathBuf> {
     if !valid {
         return None;
     }
-    inside(&hub.widgets_dir.join(w), if file.is_empty() { "index.html" } else { file })
+    inside(&widget_dir(&hub.widgets_dir, w)?, if file.is_empty() { "index.html" } else { file })
+}
+
+/// Dossier d'un widget : <widgets>/edge-x une fois installé, <widgets>/<catégorie>/edge-x dans le dépôt.
+fn widget_dir(root: &Path, w: &str) -> Option<PathBuf> {
+    let flat = root.join(w);
+    if flat.join("manifest.json").is_file() {
+        return Some(flat);
+    }
+    std::fs::read_dir(root).ok()?.flatten().map(|e| e.path().join(w)).find(|p| p.join("manifest.json").is_file())
 }
 
 async fn handle(hub: Arc<Hub>, ws: Result<WebSocketUpgrade, WebSocketUpgradeRejection>, req: Request) -> Response {

@@ -15,6 +15,15 @@ for item in args.extra:
     if name and path and name.replace('-', '').isalnum():
         EXTRA[name] = os.path.abspath(path)
 
+# Widgets du dépôt : widgets/<catégorie>/edge-<nom>/, servis sur /edge-<nom>/ comme dans le Hub.
+WIDGETS = {}
+for cat in sorted(os.listdir(os.path.join(ROOT, 'widgets'))):
+    base = os.path.join(ROOT, 'widgets', cat)
+    if os.path.isdir(base):
+        for name in os.listdir(base):
+            if name.startswith('edge-') and os.path.isfile(os.path.join(base, name, 'manifest.json')):
+                WIDGETS[name] = os.path.join(base, name)
+
 
 class H(http.server.SimpleHTTPRequestHandler):
     def end_headers(self):
@@ -34,9 +43,10 @@ class H(http.server.SimpleHTTPRequestHandler):
 
     def translate_path(self, path):
         parts = path.split('?')[0].split('#')[0].split('/')
-        if len(parts) > 2 and parts[1] in EXTRA:
+        where = EXTRA.get(parts[1]) or WIDGETS.get(parts[1]) if len(parts) > 2 else None
+        if where:
             rest = [p for p in parts[2:] if p not in ('', '.', '..')]
-            return os.path.join(EXTRA[parts[1]], *rest)
+            return os.path.join(where, *rest)
         return super().translate_path(path)
 
 

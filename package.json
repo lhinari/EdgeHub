@@ -5,8 +5,8 @@
   "description": "Edge Hub: touch widgets for the Corsair XENEON EDGE, set up from one Windows app.",
   "scripts": {
     "build": "node scripts/build.mjs",
-    "validate": "npm run build && icuewidget validate edge-music && icuewidget validate edge-mixer && icuewidget validate edge-compact && icuewidget validate edge-clock && icuewidget validate edge-pc && icuewidget validate edge-timer && icuewidget validate edge-tasks && icuewidget validate edge-nextlive && icuewidget validate edge-weather && icuewidget validate edge-warframe && icuewidget validate edge-scenes && icuewidget validate edge-chat && icuewidget validate edge-alerts && icuewidget validate edge-actions && icuewidget validate edge-avatar && icuewidget validate edge-palette && icuewidget validate edge-reference && icuewidget validate edge-commissions && icuewidget validate edge-steam && icuewidget validate edge-chrono && icuewidget validate edge-discord && icuewidget validate edge-graph && icuewidget validate edge-agenda",
-    "package": "npm run build && icuewidget package edge-music && icuewidget package edge-mixer && icuewidget package edge-compact && icuewidget package edge-clock && icuewidget package edge-pc && icuewidget package edge-timer && icuewidget package edge-tasks && icuewidget package edge-nextlive && icuewidget package edge-weather && icuewidget package edge-warframe && icuewidget package edge-scenes && icuewidget package edge-chat && icuewidget package edge-alerts && icuewidget package edge-actions && icuewidget package edge-avatar && icuewidget package edge-palette && icuewidget package edge-reference && icuewidget package edge-commissions && icuewidget package edge-steam && icuewidget package edge-chrono && icuewidget package edge-discord && icuewidget package edge-graph && icuewidget package edge-agenda",
+    "validate": "npm run build && node scripts/widgets-cli.mjs validate",
+    "package": "npm run build && node scripts/widgets-cli.mjs package",
     "icons": "node scripts/icons.mjs && node scripts/icons-png.mjs",
     "preview": "python scripts/apercu.py"
   },

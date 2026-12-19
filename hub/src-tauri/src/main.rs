@@ -67,7 +67,7 @@ fn open_ui(app: &AppHandle) {
 fn dirs(app: &AppHandle) -> (PathBuf, PathBuf) {
     if cfg!(debug_assertions) {
         let here = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
-        return (here.join("..").join("ui"), here.join("..").join(".."));
+        return (here.join("..").join("ui"), here.join("..").join("..").join("widgets"));
     }
     if let Ok(res) = app.path().resource_dir() {
         if res.join("ui").join("index.html").is_file() {
@@ -75,7 +75,7 @@ fn dirs(app: &AppHandle) -> (PathBuf, PathBuf) {
         }
     }
     let here = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
-    (here.join("..").join("ui"), here.join("..").join(".."))
+    (here.join("..").join("ui"), here.join("..").join("..").join("widgets"))
 }
 
 fn main() {
