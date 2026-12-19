@@ -1,0 +1,16 @@
+/* Edge Chat : messages empilés, les plus récents en bas. */
+:root { --chat: 1; }
+.head { margin-bottom: 12px; }
+.list { flex: 1; min-height: 0; overflow-y: auto; scrollbar-width: none; display: flex; flex-direction: column; gap: 6px; }
+.list::-webkit-scrollbar { display: none; }
+.list > :first-child { margin-top: auto; }
+.line { font-size: max(21px, calc(var(--t1) * 1.08 * var(--chat))); line-height: 1.35; padding: 6px 12px; border-radius: 14px; overflow-wrap: anywhere; animation: arrive .35s ease-out; }
+.line b { font-weight: 700; margin-right: 10px; }
+.line.hl { background: color-mix(in srgb, var(--accent) 22%, transparent); }
+.line .badge { width: 22px; height: 22px; vertical-align: -3px; margin-right: 6px; border-radius: 4px; display: inline; background: none; }
+.line .emote { height: 1.6em; vertical-align: -.4em; margin: 0 2px; }
+@keyframes arrive { from { opacity: 0; transform: translateY(8px); } }
+.down { position: absolute; left: 50%; bottom: 22px; transform: translateX(-50%); background: var(--accent); color: var(--on-accent); box-shadow: var(--shadow); }
+.down[hidden] { display: none; }
+@container screen (max-height: 430px) { .head { margin-bottom: 6px; } }
+@container screen (max-height: 430px) and (max-width: 1000px) { .head { display: none; } }

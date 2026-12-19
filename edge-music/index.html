@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>'Edge Music'</title>
+  <link rel="icon" type="image/svg+xml" href="resources/icon.svg" />
+  <meta name="x-icue-property" content="hubName" data-label="tr('Name in the Hub')" data-type="textfield" data-default="'Music'" />
+  <meta name="x-icue-property" content="demoMode" data-label="tr('Demo mode')" data-type="switch" data-default="false" />
+  <script type="application/json" id="x-icue-groups">
+  [{ "title": "tr('Widget')", "properties": ["hubName", "demoMode"] }]
+  </script>
+  <link rel="stylesheet" href="lib/apple.css" />
+  <link rel="stylesheet" href="styles/widget.css" />
+</head>
+<body>
+<div class="screen" id="screen">
+  <div class="wall"></div><div class="art-wall" id="artWall"></div>
+  <main class="card">
+    <div class="art" id="artBox"><img id="art" alt="" hidden="" /><span class="note" id="note"></span></div>
+    <div class="info" aria-live="polite">
+      <div class="top"><span class="state" id="state">Rien en lecture</span></div>
+      <p class="title" id="title">Rien en lecture</p>
+      <p class="artist" id="artist"></p>
+      <p class="album" id="album"></p>
+      <div class="ctl">
+        <button class="round" id="prev" aria-label="Titre précédent"></button>
+        <button class="round main" id="play" aria-label="Lecture"></button>
+        <button class="round" id="next" aria-label="Titre suivant"></button>
+      </div>
+    </div>
+  </main>
+</div>
+<script src="lib/i18n-en.js"></script>
+<script src="lib/i18n.js"></script>
+<script src="lib/core.js"></script>
+<script src="lib/hub.js"></script>
+<script src="scripts/widget.js"></script>
+</body>
+</html>

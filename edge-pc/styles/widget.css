@@ -1,0 +1,42 @@
+/* Edge Mon PC : anneaux (ou barres) de capteurs. */
+.gauges { flex: 1; min-height: 0; display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 18px; align-items: center; }
+.gauge { --k: 0; position: relative; display: grid; justify-items: center; align-content: center; gap: 10px; min-width: 0; min-height: 0; height: 100%; }
+.ring { width: min(100%, 58cqh, 260px); aspect-ratio: 1; transform: rotate(-90deg); grid-area: 1 / 1; }
+.ring circle { fill: none; stroke-width: 11; }
+.ring .bg { stroke: var(--fill2); }
+.ring .fg { stroke: var(--accent); stroke-dasharray: calc(var(--k) * 100) 100; transition: stroke-dasharray .6s ease; }
+.hot .ring .fg, .hot .bar i { stroke: var(--red); background: var(--red); }
+.val { grid-area: 1 / 1; align-self: center; text-align: center; line-height: 1.05; }
+.val b { display: block; font-size: var(--t4); font-weight: var(--w-bold); }
+.val small { font-size: var(--t1); color: var(--ink2); font-weight: 600; }
+.noring .ring .fg { stroke: transparent; }
+.lab { text-align: center; max-width: 100%; }
+.lab b, .lab span { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: var(--t1); }
+.lab b { font-weight: 650; } .lab span { color: var(--ink2); }
+.bar { display: none; }
+
+/* Barres : une ligne par capteur. */
+.gauges.bars { grid-auto-flow: row; grid-auto-rows: 1fr; grid-auto-columns: auto; }
+.bars .gauge { grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto auto; align-content: center; justify-items: stretch; column-gap: 16px; row-gap: 8px; }
+.bars .ring { display: none; }
+.bars .lab { grid-area: 1 / 1; text-align: left; display: flex; gap: 10px; align-items: baseline; }
+.bars .lab span { flex: 1; }
+.bars .val { grid-area: 1 / 2; text-align: right; display: flex; gap: 6px; align-items: baseline; }
+.bars .val b { font-size: var(--t3); }
+.bars .bar { display: block; grid-area: 2 / 1 / 3 / 3; height: 22px; border-radius: 11px; background: var(--fill2); overflow: hidden; }
+.bars .bar i { display: block; height: 100%; width: calc(var(--k) * 100%); background: var(--accent); border-radius: inherit; transition: width .6s ease; }
+
+/* Petite hauteur : pas d'en-tête, anneaux plus serrés, crédit en coin. */
+@container screen (max-height: 430px) {
+  .head { margin-bottom: 8px; min-height: 0; }
+  .head .badge { width: 36px; height: 36px; } .head .badge svg { width: 22px; height: 22px; }
+  .ring { width: min(100%, 52cqh); }
+  .val b { font-size: var(--t3); }
+  .lab span { display: none; }
+}
+/* Verticale : deux colonnes, ou une liste quand c'est très haut. */
+@container screen (orientation: portrait) {
+  .gauges.rings { grid-auto-flow: row; grid-template-columns: 1fr 1fr; grid-auto-columns: auto; }
+  .ring { width: min(100%, 24cqh, 260px); }
+}
+@container screen (orientation: portrait) and (min-height: 1500px) { .gauges.rings { grid-template-columns: 1fr; } .ring { width: min(80%, 15cqh); } }

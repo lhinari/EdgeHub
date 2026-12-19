@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>'Edge Scenes'</title>
+  <link rel="icon" type="image/svg+xml" href="resources/icon.svg" />
+  <meta name="x-icue-property" content="hubName" data-label="tr('Name in the Hub')" data-type="textfield" data-default="'Scenes'" />
+  <meta name="x-icue-property" content="demoMode" data-label="tr('Demo mode')" data-type="switch" data-default="false" />
+  <script type="application/json" id="x-icue-groups">
+  [{ "title": "tr('Widget')", "properties": ["hubName","demoMode"] }]
+  </script>
+  <link rel="stylesheet" href="lib/apple.css" />
+  <link rel="stylesheet" href="styles/widget.css" />
+</head>
+<body>
+<div class="screen" id="screen">
+  <div class="wall"></div>
+  <main class="card">
+    <div class="head"><span class="badge" id="badge"></span><b>Scènes</b><span class="dot" id="dot"></span><span class="sub" id="sub"></span><span class="grow"></span>
+      <span class="state" id="liveChip"><i></i><span id="liveTxt">HORS LIGNE</span></span><span class="state rec" id="recChip"><i></i>REC</span></div>
+    <div class="tiles" id="grid"></div>
+    <div class="ctl" id="ctl">
+      <button class="chip big" id="bLive"></button>
+      <button class="chip" id="bRec"></button>
+      <button class="chip" id="bClip">Clip</button>
+      <button class="chip" id="bShot">Capture</button>
+    </div>
+  </main>
+</div>
+<script src="lib/i18n-en.js"></script>
+<script src="lib/i18n.js"></script>
+<script src="lib/core.js"></script>
+<script src="lib/hub.js"></script>
+<script src="lib/meld.js"></script>
+<script src="scripts/widget.js"></script>
+</body>
+</html>

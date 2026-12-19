@@ -1,0 +1,22 @@
+/* Edge Agenda : rendez-vous groupés par jour ; en grand, les jours en colonnes. */
+.days { flex: 1; min-height: 0; overflow-y: auto; scrollbar-width: none; display: flex; flex-direction: column; gap: 16px; }
+.days::-webkit-scrollbar { display: none; }
+.day { display: grid; gap: 8px; align-content: start; min-width: 0; }
+.day h3 { margin: 0; font-size: var(--t1); font-weight: 650; color: var(--ink2); }
+.day:first-child h3 { color: var(--ink); }
+.ev { --c: var(--accent); display: flex; align-items: center; gap: 14px; min-height: 64px; padding: 8px 16px 8px 10px; border-radius: var(--r-in); background: var(--tile); box-shadow: inset 0 0 0 1px var(--line); min-width: 0; }
+.ev .bar { width: 6px; align-self: stretch; border-radius: 3px; background: var(--c); flex: none; }
+.ev .when { flex: none; min-width: 4.2ch; font-size: var(--t2); font-weight: 600; }
+.what { min-width: 0; display: grid; }
+.what b { font-size: var(--t2); font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.what span { font-size: var(--t1); color: var(--ink2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ev.now { box-shadow: inset 0 0 0 2px var(--c); }
+.head .sub.err { color: var(--red); }
+
+/* Large : un jour par colonne. */
+@container screen (min-width: 1600px) and (orientation: landscape) {
+  .days { flex-direction: row; overflow-x: auto; } .day { flex: 1 0 0; min-width: 300px; overflow-y: auto; scrollbar-width: none; }
+}
+@container screen (max-height: 430px) {
+  .head { margin-bottom: 10px; } .days { gap: 10px; } .ev { min-height: 60px; padding: 6px 14px 6px 10px; } .what span { display: none; }
+}

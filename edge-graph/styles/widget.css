@@ -1,0 +1,21 @@
+/* Edge Courbes : une carte par capteur, valeur en grand et courbe des dernières minutes. */
+.plots { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(var(--cols, 2), minmax(0, 1fr)); grid-auto-rows: minmax(0, 1fr); gap: 12px; }
+.plot { --c: var(--accent); position: relative; border-radius: var(--r-in); background: var(--tile); box-shadow: inset 0 0 0 1px var(--line); padding: 14px 18px 10px; display: flex; flex-direction: column; min-width: 0; min-height: 0; overflow: hidden; }
+.plot.c1 { --c: #BF5AF2; } .plot.c2 { --c: #64D2FF; } .plot.c3 { --c: #FFD60A; }
+.plot.hot { --c: var(--red); }
+.top { display: flex; align-items: flex-start; gap: 12px; }
+.lab { flex: 1; min-width: 0; display: grid; }
+.lab b { font-size: var(--t1); font-weight: 650; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.lab span { font-size: var(--t1); color: var(--ink2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.val { flex: none; white-space: nowrap; } .val b { font-size: var(--t4); font-weight: 600; line-height: 1; } .val small { font-size: var(--t1); color: var(--ink2); margin-left: 4px; }
+.chart { flex: 1; min-height: 30px; width: 100%; margin-top: 8px; overflow: visible; }
+.chart .line { fill: none; stroke: var(--c); stroke-width: 3; vector-effect: non-scaling-stroke; stroke-linejoin: round; stroke-linecap: round; }
+.chart .area { fill: var(--c); opacity: .18; }
+.foot { font-size: var(--t1); color: var(--ink3); margin-top: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.plots > .empty { grid-column: 1 / -1; grid-row: 1 / -1; }
+
+@container screen (max-height: 430px) {
+  .head { display: none; }
+  .plots { gap: 8px; } .plot { padding: 10px 14px 8px; }
+  .foot, .lab span { display: none; } .val b { font-size: var(--t3); }
+}

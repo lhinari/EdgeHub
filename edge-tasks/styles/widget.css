@@ -1,0 +1,23 @@
+/* Edge Liste : une ligne tactile par tâche, barre de progression en haut. */
+.bar { margin: -6px 0 14px; } .track { height: 8px; border-radius: 4px; background: var(--fill2); overflow: hidden; }
+.track i { display: block; height: 100%; width: 0; background: var(--accent); border-radius: inherit; transition: width .4s ease; }
+.alldone .track i { background: var(--green); }
+.tasks { list-style: none; padding: 0; margin: 0; flex: 1; min-height: 0; overflow-y: auto; scrollbar-width: none; display: grid; grid-auto-rows: minmax(64px, auto); align-content: start; gap: 8px; }
+.tasks::-webkit-scrollbar { display: none; }
+.task { display: flex; align-items: center; gap: 16px; padding: 0 18px; border-radius: var(--r-in); background: var(--fill2); cursor: pointer; min-height: 64px; outline: none; }
+.task:active { transform: scale(.99); }
+.box { width: 36px; height: 36px; border-radius: 50%; border: 3px solid var(--ink3); flex: none; display: grid; place-items: center; transition: background .2s, border-color .2s; }
+.box svg { width: 22px; height: 22px; stroke-width: 3; color: var(--on-accent); }
+.done .box { background: var(--accent); border-color: var(--accent); }
+.txt { font-size: var(--t2); font-weight: 500; min-width: 0; overflow: hidden; text-overflow: ellipsis; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; line-height: 1.2; }
+.done .txt { color: var(--ink3); text-decoration: line-through; }
+.tasks .empty { grid-row: span 3; align-self: center; }
+
+/* Large : deux colonnes de tâches. */
+@container screen (min-width: 1600px) { .tasks { grid-template-columns: 1fr 1fr; } }
+@container screen (min-width: 2400px) { .tasks { grid-template-columns: 1fr 1fr 1fr; } }
+/* Petite hauteur : en-tête plus serré. */
+@container screen (max-height: 430px) {
+  .head { margin-bottom: 10px; } .bar { margin: -2px 0 10px; }
+  .tasks { grid-auto-rows: 60px; } .task { min-height: 60px; } .txt { -webkit-line-clamp: 1; font-size: var(--t1); }
+}

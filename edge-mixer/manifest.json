@@ -1,0 +1,36 @@
+{
+  "author": "Edge Hub",
+  "id": "com.edgehub.mixer",
+  "name": "Edge Mixeur",
+  "description": "Mixeur Wave Link tactile : un fader et un muet par canal, sélecteur de mix. Passe par le Edge Hub.",
+  "version": "0.1.4",
+  "preview_icon": "resources/icon.png",
+  "min_app_version": "5.47",
+  "min_framework_version": "1.0.0",
+  "os": [
+    {
+      "platform": "windows"
+    }
+  ],
+  "supported_devices": [
+    {
+      "type": "dashboard_lcd",
+      "features": [
+        "sensor-screen"
+      ]
+    }
+  ],
+  "interactive": true,
+  "permissions": [
+    {
+      "type": "url",
+      "domain": "127.0.0.1",
+      "port": 18950
+    },
+    {
+      "type": "url",
+      "domain": "localhost",
+      "port": 18950
+    }
+  ]
+}

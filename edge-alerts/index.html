@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>'Edge Evenements'</title>
+  <link rel="icon" type="image/svg+xml" href="resources/icon.svg" />
+  <meta name="x-icue-property" content="hubName" data-label="tr('Name in the Hub')" data-type="textfield" data-default="'Evenements'" />
+  <meta name="x-icue-property" content="sbPassword" data-label="tr('Streamer.bot WebSocket password (if enabled)')" data-type="textfield" data-default="''" />
+  <meta name="x-icue-property" content="demoMode" data-label="tr('Demo mode')" data-type="switch" data-default="false" />
+  <script type="application/json" id="x-icue-groups">
+  [{ "title": "tr('Widget')", "properties": ["hubName","sbPassword","demoMode"] }]
+  </script>
+  <link rel="stylesheet" href="lib/apple.css" />
+  <link rel="stylesheet" href="styles/widget.css" />
+</head>
+<body>
+<div class="screen" id="screen">
+  <div class="wall"></div>
+  <main class="card">
+    <div class="head"><span class="badge" id="badge"></span><b>Événements</b><span class="dot" id="dot"></span><span class="sub" id="sub"></span><span class="grow"></span><button class="round small" id="reset" aria-label="Remettre les compteurs à zéro"></button></div>
+    <div class="body">
+      <div class="counts" id="counts"></div>
+      <div class="events" id="events"></div>
+    </div>
+  </main>
+</div>
+<script src="lib/i18n-en.js"></script>
+<script src="lib/i18n.js"></script>
+<script src="lib/core.js"></script>
+<script src="lib/hub.js"></script>
+<script src="lib/sha256.js"></script>
+<script src="lib/streamerbot.js"></script>
+<script src="lib/twitch.js"></script>
+<script src="scripts/widget.js"></script>
+</body>
+</html>

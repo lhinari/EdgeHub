@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Simulateur XENEON EDGE</title>
+<style>
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:#101014;color:#ececf1;font:14px/1.45 "Segoe UI Variable Text","Segoe UI",system-ui,sans-serif;display:grid;grid-template-rows:auto 1fr auto;grid-template-columns:minmax(0,1fr) 340px;overflow:hidden}
+header.top{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;padding:12px 18px;border-bottom:1px solid #26262e;background:#17171c}
+h1{font-size:16px;margin:0 auto 0 0;font-weight:650;letter-spacing:.01em}h1 small{color:#8e8e99;font-weight:500;margin-left:8px}
+label{display:flex;gap:8px;align-items:center;color:#b9b9c4}
+select,input,button{font:inherit;color:inherit;background:#23232b;border:1px solid #34343f;border-radius:8px;padding:6px 10px}
+button{cursor:pointer}button:hover{background:#2c2c36}
+.seg{display:flex;background:#23232b;border:1px solid #34343f;border-radius:9px;padding:2px}.seg button{border:0;background:none;border-radius:7px;padding:5px 12px;color:#b9b9c4}.seg button.on{background:#3a3a46;color:#fff}
+.stage{position:relative;overflow:hidden;display:grid;place-items:center;background:radial-gradient(70% 90% at 50% 40%,#1d1d26,#0c0c10)}
+.bezel{position:absolute;left:50%;top:50%;transform-origin:50% 50%;padding:12px;border-radius:22px;background:#050507;box-shadow:0 0 0 2px #2a2a33,0 30px 80px rgba(0,0,0,.6)}
+.edge{position:relative;background:#000;border-radius:10px;overflow:hidden}
+.slot{position:absolute;border-radius:6px;overflow:hidden}
+.slot iframe{border:0;width:100%;height:100%;display:block;background:transparent}
+.slot.sel::after{content:'';position:absolute;inset:0;border:5px solid #0a84ff;border-radius:6px;pointer-events:none}
+.free{position:absolute;border:3px dashed #2d2d38;border-radius:6px;display:grid;place-items:center;color:#4d4d5c;font-size:42px}
+.under{grid-column:1;display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 18px;border-top:1px solid #26262e;background:#141418}
+.chip{display:flex;align-items:center;gap:8px;padding:5px 10px 5px 6px;border-radius:999px;background:#23232b;border:1px solid #34343f}
+.chip img{width:22px;height:22px;border-radius:6px}.chip.on{border-color:#0a84ff;background:#1a2a44}.chip b{font-weight:600}.chip small{color:#8e8e99}
+.hint{color:#7c7c88;font-size:12.5px;margin-left:auto}
+aside{grid-row:2/4;grid-column:2;border-left:1px solid #26262e;background:#18181d;overflow-y:auto;padding:16px}
+aside h2{font-size:15px;margin:0 0 2px;display:flex;gap:10px;align-items:center}aside h2 img{width:32px;height:32px;border-radius:8px}
+aside .sub{color:#8e8e99;font-size:12.5px;margin:0 0 14px}
+.grp{margin:16px 0 6px;font-size:11.5px;font-weight:700;letter-spacing:.06em;color:#8e8e99;text-transform:uppercase}
+.row{display:flex;flex-direction:column;gap:6px;padding:10px 12px;background:#202027;border-radius:10px;margin-bottom:6px}
+.row.inline{flex-direction:row;align-items:center;justify-content:space-between}
+.row > span{color:#d6d6de}.row input[type=text],.row select{width:100%}.row input[type=range]{width:100%;accent-color:#0a84ff}
+.row .val{color:#8e8e99;font-variant-numeric:tabular-nums}
+.sw{position:relative;width:44px;height:26px;border-radius:13px;background:#3a3a46;border:0;padding:0;flex:none;transition:background .2s}.sw::after{content:'';position:absolute;left:3px;top:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:left .2s}.sw.on{background:#30d158}.sw.on::after{left:21px}
+.row input[type=color]{width:44px;height:30px;padding:2px}
+.note{color:#8e8e99;font-size:12.5px;margin:6px 2px}
+.acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.danger{color:#ff6961}
+.empty{color:#8e8e99;margin-top:30vh;text-align:center}
+[hidden]{display:none!important}
+body.bare{display:block;background:#000}body.bare header.top,body.bare .under,body.bare aside{display:none}body.bare .stage{position:fixed;inset:0}body.bare .bezel{padding:0;border-radius:0;box-shadow:none}body.bare .slot.sel::after{display:none}body.bare .free{display:none}
+</style></head><body>
+<header class="top">
+  <h1>Simulateur XENEON EDGE <small>2560 × 720, comme dans iCUE</small></h1>
+  <div class="seg" id="orient"><button data-v="h">Horizontal</button><button data-v="v">Vertical</button></div>
+  <label>Disposition <select id="preset"></select></label>
+  <div class="seg" id="data"><button data-v="demo">Démo</button><button data-v="real">Mes logiciels</button></div>
+  <div class="seg" id="lang"><button data-v="fr">FR</button><button data-v="en">EN</button></div>
+  <label>Ajouter <select id="add"></select></label>
+</header>
+<main class="stage" id="stage"><div class="bezel" id="bezel"><div class="edge" id="edge"></div></div></main>
+<div class="under" id="under"></div>
+<aside id="side"></aside>
+<script>
+/* Simulateur de l'Edge : page de travail, jamais incluse dans les .icuewidget.
+   - L'écran fait 2560 × 720 (6 emplacements : S 840 × 344, M 840 × 696, L 1688 × 696, XL 2536 × 696), comme l'Edge.
+   - Les réglages de chaque widget sont lus dans son index.html (balises x-icue-property, groupes, translation.json)
+     et montrés comme dans iCUE ; un changement s'applique en direct (onDataUpdated), comme dans iCUE.
+   - « Démo » : données inventées. « Mes logiciels » : Edge Hub, Wave Link, Discord, Streamer.bot… pour de vrai. */
+(function () {
+  'use strict';
+  var $ = function (i) { return document.getElementById(i); };
+  function el(t, c, x) { var n = document.createElement(t); if (c) n.className = c; if (x !== undefined) n.textContent = x; return n; }
+  var W = {
+    'edge-mixer': ['Mixeur Wave Link'], 'edge-compact': ['Wave Link compact'], 'edge-music': ['Music'],
+    'edge-clock': ['Horloge'], 'edge-pc': ['Mon PC'], 'edge-graph': ['Courbes'], 'edge-timer': ['Minuteur'], 'edge-tasks': ['Liste'],
+    'edge-nextlive': ['Prochain live'], 'edge-weather': ['Météo'], 'edge-warframe': ['Warframe'], 'edge-scenes': ['Scènes'], 'edge-chat': ['Chat'],
+    'edge-alerts': ['Événements'], 'edge-actions': ['Actions'], 'edge-avatar': ['Avatar'], 'edge-palette': ['Palette'], 'edge-reference': ['Référence'],
+    'edge-commissions': ['Commissions'], 'edge-steam': ['Jeux'], 'edge-agenda': ['Agenda'], 'edge-chrono': ['Chrono'], 'edge-discord': ['Discord']
+  };
+  var UNITS = { S: 1, M: 2, L: 4, XL: 6 };
+  var DIMS = { h: { S: [840, 344], M: [840, 696], L: [1688, 696], XL: [2536, 696] }, v: { S: [696, 416], M: [696, 840], L: [696, 1688], XL: [696, 2536] } };
+  var PRESETS = [
+    ['Tableau de bord', 'h', [['mixer', 'M'], ['music', 'S'], ['clock', 'S'], ['pc', 'S'], ['compact', 'S']]],
+    ['Live', 'h', [['scenes', 'M'], ['chat', 'M'], ['alerts', 'S'], ['actions', 'S']]],
+    ['Vocal et son', 'h', [['discord', 'L'], ['compact', 'S'], ['music', 'S']]],
+    ['Dessin', 'h', [['timer', 'M'], ['tasks', 'M'], ['music', 'S'], ['nextlive', 'S']]],
+    ['Atelier', 'h', [['reference', 'L'], ['palette', 'S'], ['chrono', 'S']]],
+    ['Jeux', 'h', [['steam', 'L'], ['discord', 'M']]],
+    ['Journée', 'h', [['agenda', 'M'], ['clock', 'S'], ['weather', 'S'], ['tasks', 'M']]],
+    ['Performances', 'h', [['graph', 'L'], ['pc', 'M']]],
+    ['Colonne', 'v', [['clock', 'S'], ['mixer', 'L'], ['compact', 'S']]]
+  ];
+  var S = { orient: 'h', data: 'demo', lang: 'fr', items: [], sel: 0, n: 1 };
+  try { Object.assign(S, JSON.parse(localStorage.getItem('simulateur')) || {}); } catch (e) {}
+  if (!S.items.length) usePreset(0, true);
+  /* Captures (README) : ?preset=N&lang=en&bare=1 montre seulement l'écran, sans rien garder. */
+  var Q = new URLSearchParams(location.search), BARE = Q.has('bare');
+  if (Q.has('preset')) { usePreset(Number(Q.get('preset')) || 0, true); S.data = 'demo'; }
+  if (Q.get('lang') === 'en' || Q.get('lang') === 'fr') S.lang = Q.get('lang');
+  if (BARE) document.body.classList.add('bare');
+  var META = {};
+
+  function save() { if (!BARE) localStorage.setItem('simulateur', JSON.stringify(S)); }
+  function usePreset(i, quiet) {
+    var p = PRESETS[i]; S.orient = p[1];
+    S.items = p[2].map(function (x) { return { id: S.n++, w: 'edge-' + x[0], size: x[1], vals: {} }; });
+    S.sel = S.items[0].id; if (!quiet) { save(); build(); }
+  }
+  /* Place les widgets dans l'ordre, comme le Hub : 3 colonnes de 2 à l'horizontale, 6 rangées à la verticale. */
+  function pack() {
+    var c = 0;
+    return S.items.map(function (it) {
+      var u = UNITS[it.size] || 1, d = DIMS[S.orient][it.size] || DIMS[S.orient].S;
+      if (S.orient === 'h' && u > 1 && c % 2) c++;
+      if (c + u > 6) return { it: it, out: true };
+      var x = S.orient === 'h' ? Math.floor(c / 2) * 848 : 0, y = S.orient === 'h' ? (c % 2) * 352 : c * 424;
+      c += u; return { it: it, x: x, y: y, w: d[0], h: d[1], c0: c - u, u: u };
+    });
+  }
+
+  /* ---------- Réglages iCUE lus dans le widget ---------- */
+  function load(w) {
+    if (META[w]) return Promise.resolve(META[w]);
+    return Promise.all([fetch(w + '/index.html').then(function (r) { return r.text(); }), fetch(w + '/translation.json').then(function (r) { return r.json(); }).catch(function () { return {}; })])
+      .then(function (r) {
+        var doc = new DOMParser().parseFromString(r[0], 'text/html'), tr = r[1];
+        var props = Array.from(doc.querySelectorAll('meta[name="x-icue-property"]')).map(function (m) {
+          var p = { name: m.getAttribute('content'), type: m.getAttribute('data-type') }; ['label', 'default', 'min', 'max', 'step', 'unit-label', 'values'].forEach(function (k) { p[k] = m.getAttribute('data-' + k); }); return p;
+        });
+        var groups = []; try { groups = JSON.parse(doc.getElementById('x-icue-groups').textContent); } catch (e) {}
+        return (META[w] = { props: props, groups: groups, tr: tr, title: (doc.title || w).replace(/'/g, '') });
+      });
+  }
+  function ev(expr, M) {
+    if (expr == null) return undefined;
+    var t = function (k) { var d = M.tr[S.lang] && M.tr[S.lang].translation; return d && d[k] || k; };
+    try { return Function('tr', 'plugins', 'return (' + expr + ')')(t, {}); } catch (e) { return undefined; }
+  }
+  function defaults(M) { var o = {}; M.props.forEach(function (p) { var v = ev(p.default, M); if (v !== undefined) o[p.name] = v; }); return o; }
+  function pv(it, M) {
+    var o = Object.assign(defaults(M), it.vals);
+    if (S.data === 'demo') o.demoMode = true; else if (!('demoMode' in it.vals)) o.demoMode = false;
+    o.__uid = 'sim' + it.id; o.__lang = S.lang; return o;
+  }
+
+  /* ---------- L'écran ---------- */
+  function build() {
+    localStorage.setItem('edgehub.lang', S.lang);
+    ['orient', 'data', 'lang'].forEach(function (k) { Array.from($(k).children).forEach(function (b) { b.classList.toggle('on', b.dataset.v === S[k]); }); });
+    var e = $('edge'), placed = pack(); e.textContent = '';
+    e.style.width = (S.orient === 'h' ? 2536 : 696) + 'px'; e.style.height = (S.orient === 'h' ? 696 : 2536) + 'px';
+    var used = 0;
+    placed.forEach(function (q) {
+      if (q.out) return; used += q.u;
+      var s = el('div', 'slot' + (q.it.id === S.sel ? ' sel' : '')), f = el('iframe');
+      s.style.cssText = 'left:' + q.x + 'px;top:' + q.y + 'px;width:' + q.w + 'px;height:' + q.h + 'px'; s.dataset.id = q.it.id;
+      f.title = (W[q.it.w] || [q.it.w])[0];
+      load(q.it.w).then(function (M) { f.src = q.it.w + '/index.html?pv=' + encodeURIComponent(JSON.stringify(pv(q.it, M))); });
+      f.addEventListener('load', function () { try { f.contentWindow.addEventListener('pointerdown', function () { if (S.sel !== q.it.id) { S.sel = q.it.id; save(); mark(); side(); } }, true); } catch (x) {} });
+      s.append(f); e.append(s);
+    });
+    for (var c = used; c < 6 && S.orient === 'h'; c++) { var fr = el('div', 'free', '+'); fr.style.cssText = 'left:' + Math.floor(c / 2) * 848 + 'px;top:' + (c % 2) * 352 + 'px;width:840px;height:344px'; e.append(fr); }
+    chips(placed); side(); fit(); save();
+  }
+  function mark() { Array.from(document.querySelectorAll('.slot')).forEach(function (s) { s.classList.toggle('sel', +s.dataset.id === S.sel); }); chips(pack()); }
+  function chips(placed) {
+    var u = $('under'); u.textContent = '';
+    placed.forEach(function (q) {
+      var c = el('button', 'chip' + (q.it.id === S.sel ? ' on' : '')), im = el('img'); im.src = q.it.w + '/resources/app-icon.svg'; im.alt = '';
+      c.append(im, el('b', '', (W[q.it.w] || [q.it.w])[0]), el('small', '', q.out ? 'ne tient pas' : q.it.size));
+      c.onclick = function () { S.sel = q.it.id; save(); mark(); side(); }; u.append(c);
+    });
+    u.append(el('span', 'hint', 'Touche un widget sur l’écran pour voir ses réglages. Les doigts : la souris (un seul à la fois).'));
+  }
+  function fit() {
+    var st = $('stage'), b = $('bezel'), w = (S.orient === 'h' ? 2536 : 696) + 24, h = (S.orient === 'h' ? 696 : 2536) + 24;
+    var k = BARE ? Math.min(st.clientWidth / (w - 24), st.clientHeight / (h - 24)) : Math.min((st.clientWidth - 40) / w, (st.clientHeight - 40) / h, 1);
+    b.style.transform = 'translate(-50%,-50%) scale(' + k + ')';
+  }
+
+  /* ---------- Panneau de réglages, comme dans iCUE ---------- */
+  function side() {
+    var a = $('side'), it = S.items.filter(function (x) { return x.id === S.sel; })[0]; a.textContent = '';
+    if (!it) { a.append(el('p', 'empty', 'Aucun widget choisi.')); return; }
+    load(it.w).then(function (M) {
+      if (S.sel !== it.id) return;
+      a.textContent = '';
+      var h = el('h2'), im = el('img'); im.src = it.w + '/resources/app-icon.svg'; im.alt = ''; h.append(im, document.createTextNode(M.title)); a.append(h, el('p', 'sub', 'Réglages iCUE de ce widget'));
+      var sz = el('div', 'row inline'), sel = el('select');
+      ['S', 'M', 'L', 'XL'].forEach(function (k) { var o = el('option', '', k + ' · ' + DIMS[S.orient][k].join(' × ')); o.value = k; o.selected = k === it.size; sel.append(o); });
+      sel.onchange = function () { it.size = sel.value; build(); };
+      sz.append(el('span', '', 'Taille'), sel); a.append(sz);
+      var vals = pv(it, M), byName = {};
+      M.props.forEach(function (p) { byName[p.name] = p; });
+      var groups = M.groups.length ? M.groups : [{ title: '', properties: M.props.map(function (p) { return p.name; }) }];
+      groups.forEach(function (g) {
+        a.append(el('div', 'grp', ev(g.title, M) || g.title || ''));
+        g.properties.forEach(function (n) { var p = byName[n]; if (p) a.append(control(it, M, p, vals[n])); });
+      });
+      var acts = el('div', 'acts'), up = el('button', '', '◀ Avant'), dn = el('button', '', 'Après ▶'), rm = el('button', 'danger', 'Retirer'), rs = el('button', '', 'Réglages d’origine');
+      var i = S.items.indexOf(it);
+      up.onclick = function () { if (i > 0) { S.items.splice(i, 1); S.items.splice(i - 1, 0, it); build(); } };
+      dn.onclick = function () { if (i < S.items.length - 1) { S.items.splice(i, 1); S.items.splice(i + 1, 0, it); build(); } };
+      rm.onclick = function () { S.items.splice(i, 1); S.sel = S.items[0] ? S.items[0].id : 0; build(); };
+      rs.onclick = function () { it.vals = {}; build(); };
+      acts.append(up, dn, rs, rm); a.append(acts);
+      a.append(el('p', 'note', S.data === 'demo' ? 'Données de démo. « Mes logiciels » en haut utilise le Edge Hub, Wave Link, Discord, Streamer.bot, Meld et VTube Studio de ce PC : les boutons agissent alors pour de vrai.' : 'Données réelles de ce PC : les boutons agissent pour de vrai. Les capteurs et la musique n’arrivent que dans iCUE.'));
+    });
+  }
+  function control(it, M, p, v) {
+    var label = ev(p.label, M) || p.name, row = el('div', 'row');
+    function set(x) {
+      it.vals[p.name] = x; save();
+      var f = document.querySelector('.slot[data-id="' + it.id + '"] iframe');
+      try { var w = f.contentWindow; Object.assign(w.__icuePV, pv(it, M)); if (w.icueEvents && w.icueEvents.onDataUpdated) w.icueEvents.onDataUpdated(); } catch (e) { build(); }
+    }
+    if (p.type === 'switch') {
+      row.className = 'row inline'; var b = el('button', 'sw' + (v ? ' on' : '')); b.setAttribute('role', 'switch'); b.setAttribute('aria-label', label);
+      b.onclick = function () { var x = !b.classList.contains('on'); b.classList.toggle('on', x); if (p.name === 'demoMode') { it.vals.demoMode = x; save(); build(); return; } set(x); };
+      row.append(el('span', '', label), b);
+    } else if (p.type === 'slider') {
+      var min = ev(p.min, M), max = ev(p.max, M), step = ev(p.step, M) || 1, unit = ev(p['unit-label'], M) || '', r = el('input'), val = el('span', 'val');
+      r.type = 'range'; r.min = min; r.max = max; r.step = step; r.value = v; val.textContent = v + ' ' + unit;
+      r.oninput = function () { val.textContent = r.value + ' ' + unit; set(Number(r.value)); };
+      var top = el('div', ''); top.style.cssText = 'display:flex;justify-content:space-between'; top.append(el('span', '', label), val); row.append(top, r);
+    } else if (p.type === 'color') {
+      row.className = 'row inline'; var c = el('input'); c.type = 'color'; c.value = /^#[0-9a-f]{6}$/i.test(v) ? v : '#ffffff'; c.oninput = function () { set(c.value); }; row.append(el('span', '', label), c);
+    } else if (p.type === 'combobox') {
+      var s = el('select'), list = ev(p.values, M) || [];
+      (Array.isArray(list) ? list : Object.keys(list).map(function (k) { return { key: k, value: list[k] }; })).forEach(function (o) { var k = typeof o === 'object' ? o.key : o, t = typeof o === 'object' ? o.value : o, op = el('option', '', t); op.value = k; op.selected = k === v; s.append(op); });
+      s.onchange = function () { set(s.value); }; row.append(el('span', '', label), s);
+    } else if (p.type === 'sensors-combobox') {
+      row.append(el('span', '', label), el('span', 'val', 'Capteur du PC, choisi dans iCUE (démo ici)'));
+    } else {
+      var t = el('input'); t.type = /password/i.test(p.name) ? 'password' : 'text'; t.value = v == null ? '' : v; t.autocomplete = 'off';
+      t.onchange = function () { set(t.value); }; row.append(el('span', '', label), t);
+    }
+    return row;
+  }
+
+  /* ---------- Barre du haut ---------- */
+  PRESETS.forEach(function (p, i) { var o = el('option', '', p[0]); o.value = i; $('preset').append(o); });
+  $('preset').insertBefore(Object.assign(el('option', '', 'Choisir…'), { value: '', selected: true }), $('preset').firstChild);
+  $('preset').onchange = function () { if (this.value !== '') usePreset(+this.value); this.value = ''; };
+  $('add').append(Object.assign(el('option', '', 'un widget…'), { value: '' }));
+  Object.keys(W).forEach(function (k) { var o = el('option', '', W[k][0]); o.value = k; $('add').append(o); });
+  $('add').onchange = function () { if (!this.value) return; var it = { id: S.n++, w: this.value, size: 'S', vals: {} }; S.items.push(it); S.sel = it.id; this.value = ''; build(); };
+  ['orient', 'data', 'lang'].forEach(function (k) { Array.from($(k).children).forEach(function (b) { b.onclick = function () { S[k] = b.dataset.v; build(); }; }); });
+  addEventListener('resize', fit);
+  /* Widgets en plus, gardés hors de ce dossier (scripts/apercu.py --extra nom=chemin). */
+  fetch('sim-extra.json').then(function (r) { return r.ok ? r.json() : []; }).catch(function () { return []; }).then(function (list) {
+    return Promise.all(list.filter(function (k) { return !W[k]; }).map(function (k) {
+      return load(k).then(function (M) { W[k] = [M.title]; var o = el('option', '', M.title); o.value = k; $('add').append(o); }).catch(function () {});
+    }));
+  }).then(function () { S.items = S.items.filter(function (it) { return W[it.w]; }); if (!S.items.length) usePreset(0, true); build(); });
+})();
+</script></body></html>

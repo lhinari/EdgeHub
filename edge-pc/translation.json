@@ -1,0 +1,26 @@
+{
+  "en": {
+    "translation": {
+      "Name in the Hub": "Name in the Hub",
+      "Demo mode": "Demo mode",
+      "Widget": "Widget",
+      "Sensor 1": "Sensor 1",
+      "Sensor 2": "Sensor 2",
+      "Sensor 3": "Sensor 3",
+      "Sensor 4": "Sensor 4",
+      "Sensors": "Sensors"
+    }
+  },
+  "fr": {
+    "translation": {
+      "Name in the Hub": "Nom dans le Hub",
+      "Demo mode": "Mode démo",
+      "Widget": "Widget",
+      "Sensor 1": "Capteur 1",
+      "Sensor 2": "Capteur 2",
+      "Sensor 3": "Capteur 3",
+      "Sensor 4": "Capteur 4",
+      "Sensors": "Capteurs"
+    }
+  }
+}

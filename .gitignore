@@ -1,0 +1,27 @@
+# Dépendances et compilation
+node_modules/
+hub/src-tauri/target/
+hub/src-tauri/gen/
+dist/
+
+# Paquets construits (joints aux Releases, pas au dépôt)
+*.icuewidget
+*.exe
+
+# Copies du socle faites par npm run build (la source est shared/lib)
+edge-*/lib/
+hub/ui/hub.js
+hub/ui/i18n.js
+hub/ui/i18n-en.js
+
+# Réglages locaux, secrets, journaux
+.claude/
+.env
+*.log
+discord.json
+config.json
+sim-extra.json
+.vscode/
+.idea/
+Thumbs.db
+desktop.ini

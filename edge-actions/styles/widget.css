@@ -1,0 +1,6 @@
+/* Edge Actions : une grille de tuiles qui remplit la carte. */
+.head { margin-bottom: 14px; }
+.tile { align-items: center; text-align: center; justify-content: center; }
+.tile > i { font-size: 36px; }
+@container screen (max-height: 430px) { .head { margin-bottom: 8px; } .tile > i { font-size: 28px; } .tile > span { font-size: var(--t1); } }
+@container screen (max-height: 430px) and (max-width: 1000px) { .head { display: none; } }

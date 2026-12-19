@@ -1,0 +1,5 @@
+/* Edge Avatar : expressions (allumées en couleur) et raccourcis du modèle VTube Studio. */
+.head { margin-bottom: 14px; }
+.hk { background: transparent; box-shadow: inset 0 0 0 2px var(--tile); }
+@container screen (max-height: 430px) { .head { margin-bottom: 8px; } .tile > small { display: none; } .tile > span { font-size: var(--t1); } }
+@container screen (max-height: 430px) and (max-width: 1000px) { .head { display: none; } }

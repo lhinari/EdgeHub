@@ -1,0 +1,18 @@
+/* Edge Référence : l'image en grand, flèches sur les côtés. */
+.view { position: relative; flex: 1; min-height: 0; border-radius: var(--r-in); overflow: hidden; background: rgba(0, 0, 0, .28); display: grid; place-items: center; touch-action: pan-y; }
+.view img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+.none .view img { display: none; }
+.view > .empty { position: relative; }
+.nav { position: absolute; top: 50%; translate: 0 -50%; background: rgba(0, 0, 0, .38); color: #fff; }
+.prev { left: 14px; } .next { right: 14px; }
+.none .nav, .nav[hidden], .round[hidden] { display: none; }
+.name { position: absolute; left: 14px; bottom: 12px; margin: 0; max-width: calc(100% - 28px); padding: 6px 14px; border-radius: 999px; background: rgba(0, 0, 0, .42); color: #fff; font-size: var(--t1); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.name:empty { display: none; }
+.head .round.on { background: var(--accent); color: var(--on-accent); }
+.head .round { margin: -8px 0; }
+
+/* Petite hauteur : sans en-tête, l'image prend toute la carte. */
+@container screen (max-height: 430px) {
+  .head { display: none; }
+  .name { bottom: 8px; left: 8px; }
+}

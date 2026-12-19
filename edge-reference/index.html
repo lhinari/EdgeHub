@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>'Edge Reference'</title>
+  <link rel="icon" type="image/svg+xml" href="resources/icon.svg" />
+  <meta name="x-icue-property" content="hubName" data-label="tr('Name in the Hub')" data-type="textfield" data-default="'Reference'" />
+  <meta name="x-icue-property" content="demoMode" data-label="tr('Demo mode')" data-type="switch" data-default="false" />
+  <script type="application/json" id="x-icue-groups">
+  [{ "title": "tr('Widget')", "properties": ["hubName", "demoMode"] }]
+  </script>
+  <link rel="stylesheet" href="lib/apple.css" />
+  <link rel="stylesheet" href="styles/widget.css" />
+</head>
+<body>
+<div class="screen" id="screen">
+  <div class="wall"></div>
+  <main class="card">
+    <div class="head"><span class="badge" id="badge"></span><b>Référence</b><span class="sub num" id="sub"></span><span class="grow"></span><button class="round small" id="play" aria-label="Diaporama"></button></div>
+    <div class="view" id="view">
+      <img id="img" alt="" draggable="false" />
+      <button class="round small nav prev" id="prev" aria-label="Image précédente"></button>
+      <button class="round small nav next" id="next" aria-label="Image suivante"></button>
+      <p class="name" id="name"></p>
+    </div>
+  </main>
+</div>
+<script src="lib/i18n-en.js"></script>
+<script src="lib/i18n.js"></script>
+<script src="lib/core.js"></script>
+<script src="lib/hub.js"></script>
+<script src="scripts/widget.js"></script>
+</body>
+</html>

@@ -1,0 +1,40 @@
+/* Edge Music : pochette, titre et commandes ; la pochette floutée sert de fond (réglable dans le Hub). */
+.art-wall { position: absolute; inset: -60px; background-size: cover; background-position: center; filter: blur(50px) saturate(1.4); opacity: .85; }
+.card { flex-direction: row; align-items: center; gap: 30px; }
+.art { position: relative; height: 100%; aspect-ratio: 1; max-width: 46%; flex: none; border-radius: var(--r-in); overflow: hidden; background: linear-gradient(140deg, var(--accent), color-mix(in srgb, var(--accent) 40%, #000)); box-shadow: 0 14px 30px rgba(0, 0, 0, .35); display: grid; place-items: center; }
+.art img { width: 100%; height: 100%; object-fit: cover; }
+.art .note { color: rgba(255, 255, 255, .7); } .art .note svg { width: 40%; height: 40%; min-width: 60px; min-height: 60px; }
+.info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; justify-content: center; height: 100%; }
+.top { display: flex; align-items: center; gap: 10px; }
+.state { font-size: var(--t1); color: var(--ink2); font-weight: 600; display: flex; align-items: center; gap: 8px; }
+.state::before { content: ''; width: 10px; height: 10px; border-radius: 50%; background: var(--ink3); }
+.playing .state::before { background: var(--green); }
+.title { font-size: var(--t4); font-weight: var(--w-bold); line-height: 1.12; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.artist { font-size: var(--t2); color: var(--ink2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.album { font-size: var(--t1); color: var(--ink3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.album:empty { display: none; }
+.ctl { display: flex; gap: 22px; align-items: center; margin-top: 14px; }
+.idle .ctl .round:not(.main) { opacity: .5; }
+
+/* Petite hauteur : titre plus petit, pas d'album. */
+@container screen (max-height: 430px) {
+  .card { gap: 24px; }
+  .title { font-size: var(--t3); }
+  .album { display: none; }
+  .ctl { margin-top: 8px; gap: 16px; }
+}
+/* Très large : les commandes passent à droite du titre. */
+@container screen (min-width: 1600px) {
+  .info { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto auto auto auto; align-content: center; column-gap: 40px; }
+  .info > * { grid-column: 1; }
+  .ctl { grid-column: 2; grid-row: 1 / span 4; margin: 0; }
+  .ctl .round { width: 92px; height: 92px; } .ctl .round.main { width: 116px; height: 116px; }
+}
+/* Verticale : la pochette en haut. */
+@container screen (orientation: portrait) {
+  .card { flex-direction: column; align-items: stretch; }
+  .art { height: min(52%, calc(100cqw - 2 * var(--pad) - var(--gap))); width: auto; max-width: none; align-self: center; }
+  .info { height: auto; flex: 1; justify-content: flex-start; }
+  .ctl { justify-content: center; margin-top: auto; padding-top: 12px; }
+}
+@container screen (orientation: portrait) and (max-height: 900px) { .art { height: 44%; } }

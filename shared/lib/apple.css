@@ -1,0 +1,102 @@
+/* Style commun des widgets Edge.
+   Tout ce qui se règle dans le Hub passe par les jetons ci-dessous, posés sur <html> par lib/hub.js.
+   Règles : texte de 21 px minimum, cibles de 60 px minimum, verre seulement sur la carte (pas de second flou dedans),
+   aucune animation en boucle par-dessus le verre.
+   Source unique : shared/lib/apple.css. npm run build le copie dans <widget>/lib/ (ne pas modifier la copie). */
+:root {
+  --accent: #0A84FF; --radius: 34px; --gap: 16px; --pad: 26px; --glass: .55; --blur: 30px; --ts: 1; --w-bold: 650;
+  --wall: linear-gradient(90deg, #3b1f3f, #10183a);
+  --ink: #fff; --ink2: rgba(235, 235, 245, .66); --ink3: rgba(235, 235, 245, .4);
+  --fill: rgba(120, 120, 128, .36); --fill2: rgba(120, 120, 128, .22); --tile: rgba(255, 255, 255, .13); --card: 28, 28, 32; --line: rgba(255, 255, 255, .12);
+  --shadow: 0 10px 30px rgba(0, 0, 0, .35); --red: #FF453A; --green: #30D158; --on-accent: #fff;
+  --t1: max(21px, calc(21px * var(--ts))); --t2: calc(24px * var(--ts)); --t3: calc(30px * var(--ts)); --t4: calc(40px * var(--ts));
+  color-scheme: dark;
+}
+html.light {
+  --ink: #1d1d1f; --ink2: rgba(60, 60, 67, .72); --ink3: rgba(60, 60, 67, .45);
+  --fill: rgba(120, 120, 128, .24); --fill2: rgba(120, 120, 128, .14); --tile: rgba(255, 255, 255, .6); --card: 255, 255, 255; --line: rgba(0, 0, 0, .08);
+  --shadow: 0 10px 30px rgba(0, 0, 0, .14); --red: #FF3B30; --green: #34C759; color-scheme: light;
+}
+html.contrast { --ink2: rgba(235, 235, 245, .88); --ink3: rgba(235, 235, 245, .66); --line: rgba(255, 255, 255, .4); --glass: .9; }
+html.light.contrast { --ink2: rgba(30, 30, 35, .9); --ink3: rgba(30, 30, 35, .66); --line: rgba(0, 0, 0, .4); }
+html.still *, html.still *::before, html.still *::after { transition: none !important; animation: none !important; }
+
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+html, body { width: 100%; height: 100%; overflow: hidden; background: #000; }
+body { font: 500 var(--t2)/1.25 "Segoe UI Variable Display", "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif; color: var(--ink); user-select: none; -webkit-user-select: none; }
+button { font: inherit; color: inherit; border: 0; background: none; cursor: pointer; touch-action: manipulation; }
+[hidden] { display: none !important; }
+svg { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+/* L'emplacement du widget : fond d'écran, puis la carte avec une marge (l'espace entre les widgets). */
+.screen { position: relative; width: 100vw; height: 100vh; container-type: size; container-name: screen; }
+.wall { position: absolute; inset: 0; background: var(--wall); background-size: cover; background-position: center; }
+.card {
+  position: absolute; inset: calc(var(--gap) / 2); border-radius: var(--radius); padding: var(--pad);
+  background: rgba(var(--card), var(--glass)); -webkit-backdrop-filter: blur(var(--blur)) saturate(1.6); backdrop-filter: blur(var(--blur)) saturate(1.6);
+  box-shadow: var(--shadow), inset 0 0 0 1px var(--line); display: flex; flex-direction: column; min-width: 0; min-height: 0; overflow: hidden;
+}
+/* Rayon intérieur concentrique avec la carte. */
+.card { --r-in: max(12px, calc(var(--radius) - var(--pad) + 6px)); }
+
+/* En-tête : pastille d'icône, titre, et à droite le crédit. */
+.head { display: flex; align-items: center; gap: 14px; margin-bottom: 18px; min-height: 44px; }
+.badge { width: 44px; height: 44px; border-radius: 12px; background: var(--accent); color: var(--on-accent); display: grid; place-items: center; flex: none; }
+.badge svg { width: 26px; height: 26px; }
+.head b { font-weight: var(--w-bold); font-size: var(--t2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.head .sub { color: var(--ink2); font-size: var(--t1); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* Contrôle segmenté (pilules) */
+.seg { display: flex; background: var(--fill2); border-radius: 999px; padding: 4px; gap: 4px; flex: none; overflow-x: auto; scrollbar-width: none; }
+.seg::-webkit-scrollbar { display: none; }
+.seg button { flex: 1 0 auto; min-width: 96px; height: 60px; padding: 0 18px; border-radius: 999px; font-size: var(--t1); font-weight: 600; color: var(--ink2); transition: background .25s, color .25s; white-space: nowrap; }
+.seg button.on { background: rgba(var(--card), 1); color: var(--ink); box-shadow: 0 2px 8px rgba(0, 0, 0, .18), inset 0 0 0 1px var(--line); }
+html.light .seg button.on { background: #fff; }
+
+/* Capsule façon Centre de contrôle : remplie à la couleur d'accent, icône dedans (toucher l'icône coupe le son). */
+.cap { --v: .5; position: relative; border-radius: var(--r-in); background: var(--fill); overflow: hidden; touch-action: none; cursor: pointer; outline: none; }
+.cap > .fill { position: absolute; left: 0; right: 0; bottom: 0; height: calc(var(--v) * 100%); background: var(--accent); transition: height .12s, width .12s, background .2s; }
+.cap > .fill::after { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 2px; background: rgba(255, 255, 255, .5); }
+.cap.held > .fill { transition: none; }
+.cap.flat > .fill { top: 0; right: auto; height: auto; width: calc(var(--v) * 100%); }
+.cap.flat > .fill::after { left: auto; top: 0; bottom: 0; right: 0; width: 2px; height: auto; }
+.cap.muted > .fill { background: var(--ink3); }
+.cap .cap-ico { position: absolute; left: 50%; bottom: 0; width: 64px; height: 64px; transform: translateX(-50%); display: grid; place-items: center; color: #fff; }
+.cap.flat .cap-ico { left: 0; top: 50%; bottom: auto; transform: translateY(-50%); }
+.cap .cap-ico svg, .cap .cap-ico img { width: 30px; height: 30px; filter: drop-shadow(0 1px 2px rgba(0, 0, 0, .35)); }
+.cap .cap-ico img { border-radius: 7px; }
+.cap.muted .cap-ico::after { content: ''; position: absolute; width: 38px; height: 3px; background: var(--red); border-radius: 2px; transform: rotate(-45deg); box-shadow: 0 0 0 2px rgba(var(--card), .8); }
+
+/* Boutons ronds */
+.round { width: 76px; height: 76px; border-radius: 50%; display: grid; place-items: center; background: var(--fill2); flex: none; transition: background .2s, transform .12s; }
+.round:active { transform: scale(.94); }
+.round svg { width: 32px; height: 32px; }
+.round.main { width: 92px; height: 92px; background: var(--accent); color: var(--on-accent); }
+.round.main svg { width: 40px; height: 40px; fill: currentColor; stroke: none; }
+.round.small { width: 60px; height: 60px; } .round.small svg { width: 26px; height: 26px; }
+.round.on { background: var(--red); color: #fff; }
+.chip { height: 60px; padding: 0 22px; border-radius: 999px; background: var(--fill2); font-size: var(--t1); font-weight: 600; white-space: nowrap; transition: background .2s, color .2s; }
+.chip.on { background: var(--accent); color: var(--on-accent); }
+.chip.off { background: var(--red); color: #fff; }
+
+.empty { margin: auto; text-align: center; color: var(--ink2); font-size: var(--t1); max-width: 30ch; line-height: 1.35; }
+.empty b { display: block; color: var(--ink); font-size: var(--t2); font-weight: var(--w-bold); margin-bottom: 6px; }
+.num { font-variant-numeric: tabular-nums; }
+
+/* Tuiles tactiles (scènes, actions, expressions) : grille qui remplit la carte. */
+.tiles { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(var(--cols, 3), minmax(0, 1fr)); grid-auto-rows: minmax(76px, 1fr); gap: 10px; overflow-y: auto; scrollbar-width: none; align-content: stretch; }
+.tiles::-webkit-scrollbar { display: none; }
+.tile { position: relative; border-radius: var(--r-in); background: var(--tile); box-shadow: inset 0 0 0 1px var(--line); padding: 10px 16px; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; gap: 4px; text-align: left; min-height: 76px; transition: background .2s, color .2s, transform .12s; overflow: hidden; }
+.tile:active { transform: scale(.97); }
+.tile > span { font-size: var(--t2); font-weight: 600; line-height: 1.15; overflow: hidden; text-overflow: ellipsis; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.tile > i { font-style: normal; font-size: 30px; line-height: 1; }
+.tile > small { font-size: 18px; font-weight: 600; opacity: .8; }
+.tile.on { background: var(--accent); color: var(--on-accent); }
+.tiles > .empty { grid-column: 1 / -1; grid-row: 1 / -1; }
+/* Retour d'appui bref (L.flash) : contour vert ou rouge. */
+.ok { box-shadow: inset 0 0 0 3px var(--green) !important; }
+.ko { box-shadow: inset 0 0 0 3px var(--red) !important; }
+/* Pastille d'état de connexion dans l'en-tête. */
+.dot { width: 12px; height: 12px; border-radius: 50%; flex: none; background: var(--ink3); }
+.dot.on { background: var(--green); } .dot.alert, .dot.off { background: var(--red); } .dot.auth { background: #FF9F0A; } .dot.demo { background: var(--accent); }
+.head .grow { flex: 1; }

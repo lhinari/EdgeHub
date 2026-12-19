@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>'Edge Courbes'</title>
+  <link rel="icon" type="image/svg+xml" href="resources/icon.svg" />
+  <meta name="x-icue-property" content="hubName" data-label="tr('Name in the Hub')" data-type="textfield" data-default="'Courbes'" />
+  <meta name="x-icue-property" content="demoMode" data-label="tr('Demo mode')" data-type="switch" data-default="false" />
+  <meta name="x-icue-property" content="sensor1" data-label="tr('Sensor 1')" data-type="sensors-combobox" data-default="plugins.Sensorsdataprovider.getDefaultSensorIdBlock('temperature', 'package')" />
+  <meta name="x-icue-property" content="sensor2" data-label="tr('Sensor 2')" data-type="sensors-combobox" data-default="plugins.Sensorsdataprovider.getDefaultSensorIdBlock('load', '')" />
+  <meta name="x-icue-property" content="sensor3" data-label="tr('Sensor 3')" data-type="sensors-combobox" data-default="plugins.Sensorsdataprovider.getDefaultSensorIdBlock('fan', '')" />
+  <meta name="x-icue-property" content="sensor4" data-label="tr('Sensor 4')" data-type="sensors-combobox" data-default="plugins.Sensorsdataprovider.getDefaultSensorIdBlock('pump', '')" />
+  <script type="application/json" id="x-icue-groups">
+  [{ "title": "tr('Sensors')", "properties": ["sensor1", "sensor2", "sensor3", "sensor4"] }, { "title": "tr('Widget')", "properties": ["hubName", "demoMode"] }]
+  </script>
+  <link rel="stylesheet" href="lib/apple.css" />
+  <link rel="stylesheet" href="styles/widget.css" />
+</head>
+<body>
+<div class="screen" id="screen">
+  <div class="wall"></div>
+  <main class="card">
+    <div class="head"><span class="badge" id="badge"></span><b>Courbes</b><span class="sub" id="sub"></span></div>
+    <div class="plots" id="plots"></div>
+  </main>
+</div>
+<script src="lib/i18n-en.js"></script>
+<script src="lib/i18n.js"></script>
+<script src="lib/core.js"></script>
+<script src="lib/hub.js"></script>
+<script src="scripts/widget.js"></script>
+</body>
+</html>

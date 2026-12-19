@@ -1,0 +1,36 @@
+/* Edge Prochain live : nom du live, compte à rebours en blocs, les suivants à côté. */
+.card { gap: 26px; }
+.main { flex: 1; min-height: 0; display: flex; flex-direction: column; justify-content: center; }
+.head { margin-bottom: 6px; }
+.name { font-size: min(13cqh, 7cqw, 76px); font-weight: var(--w-bold); line-height: 1.05; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-bottom: 14px; }
+.count { display: flex; gap: 12px; flex-wrap: wrap; }
+.part { background: var(--fill2); border-radius: var(--r-in); padding: 10px 16px; min-width: 96px; text-align: center; }
+.part b { display: block; font-size: min(12cqh, 64px); font-weight: 300; line-height: 1.05; }
+.part small { font-size: var(--t1); color: var(--ink2); font-weight: 600; }
+.hint { color: var(--ink2); font-size: var(--t1); }
+.onair { display: inline-flex; align-items: center; gap: 12px; height: 64px; padding: 0 24px; border-radius: 999px; background: var(--red); color: #fff; font-size: var(--t2); font-weight: 700; letter-spacing: .06em; }
+.onair i { width: 14px; height: 14px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 4px rgba(255, 255, 255, .3); }
+.live .head .badge { background: var(--red); }
+.week { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; justify-content: center; width: min(38%, 640px); flex: none; }
+.week li { background: var(--fill2); border-radius: var(--r-in); padding: 14px 18px; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.week b { font-size: var(--t2); font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.week span { font-size: var(--t1); color: var(--ink2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.card { flex-direction: row; align-items: stretch; }
+
+/* Étroit : les suivants passent dessous, ou disparaissent en petite hauteur. */
+@container screen (max-width: 1000px) {
+  .card { flex-direction: column; gap: 14px; }
+  .week { width: auto; flex-direction: row; } .week li { flex: 1 1 0; }
+  .week li:nth-child(n+3) { display: none; }
+}
+@container screen (max-height: 430px) {
+  .week { display: none; }
+  .head { margin-bottom: 2px; } .name { margin-bottom: 8px; font-size: min(15cqh, 7cqw); }
+  .part { padding: 6px 12px; min-width: 80px; } .part b { font-size: min(14cqh, 52px); }
+}
+@container screen (orientation: portrait) {
+  .card { flex-direction: column; }
+  .main { flex: none; } .week { flex-direction: column; width: auto; flex: 1; justify-content: flex-start; }
+  .week li { flex: none; } .week li:nth-child(n+3) { display: flex; }
+  .name { font-size: min(6cqh, 10cqw); white-space: normal; }
+}

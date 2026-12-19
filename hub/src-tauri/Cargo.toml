@@ -1,0 +1,28 @@
+[package]
+name = "edge-hub"
+version = "0.7.0"
+description = "Edge Hub : logiciel central des widgets pour Corsair XENEON EDGE"
+authors = ["Edge Hub"]
+edition = "2021"
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = ["tray-icon", "image-png"] }
+tauri-plugin-single-instance = "2"
+tauri-plugin-autostart = "2"
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "net", "sync", "time", "fs"] }
+axum = { version = "0.8", features = ["ws"] }
+tokio-tungstenite = "0.26"
+futures-util = "0.3"
+serde_json = "1"
+percent-encoding = "2"
+ureq = { version = "2", default-features = false, features = ["tls"] }
+
+[profile.release]
+codegen-units = 1
+lto = true
+opt-level = "s"
+panic = "abort"
+strip = true

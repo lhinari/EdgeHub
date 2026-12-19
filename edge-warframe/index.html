@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>'Edge Warframe'</title>
+  <link rel="icon" type="image/svg+xml" href="resources/icon.svg" />
+  <meta name="x-icue-property" content="hubName" data-label="tr('Name in the Hub')" data-type="textfield" data-default="'Warframe'" />
+  <meta name="x-icue-property" content="demoMode" data-label="tr('Demo mode')" data-type="switch" data-default="false" />
+  <script type="application/json" id="x-icue-groups">
+  [{ "title": "tr('Widget')", "properties": ["hubName", "demoMode"] }]
+  </script>
+  <link rel="stylesheet" href="lib/apple.css" />
+  <link rel="stylesheet" href="styles/widget.css" />
+</head>
+<body>
+<div class="screen" id="screen">
+  <div class="wall"></div>
+  <main class="card">
+    <div class="head"><span class="badge" id="badge"></span><b>Warframe</b><span class="sub" id="sub"></span></div>
+    <div class="cycles" id="cycles"></div>
+    <div class="infos">
+      <section class="box" id="fissBox"><h3>Fissures</h3><div class="tiers" id="tiers"></div><p class="extra" id="fissExtra"></p></section>
+      <section class="box" id="baroBox"><h3>Baro Ki’Teer</h3><b class="big num" id="baro"></b><p class="extra" id="baroWhere"></p></section>
+      <section class="box" id="sortieBox"><h3>Sortie</h3><ol class="sortie" id="sortie"></ol><p class="extra num" id="sortieLeft"></p></section>
+    </div>
+  </main>
+</div>
+<script src="lib/i18n-en.js"></script>
+<script src="lib/i18n.js"></script>
+<script src="lib/core.js"></script>
+<script src="lib/hub.js"></script>
+<script src="scripts/widget.js"></script>
+</body>
+</html>

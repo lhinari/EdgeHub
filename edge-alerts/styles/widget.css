@@ -1,0 +1,30 @@
+/* Edge Événements : compteurs de la session, puis la liste des derniers événements. */
+.head { margin-bottom: 12px; }
+.body { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 12px; }
+.counts { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 10px; }
+.counts[hidden] { display: none; }
+.count { background: var(--tile); box-shadow: inset 0 0 0 1px var(--line); border-radius: var(--r-in); padding: 10px 14px; display: grid; grid-template-columns: auto 1fr; grid-template-rows: auto auto; column-gap: 10px; align-items: center; min-width: 0; }
+.count svg { grid-row: span 2; width: 30px; height: 30px; color: var(--k); }
+.count b { font-size: var(--t3); font-weight: 600; line-height: 1.05; }
+.count small { font-size: 18px; color: var(--ink2); font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.follow { --k: #FF6FA8; } .sub { --k: #A99BFF; } .bits { --k: #64D2FF; } .raid { --k: #FF9F0A; } .redeem { --k: #30D158; } .tip { --k: #E9C46F; }
+.events { flex: 1; min-height: 0; overflow-y: auto; scrollbar-width: none; display: flex; flex-direction: column; gap: 8px; }
+.events::-webkit-scrollbar { display: none; }
+.ev { display: flex; align-items: center; gap: 14px; background: var(--tile); box-shadow: inset 0 0 0 1px var(--line); border-radius: var(--r-in); padding: 10px 14px; animation: arrive .4s ease-out; min-height: 64px; }
+.ev .ic { width: 44px; height: 44px; border-radius: 12px; background: var(--k); color: #fff; display: grid; place-items: center; flex: none; }
+.ev .ic svg { width: 26px; height: 26px; }
+.ev .txt { flex: 1; min-width: 0; font-size: var(--t1); line-height: 1.3; }
+.ev .txt b { font-weight: 700; }
+.ev .txt q { display: block; color: var(--ink2); quotes: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ev time { color: var(--ink3); font-size: 18px; flex: none; }
+@keyframes arrive { from { opacity: 0; transform: translateY(-8px); } }
+
+/* Large : compteurs en colonne à gauche, liste à droite. */
+@container screen (min-width: 1600px) {
+  .body { flex-direction: row; } .counts { grid-auto-flow: row; grid-auto-rows: minmax(0, 1fr); width: 300px; flex: none; }
+  .events { display: grid; grid-template-columns: repeat(auto-fill, minmax(420px, 1fr)); grid-auto-rows: max-content; align-content: start; }
+}
+@container screen (max-height: 430px) { .head { margin-bottom: 8px; } .ev q { display: none; } .count { padding: 6px 12px; } }
+@container screen (max-height: 430px) and (max-width: 1000px) { .counts { display: none; } }
+@container screen (max-width: 1000px) { .count svg { display: none; } .count { grid-template-columns: 1fr; text-align: center; } }
+@container screen (orientation: portrait) { .counts { grid-template-columns: 1fr 1fr; grid-auto-flow: row; } }

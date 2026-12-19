@@ -1,0 +1,74 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "Edge Hub",
+  "mainBinaryName": "EdgeHub",
+  "version": "0.7.0",
+  "identifier": "app.edgehub.hub",
+  "build": {
+    "frontendDist": "../ui",
+    "beforeBuildCommand": "node ../scripts/build.mjs"
+  },
+  "app": {
+    "windows": [],
+    "withGlobalTauri": false,
+    "security": {
+      "csp": null
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": [
+      "nsis"
+    ],
+    "publisher": "Edge Hub",
+    "category": "Utility",
+    "shortDescription": "Logiciel central des widgets pour Corsair XENEON EDGE",
+    "longDescription": "Règle l'apparence des widgets en direct et fait le pont avec Elgato Wave Link.",
+    "icon": [
+      "icons/32x32.png",
+      "icons/128x128.png",
+      "icons/128x128@2x.png",
+      "icons/icon.ico"
+    ],
+    "resources": {
+      "../ui/": "ui/",
+      "../../edge-mixer/": "widgets/edge-mixer/",
+      "../../edge-compact/": "widgets/edge-compact/",
+      "../../edge-music/": "widgets/edge-music/",
+      "../../edge-clock/": "widgets/edge-clock/",
+      "../../edge-pc/": "widgets/edge-pc/",
+      "../../edge-timer/": "widgets/edge-timer/",
+      "../../edge-tasks/": "widgets/edge-tasks/",
+      "../../edge-nextlive/": "widgets/edge-nextlive/",
+      "../../edge-weather/": "widgets/edge-weather/",
+      "../../edge-warframe/": "widgets/edge-warframe/",
+      "../../edge-scenes/": "widgets/edge-scenes/",
+      "../../edge-chat/": "widgets/edge-chat/",
+      "../../edge-alerts/": "widgets/edge-alerts/",
+      "../../edge-actions/": "widgets/edge-actions/",
+      "../../edge-avatar/": "widgets/edge-avatar/",
+      "../../edge-palette/": "widgets/edge-palette/",
+      "../../edge-reference/": "widgets/edge-reference/",
+      "../../edge-commissions/": "widgets/edge-commissions/",
+      "../../edge-steam/": "widgets/edge-steam/",
+      "../../edge-chrono/": "widgets/edge-chrono/",
+      "../../edge-discord/": "widgets/edge-discord/",
+      "../../edge-graph/": "widgets/edge-graph/",
+      "../../edge-agenda/": "widgets/edge-agenda/"
+    },
+    "windows": {
+      "nsis": {
+        "installMode": "currentUser",
+        "languages": [
+          "English",
+          "French"
+        ],
+        "displayLanguageSelector": false,
+        "installerIcon": "icons/icon.ico",
+        "headerImage": "installer/header.bmp",
+        "sidebarImage": "installer/sidebar.bmp",
+        "template": "installer/installer.nsi"
+      }
+    }
+  }
+}
