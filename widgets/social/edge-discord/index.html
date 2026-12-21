@@ -16,11 +16,16 @@
 <body>
 <div class="screen" id="screen">
   <div class="wall"></div>
-  <main class="card">
-    <div class="head"><span class="badge" id="badge"></span><b>Discord</b><span class="sub" id="sub"></span></div>
-    <div class="people" id="people"></div>
-    <div class="bar" id="bar"></div>
+  <main class="card" id="card">
+    <div class="tabs" id="tabs"></div>
+    <nav class="rail" id="rail"></nav>
+    <section class="pane chans" id="chans"><div class="ph"><h3 class="cut" id="chans-title"></h3></div><div class="scroll" id="scroll-chans"></div><div class="dock" id="dock" hidden></div></section>
+    <section class="pane chat" id="chat"><div class="ph" id="chat-head"></div><div class="scroll msgs" id="msgs"></div></section>
+    <section class="pane call" id="call"><div class="ph" id="call-head"></div><div class="people" id="people"></div><div class="bar" id="bar"></div></section>
+    <div class="down" id="down"></div>
     <div class="sheet" id="sheet" hidden></div>
+    <div class="note" id="note" role="status" hidden></div>
+    <div class="warn" id="warn" role="alert" hidden></div>
   </main>
 </div>
 <script src="lib/i18n-en.js"></script>

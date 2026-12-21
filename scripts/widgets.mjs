@@ -1,6 +1,7 @@
 // Liste des widgets : chaque dossier widgets/<catégorie>/edge-<nom>/ qui contient un manifest.json.
 // Ajouter un widget = créer son dossier dans la bonne catégorie ; les scripts le trouvent seuls.
-import { readdirSync, existsSync } from 'node:fs';
+// Un widget dont l'identifiant ne commence pas par com.edgehub. est personnel : ni construit, ni empaqueté, ni installé.
+import { readdirSync, existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -12,7 +13,8 @@ export function widgets() {
   const base = join(ROOT, 'widgets');
   for (const category of readdirSync(base, { withFileTypes: true }).filter(d => d.isDirectory()).map(d => d.name).sort()) {
     for (const name of readdirSync(join(base, category), { withFileTypes: true }).filter(d => d.isDirectory()).map(d => d.name).sort()) {
-      if (/^edge-[a-z0-9-]+$/.test(name) && existsSync(join(base, category, name, 'manifest.json'))) {
+      const manifest = join(base, category, name, 'manifest.json');
+      if (/^edge-[a-z0-9-]+$/.test(name) && existsSync(manifest) && String(JSON.parse(readFileSync(manifest, 'utf8')).id).startsWith('com.edgehub.')) {
         out.push({ name, category, dir: `widgets/${category}/${name}` });
       }
     }

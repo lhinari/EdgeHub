@@ -59,11 +59,11 @@ body.bare{display:block;background:#000}body.bare header.top,body.bare .under,bo
   var $ = function (i) { return document.getElementById(i); };
   function el(t, c, x) { var n = document.createElement(t); if (c) n.className = c; if (x !== undefined) n.textContent = x; return n; }
   var W = {
-    'edge-mixer': ['Mixeur Wave Link'], 'edge-compact': ['Wave Link compact'], 'edge-music': ['Music'],
-    'edge-clock': ['Horloge'], 'edge-pc': ['Mon PC'], 'edge-graph': ['Courbes'], 'edge-timer': ['Minuteur'], 'edge-tasks': ['Liste'],
-    'edge-nextlive': ['Prochain live'], 'edge-weather': ['Météo'], 'edge-warframe': ['Warframe'], 'edge-scenes': ['Scènes'], 'edge-chat': ['Chat'],
-    'edge-alerts': ['Événements'], 'edge-actions': ['Actions'], 'edge-avatar': ['Avatar'], 'edge-palette': ['Palette'], 'edge-reference': ['Référence'],
-    'edge-commissions': ['Commissions'], 'edge-steam': ['Jeux'], 'edge-agenda': ['Agenda'], 'edge-chrono': ['Chrono'], 'edge-discord': ['Discord']
+    'edge-mixer': ['Mixeur Wave Link', 'audio'], 'edge-compact': ['Wave Link compact', 'audio'], 'edge-music': ['Music', 'audio'],
+    'edge-clock': ['Horloge', 'productivity'], 'edge-pc': ['Mon PC', 'system'], 'edge-graph': ['Courbes', 'system'], 'edge-timer': ['Minuteur', 'productivity'], 'edge-tasks': ['Liste', 'productivity'],
+    'edge-nextlive': ['Prochain live', 'streaming'], 'edge-weather': ['Météo', 'productivity'], 'edge-warframe': ['Warframe', 'gaming'], 'edge-scenes': ['Scènes', 'streaming'], 'edge-chat': ['Chat', 'streaming'],
+    'edge-alerts': ['Événements', 'streaming'], 'edge-actions': ['Actions', 'streaming'], 'edge-avatar': ['Avatar', 'streaming'], 'edge-palette': ['Palette', 'creative'], 'edge-reference': ['Référence', 'creative'],
+    'edge-commissions': ['Commissions', 'creative'], 'edge-steam': ['Jeux', 'gaming'], 'edge-agenda': ['Agenda', 'productivity'], 'edge-chrono': ['Chrono', 'creative'], 'edge-discord': ['Discord', 'social']
   };
   var UNITS = { S: 1, M: 2, L: 4, XL: 6 };
   var DIMS = { h: { S: [840, 344], M: [840, 696], L: [1688, 696], XL: [2536, 696] }, v: { S: [696, 416], M: [696, 840], L: [696, 1688], XL: [696, 2536] } };
@@ -107,9 +107,14 @@ body.bare{display:block;background:#000}body.bare header.top,body.bare .under,bo
   }
 
   /* ---------- Réglages iCUE lus dans le widget ---------- */
+  function widgetPath(w) {
+    var meta = W[w];
+    return meta && meta[1] ? 'widgets/' + meta[1] + '/' + w : w;
+  }
   function load(w) {
     if (META[w]) return Promise.resolve(META[w]);
-    return Promise.all([fetch(w + '/index.html').then(function (r) { return r.text(); }), fetch(w + '/translation.json').then(function (r) { return r.json(); }).catch(function () { return {}; })])
+    var path = widgetPath(w);
+    return Promise.all([fetch(path + '/index.html').then(function (r) { return r.text(); }), fetch(path + '/translation.json').then(function (r) { return r.json(); }).catch(function () { return {}; })])
       .then(function (r) {
         var doc = new DOMParser().parseFromString(r[0], 'text/html'), tr = r[1];
         var props = Array.from(doc.querySelectorAll('meta[name="x-icue-property"]')).map(function (m) {
@@ -143,7 +148,7 @@ body.bare{display:block;background:#000}body.bare header.top,body.bare .under,bo
       var s = el('div', 'slot' + (q.it.id === S.sel ? ' sel' : '')), f = el('iframe');
       s.style.cssText = 'left:' + q.x + 'px;top:' + q.y + 'px;width:' + q.w + 'px;height:' + q.h + 'px'; s.dataset.id = q.it.id;
       f.title = (W[q.it.w] || [q.it.w])[0];
-      load(q.it.w).then(function (M) { f.src = q.it.w + '/index.html?pv=' + encodeURIComponent(JSON.stringify(pv(q.it, M))); });
+      load(q.it.w).then(function (M) { f.src = widgetPath(q.it.w) + '/index.html?pv=' + encodeURIComponent(JSON.stringify(pv(q.it, M))); });
       f.addEventListener('load', function () { try { f.contentWindow.addEventListener('pointerdown', function () { if (S.sel !== q.it.id) { S.sel = q.it.id; save(); mark(); side(); } }, true); } catch (x) {} });
       s.append(f); e.append(s);
     });
@@ -154,7 +159,7 @@ body.bare{display:block;background:#000}body.bare header.top,body.bare .under,bo
   function chips(placed) {
     var u = $('under'); u.textContent = '';
     placed.forEach(function (q) {
-      var c = el('button', 'chip' + (q.it.id === S.sel ? ' on' : '')), im = el('img'); im.src = q.it.w + '/resources/app-icon.svg'; im.alt = '';
+      var c = el('button', 'chip' + (q.it.id === S.sel ? ' on' : '')), im = el('img'); im.src = widgetPath(q.it.w) + '/resources/app-icon.svg'; im.alt = '';
       c.append(im, el('b', '', (W[q.it.w] || [q.it.w])[0]), el('small', '', q.out ? 'ne tient pas' : q.it.size));
       c.onclick = function () { S.sel = q.it.id; save(); mark(); side(); }; u.append(c);
     });
@@ -173,7 +178,7 @@ body.bare{display:block;background:#000}body.bare header.top,body.bare .under,bo
     load(it.w).then(function (M) {
       if (S.sel !== it.id) return;
       a.textContent = '';
-      var h = el('h2'), im = el('img'); im.src = it.w + '/resources/app-icon.svg'; im.alt = ''; h.append(im, document.createTextNode(M.title)); a.append(h, el('p', 'sub', 'Réglages iCUE de ce widget'));
+      var h = el('h2'), im = el('img'); im.src = widgetPath(it.w) + '/resources/app-icon.svg'; im.alt = ''; h.append(im, document.createTextNode(M.title)); a.append(h, el('p', 'sub', 'Réglages iCUE de ce widget'));
       var sz = el('div', 'row inline'), sel = el('select');
       ['S', 'M', 'L', 'XL'].forEach(function (k) { var o = el('option', '', k + ' · ' + DIMS[S.orient][k].join(' × ')); o.value = k; o.selected = k === it.size; sel.append(o); });
       sel.onchange = function () { it.size = sel.value; build(); };
@@ -235,10 +240,12 @@ body.bare{display:block;background:#000}body.bare header.top,body.bare .under,bo
   $('add').onchange = function () { if (!this.value) return; var it = { id: S.n++, w: this.value, size: 'S', vals: {} }; S.items.push(it); S.sel = it.id; this.value = ''; build(); };
   ['orient', 'data', 'lang'].forEach(function (k) { Array.from($(k).children).forEach(function (b) { b.onclick = function () { S[k] = b.dataset.v; build(); }; }); });
   addEventListener('resize', fit);
-  /* Widgets en plus, gardés hors de ce dossier (scripts/apercu.py --extra nom=chemin). */
+  /* Widgets en plus, gardés hors du dépôt : sim-extra.json (fichier local) ou scripts/apercu.py --extra nom=chemin.
+     ["nom"] pour un dossier /nom/, ou [{ "name": "edge-x", "label": "X", "category": "streaming" }] pour widgets/streaming/edge-x/. */
   fetch('sim-extra.json').then(function (r) { return r.ok ? r.json() : []; }).catch(function () { return []; }).then(function (list) {
-    return Promise.all(list.filter(function (k) { return !W[k]; }).map(function (k) {
-      return load(k).then(function (M) { W[k] = [M.title]; var o = el('option', '', M.title); o.value = k; $('add').append(o); }).catch(function () {});
+    return Promise.all(list.map(function (x) { return typeof x === 'string' ? { name: x } : x; }).filter(function (x) { return !W[x.name]; }).map(function (x) {
+      var k = x.name; W[k] = [x.label || k, x.category];
+      return load(k).then(function (M) { W[k][0] = x.label || M.title; var o = el('option', '', W[k][0]); o.value = k; $('add').append(o); }).catch(function () { delete W[k]; });
     }));
   }).then(function () { S.items = S.items.filter(function (it) { return W[it.w]; }); if (!S.items.length) usePreset(0, true); build(); });
 })();

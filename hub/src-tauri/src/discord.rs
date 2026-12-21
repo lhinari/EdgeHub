@@ -4,8 +4,9 @@
 //! donc sa propre appli sur le portail développeur de Discord (identifiant et secret), puis autorise une fois.
 //! Le secret et les jetons restent dans %APPDATA%/EdgeHub/discord.json : jamais envoyés aux widgets.
 //!
-//! Diffusion aux widgets : { "event": "discord", "state": { phase, text, mute, deaf, me, channel, users } }
+//! Diffusion aux widgets : { "event": "discord", "state": { phase, text, mute, deaf, audio, me, channel, users, chat, notes, unread, dms } }
 //!   phase : setup (pas d'appli), closed (Discord fermé), auth (à autoriser), on, error.
+//!   chat, notes : lecture des messages et notifications autorisées ou non. Voir discord_chat.rs.
 
 use crate::server::{log, Hub};
 use serde_json::{json, Value};
@@ -25,7 +26,11 @@ use tokio::sync::{
     oneshot,
 };
 
-const SCOPES: [&str; 4] = ["rpc", "identify", "rpc.voice.read", "rpc.voice.write"];
+/// Le vocal seul, puis avec la lecture des messages et les notifications.
+const SCOPES_VOICE: [&str; 4] = ["rpc", "identify", "rpc.voice.read", "rpc.voice.write"];
+const SCOPES: [&str; 6] = ["rpc", "identify", "rpc.voice.read", "rpc.voice.write", "messages.read", "rpc.notifications.read"];
+/// Les tests parlent à un faux Discord, jamais au vrai.
+const PIPE: &str = if cfg!(test) { r"\\.\pipe\edgehub-test-discord-" } else { r"\\.\pipe\discord-ipc-" };
 const CH_EVTS: [&str; 5] = ["VOICE_STATE_CREATE", "VOICE_STATE_UPDATE", "VOICE_STATE_DELETE", "SPEAKING_START", "SPEAKING_STOP"];
 const REDIRECT: &str = "http://127.0.0.1:18950/discord";
 
@@ -34,7 +39,8 @@ pub struct Dc {
     kill: Mutex<Option<oneshot::Sender<()>>>,
     pending: Mutex<HashMap<String, oneshot::Sender<Value>>>,
     next: AtomicU64,
-    state: Mutex<Value>,
+    pub(crate) state: Mutex<Value>,
+    pub(crate) chat: Mutex<crate::discord_chat::Chat>,
     gate: tokio::sync::Mutex<()>,
     avatars: Mutex<HashMap<String, Vec<u8>>>,
 }
@@ -46,7 +52,8 @@ impl Default for Dc {
             kill: Mutex::new(None),
             pending: Mutex::new(HashMap::new()),
             next: AtomicU64::new(1),
-            state: Mutex::new(json!({ "phase": "setup", "text": "", "mute": false, "deaf": false, "me": "", "channel": null, "users": [] })),
+            state: Mutex::new(json!({ "phase": "setup", "text": "", "mute": false, "deaf": false, "me": "", "audio": null, "channel": null, "users": [], "chat": false, "notes": false, "unread": {}, "dms": [] })),
+            chat: Default::default(),
             gate: tokio::sync::Mutex::new(()),
             avatars: Mutex::new(HashMap::new()),
         }
@@ -57,25 +64,30 @@ impl Default for Dc {
 fn creds_path(hub: &Hub) -> PathBuf {
     hub.data_dir().join("discord.json")
 }
-fn creds(hub: &Hub) -> Value {
+pub(crate) fn creds(hub: &Hub) -> Value {
     std::fs::read_to_string(creds_path(hub)).ok().and_then(|t| serde_json::from_str(&t).ok()).filter(Value::is_object).unwrap_or_else(|| json!({}))
 }
-fn save_creds(hub: &Hub, c: &Value) {
+pub(crate) fn save_creds(hub: &Hub, c: &Value) {
     let p = creds_path(hub);
     if let Some(d) = p.parent() {
         let _ = std::fs::create_dir_all(d);
     }
     let _ = std::fs::write(p, serde_json::to_string_pretty(c).unwrap_or_default());
 }
-fn s(v: &Value, k: &str) -> String {
+pub(crate) fn s(v: &Value, k: &str) -> String {
     v.get(k).and_then(Value::as_str).unwrap_or("").to_string()
+}
+
+/// Un identifiant de Discord : des chiffres seulement.
+pub(crate) fn digits(x: &str) -> bool {
+    !x.is_empty() && x.len() <= 24 && x.bytes().all(|b| b.is_ascii_digit())
 }
 
 /* ---------------- État diffusé ---------------- */
 pub fn event(hub: &Hub) -> String {
     json!({ "event": "discord", "state": hub.dc.state.lock().unwrap().clone() }).to_string()
 }
-fn changed(hub: &Hub) {
+pub(crate) fn changed(hub: &Hub) {
     hub.broadcast(&event(hub));
 }
 fn phase(hub: &Hub, p: &str, text: &str) {
@@ -98,8 +110,41 @@ pub fn info(hub: &Hub) -> Value {
     json!({ "clientId": s(&c, "client_id"), "secret": !s(&c, "client_secret").is_empty(), "redirect": REDIRECT })
 }
 
+/// Micro, casque et traitements, d'après les réglages vocaux de Discord (certaines mises à jour sont partielles).
+fn settings(st: &mut Value, v: &Value) {
+    for k in ["mute", "deaf"] {
+        if let Some(b) = v.get(k).and_then(Value::as_bool) {
+            st[k] = json!(b);
+        }
+    }
+    if !st["audio"].is_object() {
+        st["audio"] = json!({});
+    }
+    let a = &mut st["audio"];
+    for k in ["input", "output"] {
+        let d = &v[k];
+        if !d.is_object() {
+            continue;
+        }
+        if let Some(l) = d["available_devices"].as_array() {
+            a[k]["list"] = l.iter().map(|x| json!({ "id": s(x, "id"), "name": s(x, "name") })).collect();
+        }
+        if let Some(id) = d["device_id"].as_str() {
+            a[k]["id"] = json!(id);
+        }
+        if let Some(n) = d["volume"].as_f64() {
+            a[k]["volume"] = json!(n);
+        }
+    }
+    for (k, n) in [("noise_suppression", "noise"), ("echo_cancellation", "echo")] {
+        if let Some(b) = v.get(k).and_then(Value::as_bool) {
+            a[n] = json!(b);
+        }
+    }
+}
+
 /// Une personne du salon vocal, d'après un « voice state » de Discord.
-fn person(vs: &Value, speaking: bool) -> Value {
+pub(crate) fn person(vs: &Value, speaking: bool) -> Value {
     let u = &vs["user"];
     let name = [vs.get("nick"), u.get("global_name"), u.get("username")]
         .iter()
@@ -148,7 +193,7 @@ pub fn connected(hub: &Hub) -> bool {
 }
 
 /// Envoie une commande RPC et attend sa réponse.
-async fn cmd(hub: &Arc<Hub>, name: &str, args: Value, evt: Option<&str>, secs: u64) -> Result<Value, String> {
+pub(crate) async fn cmd(hub: &Arc<Hub>, name: &str, args: Value, evt: Option<&str>, secs: u64) -> Result<Value, String> {
     let nonce = hub.dc.next.fetch_add(1, Ordering::Relaxed).to_string();
     let (otx, orx) = oneshot::channel();
     hub.dc.pending.lock().unwrap().insert(nonce.clone(), otx);
@@ -197,7 +242,7 @@ async fn connect(hub: &Arc<Hub>) -> bool {
     }
     let mut pipe = None;
     for i in 0..10 {
-        if let Ok(p) = ClientOptions::new().open(format!(r"\\.\pipe\discord-ipc-{}", i)) {
+        if let Ok(p) = ClientOptions::new().open(format!("{}{}", PIPE, i)) {
             pipe = Some(p);
             break;
         }
@@ -274,17 +319,13 @@ fn dispatch(hub: &Arc<Hub>, msg: Value) {
     }
     let d = &msg["data"];
     let evt = msg["evt"].as_str().unwrap_or("");
+    if crate::discord_chat::dispatch(hub, evt, d) {
+        return;
+    }
     {
         let mut st = hub.dc.state.lock().unwrap();
         match evt {
-            "VOICE_SETTINGS_UPDATE" => {
-                if let Some(m) = d.get("mute").and_then(Value::as_bool) {
-                    st["mute"] = json!(m);
-                }
-                if let Some(m) = d.get("deaf").and_then(Value::as_bool) {
-                    st["deaf"] = json!(m);
-                }
-            }
+            "VOICE_SETTINGS_UPDATE" => settings(&mut st, d),
             "VOICE_STATE_CREATE" | "VOICE_STATE_UPDATE" => {
                 let id = s(&d["user"], "id");
                 let users = st["users"].as_array_mut().map(std::mem::take).unwrap_or_default();
@@ -403,7 +444,14 @@ pub async fn authorize(hub: &Arc<Hub>) -> Result<(), String> {
         return Err("Discord est fermé : ouvre l\u{2019}appli Discord sur ce PC".into());
     }
     let cid = s(&creds(hub), "client_id");
-    let d = cmd(hub, "AUTHORIZE", json!({ "client_id": cid, "scopes": SCOPES }), None, 180).await?;
+    let d = match cmd(hub, "AUTHORIZE", json!({ "client_id": cid, "scopes": SCOPES }), None, 180).await {
+        /* Discord refuse la lecture des messages pour cette appli : on garde au moins le vocal. */
+        Err(e) if e.to_ascii_lowercase().contains("scope") => {
+            log(&format!("Discord : {} ; vocal seulement", e));
+            cmd(hub, "AUTHORIZE", json!({ "client_id": cid, "scopes": SCOPES_VOICE }), None, 180).await?
+        }
+        r => r?,
+    };
     let code = s(&d, "code");
     if code.is_empty() {
         return Err("autorisation refusée".into());
@@ -416,22 +464,33 @@ pub async fn authorize(hub: &Arc<Hub>) -> Result<(), String> {
 }
 
 async fn ready(hub: &Arc<Hub>, auth: Value) {
-    hub.dc.state.lock().unwrap()["me"] = json!(s(&auth["user"], "id"));
+    let has = |x: &str| auth["scopes"].as_array().map(|a| a.iter().any(|v| v == x)).unwrap_or(true);
+    let notes = has("rpc.notifications.read");
+    {
+        let mut st = hub.dc.state.lock().unwrap();
+        st["me"] = json!(s(&auth["user"], "id"));
+        st["chat"] = json!(has("messages.read"));
+        st["notes"] = json!(notes);
+    }
+    crate::discord_chat::ready(hub, notes).await;
     phase(hub, "on", "");
     for e in ["VOICE_SETTINGS_UPDATE", "VOICE_CHANNEL_SELECT"] {
         let _ = cmd(hub, "SUBSCRIBE", json!({}), Some(e), 5).await;
     }
     if let Ok(v) = cmd(hub, "GET_VOICE_SETTINGS", json!({}), None, 5).await {
-        let mut st = hub.dc.state.lock().unwrap();
-        st["mute"] = json!(v["mute"].as_bool().unwrap_or(false));
-        st["deaf"] = json!(v["deaf"].as_bool().unwrap_or(false));
+        settings(&mut hub.dc.state.lock().unwrap(), &v);
     }
     channel(hub).await;
 }
 
+fn ms() -> u64 {
+    std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_millis() as u64).unwrap_or(0)
+}
+
 /// Relit le salon vocal où l'on est, et suit ses événements.
 async fn channel(hub: &Arc<Hub>) {
-    let old = hub.dc.state.lock().unwrap()["channel"]["id"].as_str().map(String::from);
+    let was = hub.dc.state.lock().unwrap()["channel"].clone();
+    let old = was["id"].as_str().map(String::from);
     if let Some(o) = old {
         for e in CH_EVTS {
             let _ = cmd(hub, "UNSUBSCRIBE", json!({ "channel_id": o }), Some(e), 5).await;
@@ -456,7 +515,9 @@ async fn channel(hub: &Arc<Hub>) {
     let users: Vec<Value> = ch["voice_states"].as_array().map(|a| a.iter().map(|v| person(v, false)).collect()).unwrap_or_default();
     {
         let mut st = hub.dc.state.lock().unwrap();
-        st["channel"] = json!({ "id": id, "name": s(&ch, "name"), "guild": guild });
+        /* Heure d'arrivée dans le salon, pour la durée de l'appel (Discord ne la donne pas). */
+        let since = if was["id"] == id.as_str() { was["since"].clone() } else { json!(ms()) };
+        st["channel"] = json!({ "id": id, "name": s(&ch, "name"), "guild": guild, "since": since });
         st["users"] = Value::Array(users);
     }
     changed(hub);
@@ -488,18 +549,27 @@ pub async fn request(hub: &Arc<Hub>, method: &str, p: &Value) -> Result<Value, S
                     a[k] = json!(b);
                 }
             }
-            let v = cmd(hub, "SET_VOICE_SETTINGS", a, None, 5).await?;
-            {
-                let mut s2 = hub.dc.state.lock().unwrap();
-                s2["mute"] = json!(v["mute"].as_bool().unwrap_or(false));
-                s2["deaf"] = json!(v["deaf"].as_bool().unwrap_or(false));
+            for (k, n) in [("noise", "noise_suppression"), ("echo", "echo_cancellation")] {
+                if let Some(b) = p.get(k).and_then(Value::as_bool) {
+                    a[n] = json!(b);
+                }
             }
+            for (k, vol, max) in [("input", "inputVolume", 100.0), ("output", "outputVolume", 200.0)] {
+                if let Some(d) = p.get(k).and_then(Value::as_str).filter(|d| !d.is_empty() && d.len() <= 256) {
+                    a[k]["device_id"] = json!(d);
+                }
+                if let Some(n) = p.get(vol).and_then(Value::as_f64) {
+                    a[k]["volume"] = json!(n.clamp(0.0, max).round());
+                }
+            }
+            let v = cmd(hub, "SET_VOICE_SETTINGS", a, None, 5).await?;
+            settings(&mut hub.dc.state.lock().unwrap(), &v);
             changed(hub);
             Ok(st())
         }
         "discord.user" => {
             let id = s(p, "id");
-            if id.is_empty() || !id.bytes().all(|b| b.is_ascii_digit()) {
+            if !digits(&id) {
                 return Err("personne inconnue".into());
             }
             let mut a = json!({ "user_id": id });
@@ -551,20 +621,26 @@ pub async fn request(hub: &Arc<Hub>, method: &str, p: &Value) -> Result<Value, S
         "discord.forget" => {
             let _ = std::fs::remove_file(creds_path(hub));
             drop_link(hub);
+            crate::discord_chat::forget(hub);
+            {
+                let mut st = hub.dc.state.lock().unwrap();
+                st["unread"] = json!({});
+                st["dms"] = json!([]);
+            }
             phase(hub, "setup", "");
             Ok(info(hub))
         }
-        _ => Err(format!("méthode refusée : {}", method)),
+        _ => crate::discord_chat::request(hub, method, p).await,
     }
 }
 
-/// Avatar d'une personne, demandé à cdn.discordapp.com puis gardé en mémoire.
-pub fn avatar(hub: &Hub, uid: &str, hash: &str) -> Option<Vec<u8>> {
+/// Avatar d'une personne (« avatars ») ou image d'un serveur (« icons »), demandé à cdn.discordapp.com puis gardé en mémoire.
+pub fn avatar(hub: &Hub, kind: &str, uid: &str, hash: &str) -> Option<Vec<u8>> {
     let ok = |x: &str, f: fn(u8) -> bool| !x.is_empty() && x.len() <= 64 && x.bytes().all(f);
     if !ok(uid, |b| b.is_ascii_digit()) || !ok(hash, |b| b.is_ascii_alphanumeric() || b == b'_') {
         return None;
     }
-    let key = format!("{}/{}", uid, hash);
+    let key = format!("{}/{}/{}", kind, uid, hash);
     if let Some(b) = hub.dc.avatars.lock().unwrap().get(&key) {
         return Some(b.clone());
     }
@@ -572,7 +648,7 @@ pub fn avatar(hub: &Hub, uid: &str, hash: &str) -> Option<Vec<u8>> {
     let r = ureq::AgentBuilder::new()
         .timeout(Duration::from_secs(8))
         .build()
-        .get(&format!("https://cdn.discordapp.com/avatars/{}/{}.png?size=128", uid, hash))
+        .get(&format!("https://cdn.discordapp.com/{}/{}/{}.png?size=128", kind, uid, hash))
         .set("User-Agent", "EdgeHub")
         .call()
         .ok()?;

@@ -23,7 +23,7 @@
 
 <p align="center"><b>English</b> · <a href="README.fr.md">Français</a></p>
 
-Edge Hub turns the XENEON EDGE 14.5" touchscreen into a control panel for your desk: a Wave Link mixer you drive with your fingers, Discord voice controls, your music, your PC sensors, the weather, your calendar, your stream (Meld Studio, Streamer.bot, VTube Studio), drawing tools and more. Every widget is a regular iCUE widget; the Edge Hub app sets them all up in one place: colors, glass, spacing, text size, light or dark, globally or per widget, with a live preview of your screen.
+Edge Hub turns the XENEON EDGE 14.5" touchscreen into a control panel for your desk: a Wave Link mixer you drive with your fingers, Discord (channels, messages, voice), your music, your PC sensors, the weather, your calendar, your stream (Meld Studio, Streamer.bot, VTube Studio), drawing tools and more. Every widget is a regular iCUE widget; the Edge Hub app sets them all up in one place: colors, glass, spacing, text size, light or dark, globally or per widget, with a live preview of your screen.
 
 Everything runs on your PC: no account, no cloud. The app is a small native Rust (Tauri 2) program that sits next to the clock and talks to the widgets on `127.0.0.1` only. English and French.
 
@@ -43,7 +43,7 @@ Everything runs on your PC: no account, no cloud. The app is a small native Rust
 | | Widgets |
 |---|---|
 | **Sound** | Wave Link mixer (one fader and one mute per channel, any mix) · Wave Link compact (big mic mute, mix faders) · Music (whatever Windows is playing: Apple Music, Spotify…) |
-| **Voice** | Discord (people in your voice channel, speaking ring, mute, deafen, leave, volume 0–200 % per person) |
+| **Discord** | Servers, channels, live messages, favorites, notifications, and voice: who is talking, join, leave, mute, mic and headset, volume 0–200 % per person |
 | **Stream** | Scenes (Meld Studio: scenes, go live, REC, clip, screenshot) · Chat (Twitch via Streamer.bot) · Events (follows, subs, bits, raids, with session counters) · Actions (a Streamer.bot action group as buttons) · Avatar (VTube Studio expressions and hotkeys) · Next stream (countdown from your schedule) |
 | **PC** | My PC (iCUE sensors as rings or bars) · Graphs (sensor history) · Games (Steam library) |
 | **Day** | Clock (three time zones) · Weather (Open-Meteo, no key) · Calendar (iCal links) · List (to-dos you tick by touch) · Timer (Pomodoro) |

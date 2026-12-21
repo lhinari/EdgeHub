@@ -31,7 +31,7 @@
     graph: { label: 'Courbes', dir: 'edge-graph', name: 'Courbes', desc: 'Courbes des capteurs du PC sur les dernières minutes.', demo: true },
     agenda: { label: 'Agenda', dir: 'edge-agenda', name: 'Agenda', desc: 'Prochains rendez-vous de tes calendriers.' },
     chrono: { label: 'Chrono', dir: 'edge-chrono', name: 'Chrono', desc: 'Chronomètre de session, tours et total du jour.' },
-    discord: { label: 'Discord', dir: 'edge-discord', name: 'Discord', desc: 'Salon vocal : muet, sourdine, qui parle, volume de chacun.' }
+    discord: { label: 'Discord', dir: 'edge-discord', name: 'Discord', desc: 'Serveurs, salons, messages, notifications et appel vocal.' }
   };
   /* ---------- Disposition de l'Edge ----------
      L'écran compte 6 emplacements : 3 colonnes de 2 à l'horizontale, 6 rangées à la verticale.
@@ -312,8 +312,8 @@
         el('p', 'note', 'Forme : « 24/12 14:00 = Titre », « Lundi 18:00 = Titre » (chaque semaine) ou « 31/12 = Titre » (journée).'),
         rowRange('Jours affichés', o, 'days', 7, 1, 14, ''), rowSwitch('Garder les rendez-vous passés du jour', o, 'past', false)];
     }
-    if (kind === 'discord') return [rowSwitch('Noms sous les pastilles', o, 'names', true), rowSwitch('Volume de chacun sur sa pastille', o, 'volumes', false), rowSwitch('Me montrer dans la liste', o, 'self', true), rowSwitch('Bouton Quitter le salon', o, 'leave', true),
-      el('p', 'note', 'Touche la pastille de quelqu\u2019un sur l\u2019Edge pour régler son volume pour toi (0 à 200 %) ou le couper pour toi. Le lien avec Discord se fait dans Connexions.')];
+    if (kind === 'discord') return [rowSelect('S\u2019ouvre sur (tailles S et M)', o, 'start', 'call', [['call', 'Appel'], ['chat', 'Chat'], ['chans', 'Salons']]), rowSwitch('Notifications de Discord', o, 'notes', true), rowSwitch('Noms sous les pastilles', o, 'names', true), rowSwitch('Volume de chacun sur sa pastille', o, 'volumes', false), rowSwitch('Me montrer dans la liste', o, 'self', true), rowSwitch('Bouton Quitter le salon', o, 'leave', true),
+      el('p', 'note', 'Touche la pastille de quelqu\u2019un sur l\u2019Edge pour régler son volume pour toi (0 à 200 %) ou le couper pour toi. L\u2019étoile en haut d\u2019un salon l\u2019ajoute à tes favoris. Le lien avec Discord se fait dans Connexions.')];
     if (kind === 'chrono') return [rowSwitch('Tours', o, 'laps', true), rowSwitch('Dixièmes de seconde', o, 'tenths', false)];
     return [];
   }
@@ -418,7 +418,7 @@
       dcBox = el('div', 'card dc'); dcBox.style.gridColumn = '1 / -1';
       var ic = el('span', 'ic'), im = el('img'); im.src = '/w/edge-discord/resources/app-icon.svg'; im.alt = ''; ic.append(im);
       var d = el('div'), stt = el('span', 'st'); stt.id = 'dcSt';
-      d.append(el('b', '', 'Discord'), el('small', '', 'Vocal sur l\u2019Edge : muet, sourdine, qui parle, volume de chacun. Discord réserve cette fonction aux applis qu\u2019il a approuvées : tu crées donc ta propre appli, une seule fois, et elle ne marche que pour ton compte.'), stt);
+      d.append(el('b', '', 'Discord'), el('small', '', 'Salons, messages, notifications et vocal sur l\u2019Edge. Discord réserve cette fonction aux applis qu\u2019il a approuvées : tu crées donc ta propre appli, une seule fois, et elle ne marche que pour ton compte. Si tu avais déjà autorisé le vocal, autorise une nouvelle fois pour les messages.'), stt);
       var steps = el('ol', 'steps');
       function step(t, extra) { var li = el('li'); li.append(el('span', '', t)); if (extra) li.append(extra); steps.append(li); }
       var portal = el('button', 'pill', 'Ouvrir le portail Discord'); portal.onclick = function () { Hub.call('hub.openUrl', { what: 'discordPortal' }); };
@@ -453,7 +453,7 @@
   function dcPaint() {
     if (!dcBox) return;
     var d = Hub.discord() || {}, ph = d.phase || 'setup', stt = dcBox.querySelector('#dcSt');
-    var T = { setup: ['', 'À relier : suis les étapes ci-dessous'], closed: ['warn', 'Discord est fermé sur ce PC'], auth: ['warn', 'Appli enregistrée : reste à autoriser dans Discord'], error: ['warn', 'Discord refuse : ' + (d.text || 'vérifie le Client ID')], on: ['on', d.channel ? 'Connecté · en vocal dans ' + d.channel.name : 'Connecté · pas en vocal'] }[ph] || ['', ph];
+    var T = { setup: ['', 'À relier : suis les étapes ci-dessous'], closed: ['warn', 'Discord est fermé sur ce PC'], auth: ['warn', 'Appli enregistrée : reste à autoriser dans Discord'], error: ['warn', 'Discord refuse : ' + (d.text || 'vérifie le Client ID')], on: ['on', d.chat === false ? 'Connecté · vocal seulement, autorise à nouveau pour les messages' : d.channel ? 'Connecté · en vocal dans ' + d.channel.name : 'Connecté · pas en vocal'] }[ph] || ['', ph];
     stt.textContent = ''; stt.append(el('i', 'dot' + (T[0] ? ' ' + T[0] : '')), document.createTextNode(T[1]));
     var sec = dcBox.querySelector('#dcSecret'); sec.placeholder = dcInfo && dcInfo.secret ? 'Client Secret (déjà enregistré)' : 'Client Secret';
     dcBox.querySelector('.steps').hidden = ph === 'on';

@@ -33,7 +33,8 @@ use std::{
 use tokio::sync::mpsc::{unbounded_channel, UnboundedSender};
 use tokio_tungstenite::tungstenite::{self, client::IntoClientRequest};
 
-pub const PORT: u16 = 18950;
+/// Les tests tournent à côté d'un Hub déjà ouvert.
+pub const PORT: u16 = if cfg!(test) { 18951 } else { 18950 };
 const WL_METHODS: [&str; 5] = ["getApplicationInfo", "getChannels", "getMixes", "setChannel", "setMix"];
 const FORWARDED: [&str; 4] = ["channelChanged", "channelsChanged", "mixChanged", "mixesChanged"];
 const MAX_CONFIG: usize = 512 * 1024;
@@ -682,12 +683,20 @@ async fn handle(hub: Arc<Hub>, ws: Result<WebSocketUpgrade, WebSocketUpgradeReje
         return plain(StatusCode::METHOD_NOT_ALLOWED, "");
     }
     let path = percent_encoding::percent_decode_str(req.uri().path()).decode_utf8_lossy().to_string();
-    /* Avatars Discord : /discord/av/<personne>/<avatar>.png, demandés par le Hub (les widgets n'ont pas accès à internet). */
-    if let Some(r) = path.strip_prefix("/discord/av/") {
-        let (uid, hash) = r.split_once('/').unwrap_or(("", ""));
-        let (h, uid, hash) = (hub.clone(), uid.to_string(), hash.trim_end_matches(".png").to_string());
-        return match tokio::task::spawn_blocking(move || crate::discord::avatar(&h, &uid, &hash)).await.ok().flatten() {
-            Some(b) => (StatusCode::OK, [(header::CONTENT_TYPE, "image/png"), (header::CACHE_CONTROL, "max-age=86400")], Body::from(b)).into_response(),
+    /* Discord : /discord/av/<personne>/<avatar>.png, /discord/ic/<serveur>/<image>.png et /discord/img/<image d'un message lu>,
+       demandés par le Hub (les widgets n'ont pas accès à internet). */
+    if let Some(r) = path.strip_prefix("/discord/") {
+        let (h, r) = (hub.clone(), r.to_string());
+        let got = tokio::task::spawn_blocking(move || {
+            if let Some(id) = r.strip_prefix("img/") {
+                return crate::discord_chat::image(&h, id);
+            }
+            let (kind, rest) = if let Some(x) = r.strip_prefix("av/") { ("avatars", x) } else { ("icons", r.strip_prefix("ic/")?) };
+            let (id, hash) = rest.split_once('/')?;
+            crate::discord::avatar(&h, kind, id, hash.trim_end_matches(".png")).map(|b| ("image/png".to_string(), b))
+        });
+        return match got.await.ok().flatten() {
+            Some((ty, b)) => (StatusCode::OK, [(header::CONTENT_TYPE, ty), (header::CACHE_CONTROL, "max-age=86400".into()), (header::X_CONTENT_TYPE_OPTIONS, "nosniff".into())], Body::from(b)).into_response(),
             None => plain(StatusCode::NOT_FOUND, "introuvable"),
         };
     }
@@ -739,13 +748,26 @@ pub async fn serve(hub: Arc<Hub>) -> std::io::Result<()> {
     let h = hub.clone();
     let app = Router::new().fallback(move |ws: Result<WebSocketUpgrade, WebSocketUpgradeRejection>, req: Request| handle(h.clone(), ws, req));
     tokio::spawn(crate::discord::keep(hub.clone()));
-    tokio::spawn(keep_wavelink(hub));
+    if !cfg!(test) {
+        tokio::spawn(keep_wavelink(hub));
+    }
     axum::serve(listener, app).await
 }
 
 #[cfg(test)]
 mod tests {
-    use super::origin_ok;
+    use super::*;
+    /// Serveur d'essai sur le port 18951, relié au faux Discord de scripts/faux-discord.mjs :
+    ///   APPDATA=<dossier vide> cargo test serveur_essai -- --ignored
+    #[test]
+    #[ignore]
+    fn serveur_essai() {
+        let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
+        tokio::runtime::Runtime::new().unwrap().block_on(async move {
+            let hub = Hub::new(root.join("hub/ui"), root.join("widgets"), Box::new(|_| {}));
+            let _ = tokio::time::timeout(Duration::from_secs(900), serve(hub)).await;
+        });
+    }
     #[test]
     fn origines() {
         assert!(origin_ok(None));

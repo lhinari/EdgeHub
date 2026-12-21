@@ -24,3 +24,7 @@ sim-extra.json
 .idea/
 Thumbs.db
 desktop.ini
+
+# Programme d'installation (hub/setup)
+hub/setup/target/
+hub/setup/gen/

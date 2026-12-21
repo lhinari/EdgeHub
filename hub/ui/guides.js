@@ -233,13 +233,13 @@ window.GUIDES = {
       tips: ['It keeps running even if iCUE reloads the widget.'] }
   },
   discord: {
-    fr: { use: 'Ton salon vocal Discord sur l\u2019Edge : qui parle, micro, sourdine, volume de chacun.',
-      how: ['Relie Discord une fois : page Connexions, carte Discord (5 minutes).', 'Gros boutons : couper le micro, mettre la sourdine, quitter le salon (deux appuis).', 'Touche quelqu\u2019un pour régler son volume pour toi (0 à 200 %) ou le couper pour toi.'],
-      custom: ['Noms, volume sur les pastilles, te montrer dans la liste, bouton Quitter.'],
-      tips: ['L\u2019appli Discord doit être ouverte sur ce PC.', 'Un contour vert = la personne parle.'] },
-    en: { use: 'Your Discord voice channel on the Edge: who\u2019s talking, mic, deafen, everyone\u2019s volume.',
-      how: ['Link Discord once: Connections page, Discord card (5 minutes).', 'Big buttons: mute your mic, deafen, leave the channel (two taps).', 'Tap someone to set their volume for you (0 to 200%) or mute them for you.'],
-      custom: ['Names, volume on the avatars, show yourself in the list, Leave button.'],
-      tips: ['The Discord app must be open on this PC.', 'A green ring = that person is talking.'] }
+    fr: { use: 'Discord sur l\u2019Edge pendant que tu joues ou dessines : serveurs, salons, messages, notifications et appel vocal.',
+      how: ['Relie Discord une fois : page Connexions, carte Discord (5 minutes).', 'Touche un serveur, puis un salon pour lire. « Rejoindre » t\u2019amène dans un salon vocal.', 'L\u2019étoile en haut d\u2019un salon l\u2019ajoute à tes favoris, tous serveurs réunis.', 'Dans l\u2019appel, touche quelqu\u2019un pour régler son volume (0 à 200 %) ou le couper pour toi. « Audio » change le micro et le casque.', 'Pour répondre, touche « Répondre » : le salon s\u2019ouvre dans l\u2019appli Discord. Discord ne laisse pas un widget écrire à ta place.'],
+      custom: ['Écran d\u2019ouverture en petite taille, notifications, noms, volume sur les pastilles, te montrer dans la liste, bouton Quitter.'],
+      tips: ['L\u2019appli Discord doit être ouverte sur ce PC.', 'Les messages privés et les pastilles rouges comptent ce qui arrive pendant que le Edge Hub est ouvert.', 'Tuile colorée = la personne parle.'] },
+    en: { use: 'Discord on your Edge while you play or draw: servers, channels, messages, notifications and voice calls.',
+      how: ['Link Discord once: Connections page, Discord card (5 minutes).', 'Tap a server, then a channel to read it. "Join" takes you into a voice channel.', 'The star at the top of a channel adds it to your favorites, across all servers.', 'In a call, tap someone to set their volume (0 to 200%) or mute them for you. "Audio" changes your mic and headset.', 'To reply, tap "Reply": the channel opens in the Discord app. Discord does not let a widget write for you.'],
+      custom: ['Opening screen in small sizes, notifications, names, volume on the avatars, show yourself in the list, Leave button.'],
+      tips: ['The Discord app must be open on this PC.', 'Direct messages and red badges count what arrives while Edge Hub is open.', 'A colored tile = that person is talking.'] }
   }
 };

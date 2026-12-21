@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Edge Hub</title>
+<link rel="stylesheet" href="setup.css">
+</head>
+<body>
+<div class="glow" aria-hidden="true"><i></i><i></i><i></i></div>
+
+<div class="win">
+  <div class="bar" data-tauri-drag-region>
+    <span class="bar-title" data-tauri-drag-region data-t="title"></span>
+    <button class="wbtn" id="min" aria-label="Réduire"><svg viewBox="0 0 12 12"><path d="M2 6h8"/></svg></button>
+    <button class="wbtn close" id="x" aria-label="Fermer"><svg viewBox="0 0 12 12"><path d="M2.5 2.5l7 7M9.5 2.5l-7 7"/></svg></button>
+  </div>
+
+  <aside class="side" data-tauri-drag-region>
+    <div class="logo" data-tauri-drag-region><img src="icon.svg" alt=""></div>
+    <b class="name">Edge Hub</b>
+    <small class="ver" id="ver"></small>
+    <ol class="steps" id="steps"></ol>
+    <div class="lang" role="group" aria-label="Langue">
+      <button data-lang="fr">FR</button><button data-lang="en">EN</button>
+    </div>
+  </aside>
+
+  <main class="main">
+    <section class="page" id="page"></section>
+    <footer class="foot">
+      <span class="note" id="note"></span>
+      <button class="btn ghost" id="back"></button>
+      <button class="btn" id="next"></button>
+    </footer>
+  </main>
+</div>
+
+<script src="setup.js"></script>
+</body>
+</html>

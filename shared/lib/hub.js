@@ -57,6 +57,7 @@ window.Hub = (function () {
     else if (d.event === 'wavelink') wlState(d.state === 'on');
     else if (d.event === 'widgets') emit('widgets', d.list || []);
     else if (d.event === 'discord') { S.dc = d.state || null; emit('discord', S.dc); }
+    else if (d.event === 'discordMsg' || d.event === 'discordNote') emit(d.event, d);
     else if (d.event) wlEvent(d.event, d.params || {});
   }
 

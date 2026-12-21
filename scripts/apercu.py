@@ -2,6 +2,7 @@
 
 Widgets en plus, gardés hors de ce dossier : --extra nom=chemin (plusieurs fois possible).
 Chaque widget est alors servi sur /nom/ et listé dans /sim-extra.json, que le simulateur lit au démarrage.
+Sans --extra, c'est le fichier local sim-extra.json (s'il existe) qui est servi.
 """
 import argparse, functools, http.server, json, os
 
@@ -31,7 +32,7 @@ class H(http.server.SimpleHTTPRequestHandler):
         super().end_headers()
 
     def do_GET(self):
-        if self.path.split('?')[0] == '/sim-extra.json':
+        if EXTRA and self.path.split('?')[0] == '/sim-extra.json':
             body = json.dumps(sorted(EXTRA)).encode()
             self.send_response(200)
             self.send_header('Content-Type', 'application/json')
