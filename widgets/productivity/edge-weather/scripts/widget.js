@@ -3,7 +3,7 @@
 (function () {
   'use strict';
   var $ = L.$, el = L.el;
-  var DEF = { hubName: 'Meteo', demoMode: false };
+  var DEF = { hubName: 'Meteo', demoMode: false, cityName: 'Paris', hourCount: 8, dayCount: 5, showWind: true, themeMode: 'auto', wallStyle: 'crepuscule', tintColor: '#0A84FF', textSize: 100 };
   var OPT = { city: 'Paris', hours: 8, days: 5, wind: true };
   var o = OPT, st = L.store('edge-weather'), cfg = {}, timer = 0, last = null;
 
@@ -50,7 +50,7 @@
     for (var n = 0; n < Math.max(1, Number(o.hours) || 8) && start >= 0 && start + n < d.hourly.time.length; n++) {
       var j = start + n, t = new Date(d.hourly.time[j]), h = el('div', 'h'), hr = t.getHours(), day = hr >= 7 && hr < 19;
       var p = d.hourly.precipitation_probability ? d.hourly.precipitation_probability[j] : null;
-      h.append(el('small', '', n === 0 ? 'Maint.' : hr + ' h'), ico(d.hourly.weather_code[j], day), el('b', 'num', r(d.hourly.temperature_2m[j]) + '°'), el('span', 'p' + (p >= 30 ? ' wet' : ''), p != null && p >= 10 ? p + ' %' : ''));
+      h.append(el('small', '', n === 0 ? 'Maint.' : (I18N.lang === 'en' ? t.toLocaleTimeString(I18N.loc(), { hour: 'numeric' }) : hr + ' h')), ico(d.hourly.weather_code[j], day), el('b', 'num', r(d.hourly.temperature_2m[j]) + '°'), el('span', 'p' + (p >= 30 ? ' wet' : ''), p != null && p >= 10 ? p + ' %' : ''));
       hb.append(h);
     }
     var db = $('days'); db.textContent = '';
@@ -106,11 +106,15 @@
   }
 
   var lastCity = null;
-  Hub.on('config', function () { o = Hub.opts(OPT); if (o.city !== lastCity) { lastCity = o.city; last = null; load(); } else if (last) paint(last.d, last.city); });
   function init() {
     cfg = L.settings(DEF);
+    Hub.local(cfg); Object.assign(OPT, { city: String(cfg.cityName).trim() || 'Paris', hours: Number(cfg.hourCount) || 8, days: Number(cfg.dayCount) || 5, wind: cfg.showWind !== false });
     Hub.start({ kind: 'weather', name: String(cfg.hubName || DEF.hubName), preview: L.preview });
-    o = Hub.opts(OPT); lastCity = o.city; load();
+    o = Hub.opts(OPT);
+    /* Ville changée : on attend la fin de la frappe. Autre réglage : on redessine sans rien redemander. */
+    var k = [o.city, cfg.demoMode].join('|');
+    if (k !== lastCity) { var first = lastCity === null; lastCity = k; last = null; clearTimeout(timer); timer = setTimeout(load, first ? 0 : 600); }
+    else if (last) paint(last.d, last.city);
   }
   window.icueEvents = { onICUEInitialized: init, onDataUpdated: init };
   if (typeof iCUE_initialized !== 'undefined' ? iCUE_initialized : true) init();

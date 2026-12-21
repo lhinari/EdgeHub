@@ -3,7 +3,7 @@
 (function () {
   'use strict';
   var $ = L.$, el = L.el, T = L.twitch;
-  var DEF = { hubName: 'Chat', sbPassword: '', demoMode: false };
+  var DEF = { hubName: 'Chat', sbPassword: '', demoMode: false, messageSize: 100, hideCommands: true, showBadges: true, ignoredAccounts: 'streamelements, nightbot, streamlabs', themeMode: 'auto', wallStyle: 'crepuscule', tintColor: '#0A84FF', textSize: 100 };
   var OPT = { hideCommands: true, ignored: 'streamelements, nightbot, streamlabs', badges: true, max: 120, size: 100 };
   var o = OPT, cfg = {}, key = '', follow = true, demoTimer = 0;
   var sb = L.streamerbot({ onChange: paintLink, onEvent: incoming, onReady: function () {} });
@@ -50,6 +50,7 @@
   Hub.on('config', function () { o = Hub.opts(OPT); document.documentElement.style.setProperty('--chat', (Number(o.size) || 100) / 100); });
   function init() {
     cfg = L.settings(DEF);
+    Hub.local(cfg); Object.assign(OPT, { size: Number(cfg.messageSize) || 100, hideCommands: cfg.hideCommands !== false, badges: cfg.showBadges !== false, ignored: String(cfg.ignoredAccounts) });
     Hub.start({ kind: 'chat', name: String(cfg.hubName || DEF.hubName), preview: L.preview });
     o = Hub.opts(OPT); document.documentElement.style.setProperty('--chat', (Number(o.size) || 100) / 100);
     var k = [cfg.sbPassword, cfg.demoMode].join('|');

@@ -1,15 +1,55 @@
 {
   "en": {
     "translation": {
-      "Name in the Hub": "Name in the Hub",
+      "Accent color": "Accent color",
+      "Aurora": "Aurora",
+      "Automatic": "Automatic",
+      "Background": "Background",
+      "Black": "Black",
+      "Content": "Content",
+      "Dark": "Dark",
       "Demo mode": "Demo mode",
+      "Dusk": "Dusk",
+      "Edge Hub": "Edge Hub",
+      "Edge Next Stream": "Edge Next Stream",
+      "Graphite": "Graphite",
+      "Light": "Light",
+      "Look": "Look",
+      "Name in the Hub": "Name in the Hub",
+      "Ocean": "Ocean",
+      "Peach": "Peach",
+      "Seconds on the day": "Seconds on the day",
+      "Stream length": "Stream length",
+      "Text size": "Text size",
+      "The schedule is written in the Edge Hub app.": "The schedule is written in the Edge Hub app.",
+      "Theme": "Theme",
       "Widget": "Widget"
     }
   },
   "fr": {
     "translation": {
-      "Name in the Hub": "Nom dans le Hub",
+      "Accent color": "Couleur d’accent",
+      "Aurora": "Aurore",
+      "Automatic": "Automatique",
+      "Background": "Fond",
+      "Black": "Noir",
+      "Content": "Contenu",
+      "Dark": "Sombre",
       "Demo mode": "Mode démo",
+      "Dusk": "Crépuscule",
+      "Edge Hub": "Edge Hub",
+      "Edge Next Stream": "Edge Prochain live",
+      "Graphite": "Graphite",
+      "Light": "Clair",
+      "Look": "Apparence",
+      "Name in the Hub": "Nom dans le Hub",
+      "Ocean": "Océan",
+      "Peach": "Pêche",
+      "Seconds on the day": "Secondes le jour J",
+      "Stream length": "Durée d’un live",
+      "Text size": "Taille du texte",
+      "The schedule is written in the Edge Hub app.": "Le planning s’écrit dans l’appli Edge Hub.",
+      "Theme": "Thème",
       "Widget": "Widget"
     }
   }

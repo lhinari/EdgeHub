@@ -3,12 +3,23 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>'Edge Discord'</title>
+  <title>tr('Edge Voice and Chat')</title>
   <link rel="icon" type="image/svg+xml" href="resources/icon.svg" />
-  <meta name="x-icue-property" content="hubName" data-label="tr('Name in the Hub')" data-type="textfield" data-default="'Discord'" />
+  <meta name="x-icue-property" content="startView" data-label="tr('Opens on (S and M sizes)')" data-type="combobox" data-default="'call'" data-values="[{'key':'call','value':tr('Call')},{'key':'chat','value':tr('Chat')},{'key':'chans','value':tr('Channels')}]" />
+  <meta name="x-icue-property" content="showNotes" data-label="tr('Discord notifications')" data-type="switch" data-default="true" />
+  <meta name="x-icue-property" content="showNames" data-label="tr('Names under the avatars')" data-type="switch" data-default="true" />
+  <meta name="x-icue-property" content="showVolumes" data-label="tr('Volume on each avatar')" data-type="switch" data-default="false" />
+  <meta name="x-icue-property" content="showMe" data-label="tr('Show me in the list')" data-type="switch" data-default="true" />
+  <meta name="x-icue-property" content="showLeave" data-label="tr('Leave button')" data-type="switch" data-default="true" />
+  <meta name="x-icue-property" content="themeMode" data-label="tr('Theme')" data-type="combobox" data-default="'auto'" data-values="[{'key':'auto','value':tr('Automatic')},{'key':'dark','value':tr('Dark')},{'key':'light','value':tr('Light')}]" />
+  <meta name="x-icue-property" content="wallStyle" data-label="tr('Background')" data-type="combobox" data-default="'crepuscule'" data-values="[{'key':'crepuscule','value':tr('Dusk')},{'key':'aurore','value':tr('Aurora')},{'key':'ocean','value':tr('Ocean')},{'key':'peche','value':tr('Peach')},{'key':'graphite','value':tr('Graphite')},{'key':'noir','value':tr('Black')}]" />
+  <meta name="x-icue-property" content="tintColor" data-label="tr('Accent color')" data-type="color" data-default="'#0A84FF'" />
+  <meta name="x-icue-property" content="textSize" data-label="tr('Text size')" data-type="slider" data-default="100" data-min="100" data-max="140" data-step="5" data-unit-label="'%'" />
   <meta name="x-icue-property" content="demoMode" data-label="tr('Demo mode')" data-type="switch" data-default="false" />
   <script type="application/json" id="x-icue-groups">
-  [{ "title": "tr('Widget')", "properties": ["hubName", "demoMode"] }]
+  [{ "title": "tr('Content')", "properties": ["startView", "showNotes", "showNames", "showVolumes", "showMe", "showLeave"] },
+   { "title": "tr('Look')", "properties": ["themeMode", "wallStyle", "tintColor", "textSize"] },
+   { "title": "tr('Widget')", "properties": ["demoMode"] }]
   </script>
   <link rel="stylesheet" href="lib/apple.css" />
   <link rel="stylesheet" href="styles/widget.css" />

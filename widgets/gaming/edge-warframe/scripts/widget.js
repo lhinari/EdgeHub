@@ -4,7 +4,7 @@
 (function () {
   'use strict';
   var $ = L.$, el = L.el;
-  var DEF = { hubName: 'Warframe', demoMode: false };
+  var DEF = { hubName: 'Warframe', demoMode: false, gamePlatform: 'pc', showCetus: true, showVallis: true, showCambion: true, showDuviri: true, showEarth: true, themeMode: 'auto', wallStyle: 'crepuscule', tintColor: '#0A84FF', textSize: 100 };
   var OPT = { platform: 'pc', cycles: ['cetus', 'vallis', 'cambion', 'duviri', 'earth'] };
   var M = 60000;
   var CYCLES = {
@@ -104,11 +104,12 @@
       sortie: { expiry: iso(15 * 36e5), variants: [{ missionType: 'Perturbation', node: 'Berehynia (Sedna)' }, { missionType: 'Survie', node: 'Hydron (Sedna)' }, { missionType: 'Assassinat', node: 'Merrow (Sedna)' }] } };
   }
 
-  Hub.on('config', function () { var p = o.platform; o = Hub.opts(OPT); if (p !== o.platform) load(); else tick(); });
+  var lastKey = '';
   function init() {
     cfg = L.settings(DEF);
+    Hub.local(cfg); Object.assign(OPT, { platform: String(cfg.gamePlatform), cycles: [['cetus', cfg.showCetus], ['vallis', cfg.showVallis], ['cambion', cfg.showCambion], ['duviri', cfg.showDuviri], ['earth', cfg.showEarth]].filter(function (x) { return x[1] !== false; }).map(function (x) { return x[0]; }) });
     Hub.start({ kind: 'warframe', name: String(cfg.hubName || DEF.hubName), preview: L.preview });
-    o = Hub.opts(OPT); load();
+    o = Hub.opts(OPT); var k = [o.platform, cfg.demoMode].join('|'); if (k !== lastKey) { lastKey = k; load(); } else if (ws) tick();
   }
   window.icueEvents = { onICUEInitialized: init, onDataUpdated: init };
   if (typeof iCUE_initialized !== 'undefined' ? iCUE_initialized : true) init();

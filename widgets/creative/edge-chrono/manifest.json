@@ -1,9 +1,9 @@
 {
   "author": "Edge Hub",
   "id": "com.edgehub.chrono",
-  "name": "Edge Chrono",
-  "description": "Chronomètre de session de dessin, avec tours et total du jour.",
-  "version": "0.1.2",
+  "name": "Edge Session Stopwatch",
+  "description": "Session stopwatch with laps and a daily total.",
+  "version": "0.2.0",
   "preview_icon": "resources/icon.png",
   "min_app_version": "5.47",
   "min_framework_version": "1.0.0",

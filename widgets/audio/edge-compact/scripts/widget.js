@@ -1,9 +1,9 @@
 /* Edge Wave Link compact : le muet du micro en grand, deux faders de mix et des pastilles muet.
-   Wave Link passe par le Edge Hub (lib/hub.js) ; les réglages de ce widget se font dans le Hub. */
+   Wave Link passe par le Edge Hub (lib/hub.js) ; les canaux et les mix se choisissent dans le Hub, le reste dans iCUE. */
 (function () {
   'use strict';
   var $ = L.$, el = L.el, wl = Hub.wl;
-  var DEF = { hubName: 'Compact', demoMode: false };
+  var DEF = { hubName: 'Compact', demoMode: false, themeMode: 'auto', wallStyle: 'crepuscule', tintColor: '#0A84FF', textSize: 100 };
   /* micMixes : les mix où le micro est coupé (ceux que les autres entendent). chipMix : le mix des pastilles. */
   var OPT = { mic: '', micMixes: ['Stream', 'Discord'], faders: ['Stream', 'Perso'], chips: ['Discord', 'Music', 'SFX'], chipMix: 'Stream' };
   var cfg = {}, o = OPT, caps = {}, built = '';
@@ -59,6 +59,7 @@
   var demo = null;
   function init() {
     cfg = L.settings(DEF);
+    Hub.local(cfg);
     Hub.start({ kind: 'compact', name: String(cfg.hubName || DEF.hubName), preview: L.preview });
     if (!!cfg.demoMode !== demo) { demo = !!cfg.demoMode; wl.demo(demo); }
     o = Hub.opts(OPT); render();

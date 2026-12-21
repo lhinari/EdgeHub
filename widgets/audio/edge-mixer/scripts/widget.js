@@ -1,9 +1,9 @@
 /* Edge Mixeur : un fader et un muet par canal de Wave Link, dans le mix choisi.
-   Wave Link passe par le Edge Hub (lib/hub.js) ; les réglages de ce widget se font dans le Hub. */
+   Wave Link passe par le Edge Hub (lib/hub.js) ; les canaux et les mix se choisissent dans le Hub, le reste dans iCUE. */
 (function () {
   'use strict';
   var $ = L.$, el = L.el, st = L.store('edge-mixer'), wl = Hub.wl;
-  var DEF = { hubName: 'Mixeur', demoMode: false };
+  var DEF = { hubName: 'Mixeur', demoMode: false, showMixLevel: true, showPercent: true, showMutes: true, themeMode: 'auto', wallStyle: 'crepuscule', tintColor: '#0A84FF', textSize: 100 };
   var OPT = { mix: '', hide: [], master: true, values: true, mutes: true };
   var cfg = {}, o = OPT, mix = st.get('mix') || '', strips = {}, built = '';
 
@@ -83,6 +83,7 @@
   var demo = null;
   function init() {
     cfg = L.settings(DEF);
+    Hub.local(cfg); Object.assign(OPT, { master: cfg.showMixLevel !== false, values: cfg.showPercent !== false, mutes: cfg.showMutes !== false });
     Hub.start({ kind: 'mixer', name: String(cfg.hubName || DEF.hubName), preview: L.preview });
     if (!!cfg.demoMode !== demo) { demo = !!cfg.demoMode; wl.demo(demo); }
     o = Hub.opts(OPT); render();

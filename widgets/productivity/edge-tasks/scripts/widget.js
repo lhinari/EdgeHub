@@ -3,7 +3,7 @@
 (function () {
   'use strict';
   var $ = L.$, el = L.el;
-  var DEF = { hubName: 'Liste', demoMode: false };
+  var DEF = { hubName: 'Liste', demoMode: false, listTitle: '', doneAtBottom: true, themeMode: 'auto', wallStyle: 'crepuscule', tintColor: '#0A84FF', textSize: 100 };
   var OPT = { title: 'À faire', items: ['Esquisse de la commission', 'Encrage', 'Préparer le live de samedi', 'Répondre aux messages VGen'], done: [], doneLast: true };
   var DEMO = { title: 'Commission de Mira', items: ['Esquisse validée', 'Lineart', 'Aplats de couleur', 'Ombres et lumières', 'Fond', 'Envoi du WIP au client'], done: ['Esquisse validée', 'Lineart'] };
   var o = OPT, demo = false, local = [];
@@ -42,6 +42,7 @@
   function init() {
     var cfg = L.settings(DEF);
     demo = !!cfg.demoMode; if (demo && !local.length) local = DEMO.done.slice();
+    Hub.local(cfg); Object.assign(OPT, { title: String(cfg.listTitle).trim() || 'À faire', doneLast: cfg.doneAtBottom !== false });
     Hub.start({ kind: 'tasks', name: String(cfg.hubName || DEF.hubName), preview: L.preview });
     o = Hub.opts(OPT); paint();
   }

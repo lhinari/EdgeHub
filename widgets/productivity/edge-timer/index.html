@@ -15,12 +15,11 @@
   <meta name="x-icue-property" content="wallStyle" data-label="tr('Background')" data-type="combobox" data-default="'crepuscule'" data-values="[{'key':'crepuscule','value':tr('Dusk')},{'key':'aurore','value':tr('Aurora')},{'key':'ocean','value':tr('Ocean')},{'key':'peche','value':tr('Peach')},{'key':'graphite','value':tr('Graphite')},{'key':'noir','value':tr('Black')}]" />
   <meta name="x-icue-property" content="tintColor" data-label="tr('Accent color')" data-type="color" data-default="'#0A84FF'" />
   <meta name="x-icue-property" content="textSize" data-label="tr('Text size')" data-type="slider" data-default="100" data-min="100" data-max="140" data-step="5" data-unit-label="'%'" />
-  <meta name="x-icue-property" content="hubName" data-label="tr('Name in the Hub')" data-type="textfield" data-default="tr('Timer')" />
   <meta name="x-icue-property" content="demoMode" data-label="tr('Demo mode')" data-type="switch" data-default="false" />
   <script type="application/json" id="x-icue-groups">
   [{ "title": "tr('Timer')", "properties": ["focusMinutes", "breakMinutes", "longBreakMinutes", "sessionCount", "endSound", "autoStart"] },
    { "title": "tr('Look')", "properties": ["themeMode", "wallStyle", "tintColor", "textSize"] },
-   { "title": "tr('Edge Hub (optional)')", "properties": ["hubName", "demoMode"], "info": "tr('This widget works on its own. If the free Edge Hub app is running, the settings made there take priority.')" }]
+   { "title": "tr('Widget')", "properties": ["demoMode"] }]
   </script>
   <link rel="stylesheet" href="lib/apple.css" />
   <link rel="stylesheet" href="styles/widget.css" />

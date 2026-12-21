@@ -1,9 +1,9 @@
 {
   "author": "Edge Hub",
   "id": "com.edgehub.weather",
-  "name": "Edge Meteo",
-  "description": "Météo du moment, des prochaines heures et des prochains jours (Open-Meteo). Ville réglable dans le Edge Hub.",
-  "version": "0.1.3",
+  "name": "Edge Weather",
+  "description": "Current weather, the next hours and the next days for your city.",
+  "version": "0.2.0",
   "preview_icon": "resources/icon.png",
   "min_app_version": "5.47",
   "min_framework_version": "1.0.0",

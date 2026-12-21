@@ -3,7 +3,7 @@
 (function () {
   'use strict';
   var $ = L.$;
-  var DEF = { hubName: 'Music', demoMode: false };
+  var DEF = { hubName: 'Music', demoMode: false, blurCover: true, themeMode: 'auto', wallStyle: 'crepuscule', tintColor: '#0A84FF', textSize: 100 };
   var OPT = { artWall: true };
   var cfg = {}, o = OPT, plugin = null, reqId = 0, waitTimer = 0, refreshTimer = 0, waited = 0, demo = null, last = {};
   var PLAY = 'M7 4.5v15l13-7.5Z', PAUSE = 'M7 5h3.5v14H7ZM13.5 5H17v14h-3.5Z';
@@ -76,6 +76,7 @@
   var ready = false;
   function init() {
     cfg = L.settings(DEF);
+    Hub.local(cfg); Object.assign(OPT, { artWall: cfg.blurCover !== false });
     Hub.start({ kind: 'music', name: String(cfg.hubName || DEF.hubName), preview: L.preview });
     o = Hub.opts(OPT);
     if (!ready) { ready = true; show({}); waitTimer = setInterval(connect, 500); connect(); }

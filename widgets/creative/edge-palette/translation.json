@@ -1,15 +1,53 @@
 {
   "en": {
     "translation": {
-      "Name in the Hub": "Name in the Hub",
+      "Accent color": "Accent color",
+      "Aurora": "Aurora",
+      "Automatic": "Automatic",
+      "Background": "Background",
+      "Black": "Black",
+      "Color codes": "Color codes",
+      "Content": "Content",
+      "Dark": "Dark",
       "Demo mode": "Demo mode",
+      "Dusk": "Dusk",
+      "Edge Color Palettes": "Edge Color Palettes",
+      "Edge Hub": "Edge Hub",
+      "Graphite": "Graphite",
+      "Light": "Light",
+      "Look": "Look",
+      "Name in the Hub": "Name in the Hub",
+      "Ocean": "Ocean",
+      "Peach": "Peach",
+      "Text size": "Text size",
+      "The palettes are written in the Edge Hub app.": "The palettes are written in the Edge Hub app.",
+      "Theme": "Theme",
       "Widget": "Widget"
     }
   },
   "fr": {
     "translation": {
-      "Name in the Hub": "Nom dans le Hub",
+      "Accent color": "Couleur d’accent",
+      "Aurora": "Aurore",
+      "Automatic": "Automatique",
+      "Background": "Fond",
+      "Black": "Noir",
+      "Color codes": "Codes des couleurs",
+      "Content": "Contenu",
+      "Dark": "Sombre",
       "Demo mode": "Mode démo",
+      "Dusk": "Crépuscule",
+      "Edge Color Palettes": "Edge Palette",
+      "Edge Hub": "Edge Hub",
+      "Graphite": "Graphite",
+      "Light": "Clair",
+      "Look": "Apparence",
+      "Name in the Hub": "Nom dans le Hub",
+      "Ocean": "Océan",
+      "Peach": "Pêche",
+      "Text size": "Taille du texte",
+      "The palettes are written in the Edge Hub app.": "Les palettes s’écrivent dans l’appli Edge Hub.",
+      "Theme": "Thème",
       "Widget": "Widget"
     }
   }

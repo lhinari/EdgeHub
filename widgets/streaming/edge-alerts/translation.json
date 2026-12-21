@@ -1,18 +1,62 @@
 {
   "en": {
     "translation": {
-      "Name in the Hub": "Name in the Hub",
+      "Accent color": "Accent color",
+      "Aurora": "Aurora",
+      "Automatic": "Automatic",
+      "Background": "Background",
+      "Bits": "Bits",
+      "Black": "Black",
+      "Channel rewards": "Channel rewards",
+      "Content": "Content",
+      "Dark": "Dark",
       "Demo mode": "Demo mode",
-      "Widget": "Widget",
-      "Streamer.bot WebSocket password (if enabled)": "Streamer.bot WebSocket password (if enabled)"
+      "Donations": "Donations",
+      "Dusk": "Dusk",
+      "Edge Stream Events": "Edge Stream Events",
+      "Follows": "Follows",
+      "Graphite": "Graphite",
+      "Light": "Light",
+      "Look": "Look",
+      "Ocean": "Ocean",
+      "Peach": "Peach",
+      "Raids": "Raids",
+      "Session counters": "Session counters",
+      "Streamer.bot WebSocket password (if enabled)": "Streamer.bot WebSocket password (if enabled)",
+      "Subs": "Subs",
+      "Text size": "Text size",
+      "Theme": "Theme",
+      "Widget": "Widget"
     }
   },
   "fr": {
     "translation": {
-      "Name in the Hub": "Nom dans le Hub",
+      "Accent color": "Couleur d’accent",
+      "Aurora": "Aurore",
+      "Automatic": "Automatique",
+      "Background": "Fond",
+      "Bits": "Bits",
+      "Black": "Noir",
+      "Channel rewards": "Récompenses",
+      "Content": "Contenu",
+      "Dark": "Sombre",
       "Demo mode": "Mode démo",
-      "Widget": "Widget",
-      "Streamer.bot WebSocket password (if enabled)": "Mot de passe WebSocket de Streamer.bot (si activé)"
+      "Donations": "Dons",
+      "Dusk": "Crépuscule",
+      "Edge Stream Events": "Edge Événements",
+      "Follows": "Follows",
+      "Graphite": "Graphite",
+      "Light": "Clair",
+      "Look": "Apparence",
+      "Ocean": "Océan",
+      "Peach": "Pêche",
+      "Raids": "Raids",
+      "Session counters": "Compteurs de la session",
+      "Streamer.bot WebSocket password (if enabled)": "Mot de passe WebSocket de Streamer.bot (si activé)",
+      "Subs": "Abos",
+      "Text size": "Taille du texte",
+      "Theme": "Thème",
+      "Widget": "Widget"
     }
   }
 }

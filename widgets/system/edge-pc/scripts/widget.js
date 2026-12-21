@@ -90,7 +90,7 @@
     cfg = L.settings(DEF);
     OPT = { style: cfg.gaugeStyle, maxTemp: Number(cfg.topTemperature) || 100, maxRpm: Number(cfg.topSpeed) || 3000, maxWatt: Number(cfg.topPower) || 450 };
     Hub.local(cfg);
-    Hub.start({ kind: 'pc', name: Hub.nameOf(cfg.hubName, DEF.hubName), preview: L.preview });
+    Hub.start({ kind: 'pc', name: String(cfg.hubName || DEF.hubName), preview: L.preview });
     o = Hub.opts(OPT); load();
   }
   window.icueEvents = { onICUEInitialized: init, onDataUpdated: init };

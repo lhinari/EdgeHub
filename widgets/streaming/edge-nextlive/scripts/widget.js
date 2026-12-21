@@ -3,7 +3,7 @@
 (function () {
   'use strict';
   var $ = L.$, el = L.el;
-  var DEF = { hubName: 'Prochain live', demoMode: false };
+  var DEF = { hubName: 'Prochain live', demoMode: false, liveHours: 3, showSeconds: true, themeMode: 'auto', wallStyle: 'crepuscule', tintColor: '#0A84FF', textSize: 100 };
   var OPT = { schedule: ['Mercredi 19:00 = Jeu', 'Dimanche 15:00 = Discussion'], hours: 3, seconds: true };
   var DAYS = ['dimanche', 'lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi'], DAYS_EN = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'];
   function hm(d) { return I18N.lang === 'en' ? d.toLocaleTimeString(I18N.loc(), { hour: 'numeric', minute: '2-digit' }) : d.getHours() + ' h' + (d.getMinutes() ? String(d.getMinutes()).padStart(2, '0') : ''); }
@@ -62,6 +62,7 @@
   Hub.on('config', function () { o = Hub.opts(OPT); parse(); tick(); });
   function init() {
     var cfg = L.settings(DEF);
+    Hub.local(cfg); Object.assign(OPT, { hours: Number(cfg.liveHours) || 3, seconds: cfg.showSeconds !== false });
     Hub.start({ kind: 'nextlive', name: String(cfg.hubName || DEF.hubName), preview: L.preview });
     o = Hub.opts(OPT); parse(); tick();
   }

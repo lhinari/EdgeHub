@@ -75,8 +75,6 @@
     });
   }
   function freeCells(l) { var p = pack(l), used = 0; p.forEach(function (q) { if (!q.out) used += UNITS[q.it.size]; }); return 6 - used; }
-  var ACCENTS = [['Bleu', '#0A84FF'], ['Violet', '#BF5AF2'], ['Rose', '#FF375F'], ['Orange', '#FF9F0A'], ['Jaune', '#FFD60A'], ['Vert', '#30D158'], ['Turquoise', '#64D2FF'], ['Graphite', '#8E8E93'], ['Rose pastel', '#FFA6CB'], ['Or', '#E9C46F'], ['Glace', '#A6E4F2'], ['Lavande', '#A99BFF']];
-  var WALL_NAMES = { crepuscule: 'Crépuscule', aurore: 'Aurore', graphite: 'Graphite', ocean: 'Océan', peche: 'Pêche', noir: 'Noir' };
 
   var cfg = { look: {}, widgets: {} }, loaded = false, sel = null, page = 'look', live = [], sentJson = '';
 
@@ -145,11 +143,6 @@
     });
     r.append(head, box); return r;
   }
-  function rowText(label, t, k, def, ph) {
-    var r = el('div', 'row col'), head = el('div'), i = el('input'); head.append(el('span', '', label));
-    i.type = 'text'; i.value = val(t, k, def); i.placeholder = ph || ''; i.oninput = function () { t[k] = i.value; save(); };
-    r.append(head, i); return r;
-  }
   /* Zone de texte : enregistrée 600 ms après la dernière frappe. */
   function rowArea(label, t, k, apply) {
     var r = el('div', 'row col'), head = el('div'), a = el('textarea'), tm = 0; head.append(el('span', '', label));
@@ -157,30 +150,7 @@
     a.oninput = function () { clearTimeout(tm); tm = setTimeout(function () { t[k] = a.value; apply(a.value); save(); }, 600); };
     r.append(head, a); return r;
   }
-  function rowAccent(t, def) {
-    var r = el('div', 'row col'), head = el('div'), o = el('output'), box = el('div', 'swatches'); head.append(el('span', '', 'Couleur d\u2019accent'), o);
-    function mark() {
-      var cur = String(val(t, 'accent', def)).toLowerCase();
-      Array.from(box.querySelectorAll('button')).forEach(function (b) { b.classList.toggle('on', b.dataset.c.toLowerCase() === cur); });
-      var n = ACCENTS.filter(function (a) { return a[1].toLowerCase() === cur; })[0]; o.textContent = n ? n[0] : cur.toUpperCase();
-    }
-    ACCENTS.forEach(function (a) { var b = el('button'); b.style.setProperty('--c', a[1]); b.dataset.c = a[1]; b.title = a[0]; b.onclick = function () { t.accent = a[1]; mark(); save(); }; box.append(b); });
-    var l = el('label'), c = el('input'); l.title = 'Autre couleur'; c.type = 'color'; c.value = val(t, 'accent', def);
-    c.oninput = function () { t.accent = c.value; mark(); save(); }; l.append(c); box.append(l); mark();
-    r.append(head, box); return r;
-  }
-  function rowWall(t, def) {
-    var r = el('div', 'row col'), head = el('div'), o = el('output'), box = el('div', 'walls'); head.append(el('span', '', 'Fond des widgets'), o);
-    Object.keys(Hub.WALLS).forEach(function (k) {
-      var b = el('button', '', WALL_NAMES[k] || k); b.style.setProperty('--w', Hub.WALLS[k]);
-      b.classList.toggle('on', val(t, 'wall', def) === k);
-      b.onclick = function () { t.wall = k; Array.from(box.children).forEach(function (x) { x.classList.toggle('on', x === b); }); o.textContent = WALL_NAMES[k]; save(); };
-      box.append(b);
-    });
-    o.textContent = WALL_NAMES[val(t, 'wall', def)] || ''; r.append(head, box); return r;
-  }
   function group(title, rows) { var f = document.createDocumentFragment(), h = el('h3', '', title), g = el('div', 'group'); rows.forEach(function (x) { if (x) g.append(x); }); f.append(h, g); return f; }
-  var MODES = [['auto', 'Auto'], ['light', 'Clair'], ['dark', 'Sombre']];
 
   /* ---------- Liste des widgets à régler ---------- */
   function instances() {
@@ -198,6 +168,9 @@
     return box;
   }
 
+  /* Un réglage n'existe qu'à un seul endroit : ici, on dit seulement où il est. */
+  function icueCard(title, text) { var d = el('div', 'icue'), b = el('div'); b.append(el('b', '', title), el('small', '', text)); d.append(Hub.icon('M4 6h16v10H4ZM9 20h6M12 16v4'), b); return d; }
+
   function inspector() {
     var p = $('insp'); p.textContent = '';
     if (!loaded) { p.append(el('p', 'sub', 'Connexion au Hub…')); return; }
@@ -205,59 +178,35 @@
     if (sel === '#layout') return layoutEditor(p);
     if (!sel) {
       var L = cfg.look = cfg.look || {}, D = Hub.LOOK;
-      p.append(el('h2', '', 'Tout le dashboard'), el('p', 'sub', 'Chaque widget suit ces réglages, sauf s\u2019il a les siens.'),
-        group('ASPECT', [rowSeg('Apparence', L, 'mode', D.mode, MODES), rowAccent(L, D.accent), rowWall(L, D.wall)]),
+      p.append(el('h2', '', 'Tout le dashboard'), el('p', 'sub', 'Les formes communes à tous les widgets.'), icueCard('Thème, couleur, fond et taille du texte', 'Ils se règlent dans iCUE, pour chaque widget.'),
         group('FORMES ET ESPACES', [rowRange('Arrondi des coins', L, 'radius', D.radius, 8, 48, ' px'), rowRange('Espace entre les widgets', L, 'gap', D.gap, 0, 32, ' px'), rowRange('Marge intérieure', L, 'pad', D.pad, 14, 40, ' px')]),
         group('VERRE', [rowRange('Opacité des cartes', L, 'glass', D.glass, 20, 95, ' %'), rowRange('Flou de l\u2019arrière-plan', L, 'blur', D.blur, 0, 60, ' px')]),
-        group('TEXTE', [rowRange('Taille du texte', L, 'ts', D.ts, 100, 140, ' %', 5), rowSeg('Graisse des titres', L, 'weight', D.weight, [['regular', 'Normale'], ['semibold', 'Semi-grasse'], ['bold', 'Grasse']])]),
+        group('TEXTE', [rowSeg('Graisse des titres', L, 'weight', D.weight, [['regular', 'Normale'], ['semibold', 'Semi-grasse'], ['bold', 'Grasse']])]),
         group('ACCESSIBILITÉ', [rowSwitch('Contraste renforcé', L, 'contrast', D.contrast), rowSwitch('Réduire les animations', L, 'still', D.still)]),
-        group('LANGUE', [rowSeg('Langue', L, 'lang', 'auto', [['auto', 'Langue de Windows'], ['fr', 'Français'], ['en', 'English']])]));
+        group('LANGUE DU HUB', [rowSeg('Les widgets suivent la langue d\u2019iCUE', L, 'lang', 'auto', [['auto', 'Langue de Windows'], ['fr', 'Français'], ['en', 'English']])]));
       var reset = el('button', 'pill', 'Revenir aux réglages d\u2019origine'); reset.style.marginTop = '18px';
       reset.onclick = function () { cfg.look = cfg.look.lang ? { lang: cfg.look.lang } : {}; save(); inspector(); }; p.append(reset);
       return;
     }
     var kind = instances().filter(function (x) { return x.name === sel; })[0], K = kind && KINDS[kind.kind];
     var w = cfg.widgets[sel] = cfg.widgets[sel] || {}; w.kind = kind ? kind.kind : w.kind; w.look = w.look || {}; w.opts = w.opts || {};
-    var G = Object.assign({}, Hub.LOOK, cfg.look || {});
-    p.append(el('h2', '', sel), el('p', 'sub', (K ? K.label : 'Widget') + ' · réglages de ce widget seulement'));
-    var app = [rowSwitch('Apparence propre à ce widget', w, 'own', false, inspector)];
-    if (w.own) app.push(rowSeg('Apparence', w.look, 'mode', G.mode, MODES), rowAccent(w.look, G.accent), rowRange('Arrondi des coins', w.look, 'radius', G.radius, 8, 48, ' px'), rowRange('Opacité des cartes', w.look, 'glass', G.glass, 20, 95, ' %'), rowWall(w.look, G.wall));
-    p.append(group('APPARENCE', app));
-    var c = contents(kind ? kind.kind : '', w.opts);
-    if (c.length) p.append(group('CONTENU', c));
+    p.append(el('h2', '', sel), el('p', 'sub', K ? K.label : 'Widget'));
+    var c = contents(w.kind, w.opts);
+    if (c.length) p.append(group('RÉGLÉ ICI', c), icueCard('Tout le reste se règle dans iCUE', 'Affichage, thème, couleur, fond et taille du texte.'));
+    else p.append(icueCard('Ce widget se règle dans iCUE', 'Ouvre iCUE, choisis le XENEON EDGE, puis touche ce widget : tous ses réglages sont là.'));
+    if (w.kind === 'discord') { var lk = el('button', 'pill', 'Relier Discord'); lk.style.marginTop = '14px'; lk.onclick = function () { go('links'); }; p.append(lk); }
     if (kind && window.GUIDES && GUIDES[kind.kind]) { var gb = el('button', 'pill', 'Voir le guide de ce widget'); gb.style.marginTop = '14px'; gb.onclick = function () { guideSel = kind.kind; go('guides'); }; p.append(gb); }
-    p.append(el('p', 'note', 'Dans iCUE, le réglage « Nom dans le Hub » d\u2019un widget relie ce widget à ces réglages. Deux copies avec deux noms ont chacune les leurs.'));
+    if (c.length && w.kind !== 'reference') p.append(el('p', 'note', 'Dans iCUE, le réglage « Nom dans le Hub » d\u2019un widget relie ce widget à ces réglages. Deux copies avec deux noms ont chacune les leurs.'));
   }
 
   function mixItems() { return wl.data.mixes.map(function (m) { return [wl.mixName(m.name), wl.mixName(m.name)]; }); }
   function chanItems() { return wl.data.channels.map(function (c) { return [wl.short(c.name), wl.short(c.name)]; }); }
   function contents(kind, o) {
     var noWl = wl.data.state !== 'on' ? el('p', 'note', 'Ouvre Wave Link pour choisir les mix et les canaux.') : null;
-    if (kind === 'mixer') return [rowSelect('Mix au démarrage', o, 'mix', '', [['', 'Le premier']].concat(mixItems())), noWl || rowShown('Canaux affichés', o, 'hide', chanItems()),
-      rowSwitch('Niveau du mix', o, 'master', true), rowSwitch('Pourcentages', o, 'values', true), rowSwitch('Boutons muet', o, 'mutes', true)];
+    if (kind === 'mixer') return noWl ? [noWl] : [rowSelect('Mix au démarrage', o, 'mix', '', [['', 'Le premier']].concat(mixItems())), rowShown('Canaux affichés', o, 'hide', chanItems())];
     if (kind === 'compact') return noWl ? [noWl] : [rowSelect('Micro', o, 'mic', '', [['', 'Le premier micro']].concat(chanItems())),
       rowChecks('Micro coupé dans', o, 'micMixes', ['Stream', 'Discord'], mixItems()), rowChecks('Faders', o, 'faders', ['Stream', 'Perso'], mixItems(), 3),
       rowChecks('Pastilles muet', o, 'chips', ['Discord', 'Music', 'SFX'], chanItems(), 4), rowSelect('Les pastilles coupent dans', o, 'chipMix', 'Stream', mixItems())];
-    if (kind === 'clock') {
-      var z = (o.zones || ['Tokyo = Asia/Tokyo', 'Montréal = America/Toronto', 'Los Angeles = America/Los_Angeles']).slice(); while (z.length < 3) z.push('');
-      var zt = { a: z[0], b: z[1], c: z[2] }, sync = function () { o.zones = [zt.a, zt.b, zt.c].filter(function (x) { return String(x).trim(); }); };
-      var rows = ['a', 'b', 'c'].map(function (k, i) { var r = rowText('Fuseau ' + (i + 1), zt, k, '', 'Nom = Europe/Paris'); r.querySelector('input').addEventListener('input', sync); return r; });
-      return [rowSwitch('Secondes', o, 'sec', false), rowSeg('Format', o, 'h12', false, [[false, '24 h'], [true, '12 h']]), rowSwitch('Date', o, 'date', true)].concat(rows);
-    }
-    if (kind === 'pc') return [rowSeg('Style', o, 'style', 'rings', [['rings', 'Anneaux'], ['bars', 'Barres']]), rowRange('Température max', o, 'maxTemp', 100, 60, 110, ' °C'),
-      rowRange('Vitesse max', o, 'maxRpm', 3000, 1000, 5000, ' tr/min', 100), el('p', 'note', 'Les capteurs se choisissent dans les réglages du widget dans iCUE.')];
-    if (kind === 'music') return [rowSwitch('Pochette floutée en fond', o, 'artWall', true)];
-    var COLS = [[0, 'Auto'], [1, '1'], [2, '2'], [3, '3'], [4, '4'], [5, '5'], [6, '6']];
-    if (kind === 'scenes') return [rowSwitch('Commandes (live, REC, clip, capture)', o, 'controls', true), rowSwitch('Lancer et couper le live en deux appuis', o, 'confirmLive', true),
-      rowSwitch('Scènes verticales', o, 'vertical', false), rowSelect('Colonnes', o, 'cols', 0, COLS)];
-    if (kind === 'chat') return [rowRange('Taille du texte', o, 'size', 100, 80, 160, ' %', 10), rowSwitch('Masquer les commandes (!)', o, 'hideCommands', true), rowSwitch('Badges', o, 'badges', true),
-      rowText('Comptes ignorés (virgules)', o, 'ignored', 'streamelements, nightbot, streamlabs', 'nightbot, streamelements')];
-    if (kind === 'alerts') return [rowChecks('Événements affichés', o, 'kinds', ['follow', 'sub', 'bits', 'raid', 'redeem', 'tip'], [['follow', 'Follows'], ['sub', 'Abos'], ['bits', 'Bits'], ['raid', 'Raids'], ['redeem', 'Récompenses'], ['tip', 'Dons']]),
-      rowSwitch('Compteurs de la session', o, 'counters', true)];
-    if (kind === 'actions') return [rowText('Groupe Streamer.bot', o, 'group', 'Edge', 'Edge'), rowText('Titre (vide : nom du groupe)', o, 'title', '', ''), rowSelect('Colonnes', o, 'cols', 0, COLS)];
-    if (kind === 'avatar') return [rowSwitch('Expressions', o, 'expressions', true), rowSwitch('Raccourcis', o, 'hotkeys', true), rowSelect('Colonnes', o, 'cols', 0, COLS)];
-    if (kind === 'timer') return [rowRange('Concentration', o, 'work', 25, 5, 90, ' min', 5), rowRange('Pause', o, 'short', 5, 1, 30, ' min'), rowRange('Longue pause', o, 'long', 15, 5, 60, ' min', 5),
-      rowRange('Sessions avant la longue pause', o, 'cycles', 4, 2, 8, ''), rowSwitch('Son à la fin', o, 'sound', true), rowSwitch('Enchaîner automatiquement', o, 'auto', false)];
     if (kind === 'tasks') {
       var lt = { text: (o.items || ['Esquisse de la commission', 'Encrage', 'Préparer le live de samedi', 'Répondre aux messages VGen']).join('\n') };
       var area = rowArea('Tâches, une par ligne', lt, 'text', function (v) { o.items = v.split('\n').map(function (x) { return x.trim(); }).filter(Boolean); o.done = (o.done || []).filter(function (d) { return o.items.indexOf(d) >= 0; }); });
@@ -265,56 +214,40 @@
       clear.onclick = function () { var done = o.done || []; o.items = (o.items || []).filter(function (x) { return done.indexOf(x) < 0; }); o.done = []; save(); inspector(); };
       var uncheck = el('button', 'pill', 'Tout décocher'); uncheck.onclick = function () { o.done = []; save(); inspector(); };
       var acts = el('div', 'row'); acts.append(clear, uncheck);
-      return [rowText('Titre', o, 'title', 'À faire'), area, acts, rowSwitch('Tâches faites en bas', o, 'doneLast', true)];
+      return [area, acts];
     }
     if (kind === 'nextlive') {
       var nt = { text: (o.schedule || ['Mercredi 19:00 = Jeu', 'Dimanche 15:00 = Discussion']).join('\n') };
       return [rowArea('Planning, un live par ligne', nt, 'text', function (v) { o.schedule = v.split('\n').map(function (x) { return x.trim(); }).filter(Boolean); }),
-        el('p', 'note', 'Forme : « Jour HH:MM = Nom », par exemple « Mercredi 19:00 = Jeu ».'), rowRange('Durée d\u2019un live', o, 'hours', 3, 1, 8, ' h'), rowSwitch('Secondes le jour J', o, 'seconds', true)];
+        el('p', 'note', 'Forme : « Jour HH:MM = Nom », par exemple « Mercredi 19:00 = Jeu ».')];
     }
-    if (kind === 'weather') return [rowText('Ville', o, 'city', 'Paris', 'Paris'), rowRange('Heures affichées', o, 'hours', 8, 4, 12, ''), rowRange('Jours affichés', o, 'days', 5, 3, 7, ''), rowSwitch('Vent', o, 'wind', true)];
-    if (kind === 'warframe') return [rowSeg('Plateforme', o, 'platform', 'pc', [['pc', 'PC'], ['ps4', 'PlayStation'], ['xb1', 'Xbox'], ['swi', 'Switch']]),
-      rowChecks('Cycles affichés', o, 'cycles', ['cetus', 'vallis', 'cambion', 'duviri', 'earth'], [['cetus', 'Plaines'], ['vallis', 'Vallée Orbis'], ['cambion', 'Cambion'], ['duviri', 'Duviri'], ['earth', 'Terre']])];
     if (kind === 'palette') {
       var pt = { text: (o.palettes || ['Aube = #FFA6CB Rose, #E9C46F Or, #A6E4F2 Glace, #A99BFF Violet, #4A2A4F Prune, #1B2350 Nuit', 'Pastel = #FFA6CB Rose, #FFD3E4 Pétale, #E9C46F Or, #FFF1C9 Halo, #FFFFFF Blanc', 'Givre = #A6E4F2 Glace, #6E8BFF Azur, #A99BFF Violet, #2E2A6B Indigo, #151833 Nuit']).join('\n') };
       return [rowArea('Palettes, une par ligne', pt, 'text', function (v) { o.palettes = v.split('\n').map(function (x) { return x.trim(); }).filter(Boolean); }),
-        el('p', 'note', 'Forme : « Nom = #FFA6CB Rose, #E9C46F Or ». Le nom de chaque couleur est facultatif.'), rowSwitch('Codes des couleurs', o, 'hex', true)];
+        el('p', 'note', 'Forme : « Nom = #FFA6CB Rose, #E9C46F Or ». Le nom de chaque couleur est facultatif.')];
     }
     if (kind === 'reference') {
       var open = el('button', 'pill', 'Ouvrir le dossier Références'); open.onclick = function () { Hub.call('hub.openFolder', { what: 'refs' }); };
       var orow = el('div', 'row'); orow.append(open);
-      return [orow, el('p', 'note', 'Glisse tes images (PNG, JPG, WebP, GIF) dans ce dossier : elles apparaissent sur l\u2019Edge, les plus récentes d\u2019abord.'),
-        rowSelect('Diaporama', o, 'interval', 0, [[0, 'Manuel'], [5, 'Toutes les 5 s'], [10, 'Toutes les 10 s'], [30, 'Toutes les 30 s'], [60, 'Toutes les minutes'], [300, 'Toutes les 5 minutes']]),
-        rowSeg('Cadrage', o, 'fit', 'contain', [['contain', 'Image entière'], ['cover', 'Remplir']]), rowSwitch('Ordre au hasard', o, 'shuffle', false), rowSwitch('Nom de l\u2019image', o, 'names', true)];
+      return [orow, el('p', 'note', 'Glisse tes images (PNG, JPG, WebP, GIF) dans ce dossier : elles apparaissent sur l\u2019Edge, les plus récentes d\u2019abord.')];
     }
     if (kind === 'commissions') {
       var ct = { text: (o.items || []).join('\n') };
       return [rowArea('Commissions, une par ligne', ct, 'text', function (v) { o.items = v.split('\n').map(function (x) { return x.trim(); }).filter(Boolean); }),
-        el('p', 'note', 'Forme : « Client ; Type ; Étape ; Échéance », par exemple « Mira ; Portrait buste ; Couleur ; 24/12 ». Le bouton › de l\u2019Edge passe à l\u2019étape suivante.'),
-        rowText('Étapes (virgules)', o, 'stages', 'Attente, Croquis, Lineart, Couleur, Rendu, Livrée', 'Attente, Croquis, Lineart, Couleur, Rendu, Livrée'), rowSwitch('Montrer les commissions livrées', o, 'showDone', true)];
+        el('p', 'note', 'Forme : « Client ; Type ; Étape ; Échéance », par exemple « Mira ; Portrait buste ; Couleur ; 24/12 ». Le bouton › de l\u2019Edge passe à l\u2019étape suivante.')];
     }
     if (kind === 'steam') {
       var ht = { text: (Array.isArray(o.hidden) ? o.hidden : []).join('\n') };
-      return [rowRange('Jeux affichés', o, 'count', 8, 2, 16, ''), rowSeg('Jaquettes', o, 'art', 'capsule', [['capsule', 'Portrait'], ['header', 'Bandeau']]),
-        rowSwitch('Lancer en deux appuis', o, 'confirm', true), rowSwitch('Noms sous les jaquettes', o, 'names', false),
-        rowArea('Masqués, un nom par ligne', ht, 'text', function (v) { o.hidden = v.split('\n').map(function (x) { return x.trim(); }).filter(Boolean); }),
+      return [rowArea('Masqués, un nom par ligne', ht, 'text', function (v) { o.hidden = v.split('\n').map(function (x) { return x.trim(); }).filter(Boolean); }),
         el('p', 'note', 'Les jeux viennent de ta bibliothèque Steam, du plus récent au plus ancien. Écris ici le nom exact d\u2019un jeu ou d\u2019un logiciel pour le masquer.')];
     }
-    if (kind === 'graph') return [rowSelect('Durée affichée', o, 'minutes', 5, [[1, '1 minute'], [5, '5 minutes'], [15, '15 minutes'], [30, '30 minutes']]),
-      rowSeg('Échelle', o, 'scale', 'fixed', [['fixed', 'Fixe'], ['auto', 'Automatique']]), rowSwitch('Courbe remplie', o, 'fill', true),
-      rowRange('Température max', o, 'maxTemp', 100, 60, 110, ' °C'), rowRange('Vitesse max', o, 'maxRpm', 3000, 1000, 5000, ' tr/min', 100),
-      el('p', 'note', 'Les capteurs se choisissent dans les réglages du widget dans iCUE. L\u2019historique repart de zéro quand iCUE recharge le widget.')];
     if (kind === 'agenda') {
       var ag = { text: (o.calendars || []).join('\n') }, ev = { text: (o.events || []).join('\n') };
       return [rowArea('Calendriers iCal, un par ligne', ag, 'text', function (v) { o.calendars = v.split('\n').map(function (x) { return x.trim(); }).filter(Boolean); }),
         el('p', 'note', 'Forme : « Nom = lien ». Google Agenda : Paramètres de l\u2019agenda, « Adresse secrète au format iCal ». Outlook : Calendrier, Partager, lien ICS. Ce lien donne accès à ton agenda : ne le partage pas.'),
         rowArea('Rendez-vous écrits ici, un par ligne', ev, 'text', function (v) { o.events = v.split('\n').map(function (x) { return x.trim(); }).filter(Boolean); }),
-        el('p', 'note', 'Forme : « 24/12 14:00 = Titre », « Lundi 18:00 = Titre » (chaque semaine) ou « 31/12 = Titre » (journée).'),
-        rowRange('Jours affichés', o, 'days', 7, 1, 14, ''), rowSwitch('Garder les rendez-vous passés du jour', o, 'past', false)];
+        el('p', 'note', 'Forme : « 24/12 14:00 = Titre », « Lundi 18:00 = Titre » (chaque semaine) ou « 31/12 = Titre » (journée).')];
     }
-    if (kind === 'discord') return [rowSelect('S\u2019ouvre sur (tailles S et M)', o, 'start', 'call', [['call', 'Appel'], ['chat', 'Chat'], ['chans', 'Salons']]), rowSwitch('Notifications de Discord', o, 'notes', true), rowSwitch('Noms sous les pastilles', o, 'names', true), rowSwitch('Volume de chacun sur sa pastille', o, 'volumes', false), rowSwitch('Me montrer dans la liste', o, 'self', true), rowSwitch('Bouton Quitter le salon', o, 'leave', true),
-      el('p', 'note', 'Touche la pastille de quelqu\u2019un sur l\u2019Edge pour régler son volume pour toi (0 à 200 %) ou le couper pour toi. L\u2019étoile en haut d\u2019un salon l\u2019ajoute à tes favoris. Le lien avec Discord se fait dans Connexions.')];
-    if (kind === 'chrono') return [rowSwitch('Tours', o, 'laps', true), rowSwitch('Dixièmes de seconde', o, 'tenths', false)];
     return [];
   }
 
@@ -347,7 +280,7 @@
     var free = freeCells(l), info = el('p', 'note', placed.some(function (q) { return q.out; }) ? 'Les widgets en rouge ne tiennent plus sur l\u2019écran.' : free ? 'Place libre : ' + free + ' emplacement' + (free > 1 ? 's' : '') + ' S.' : 'L\u2019écran est plein.');
     rows.push(add);
     p.append(group('WIDGETS, DANS L\u2019ORDRE', rows), info,
-      el('p', 'note', 'Pour deux copies d\u2019un même widget, donne-leur deux noms différents dans iCUE (réglage « Nom dans le Hub ») : chacune a alors ses propres réglages ici.'));
+      el('p', 'note', 'Pour deux copies d\u2019un même widget, donne-leur deux noms différents dans iCUE (réglage « Nom dans le Hub ») : chacune a alors ses propres listes ici.'));
   }
 
   function select(name) {
@@ -385,7 +318,7 @@
   /* ---------- Pages Widgets et Connexions ---------- */
   function pageWidgets() {
     var p = $('p-widgets'); p.textContent = '';
-    p.append(el('p', 'sec', 'Réglés ici'));
+    p.append(el('p', 'sec', 'Tous les widgets'));
     Object.keys(KINDS).forEach(function (k) {
       var K = KINDS[k], n = live.filter(function (w) { return w.kind === k && !w.preview; });
       var c = el('div', 'card'), ic = el('span', 'ic'), im = el('img'), d = el('div'), stt = el('span', 'st');
@@ -526,7 +459,7 @@
     if (info) l.append(line('Réglages', info.config, 'config'), line('Sauvegardes', info.backups, 'backups'), line('Journal', info.log, 'log'), line('Adresse locale', 'http://127.0.0.1:' + info.port + ' (ce PC seulement)'));
     p.append(el('p', 'sec', 'Fichiers'), l, el('p', 'sec', 'Bon à savoir'),
       el('p', 'note', 'Le Hub démarre avec Windows et reste près de l\u2019horloge. Fermer cette fenêtre ne l\u2019arrête pas : les widgets en ont besoin pour leurs réglages et pour Wave Link. Pour le quitter, clic droit sur son icône, puis « Quitter le Hub ».'),
-      el('p', 'note', 'Les widgets se placent et se redimensionnent dans iCUE. Ici, tu règles leur apparence et leur contenu.'));
+      el('p', 'note', 'Les widgets se placent et se redimensionnent dans iCUE. Leurs réglages sont dans iCUE aussi ; ici, seulement ce qu\u2019iCUE ne sait pas régler : listes, canaux de Wave Link, Discord et formes communes.'));
   }
 
   /* ---------- Guides : un par widget, dans la langue choisie ---------- */
@@ -545,8 +478,8 @@
     var g = (G[guideSel] || G.start)[en ? 'en' : 'fr'], K = KINDS[guideSel];
     var hd = el('div', 'ghead'), hi = el('span', 'ic big'), him = el('img'); him.alt = ''; him.src = K ? '/w/' + K.dir + '/resources/app-icon.svg' : '/ui/icon.svg'; hi.append(him);
     var ht = el('div'); ht.append(el('h2', '', K ? I18N.t(K.label) : g.t), el('p', '', g.use)); hd.append(hi, ht); body.append(hd);
-    var H = en ? ['How to use it', 'Make it yours', 'Good to know'] : ['Comment l\u2019utiliser', 'Le personnaliser', 'Bon à savoir'];
-    [['how', H[0]], ['custom', H[1]], ['tips', H[2]]].forEach(function (x) {
+    var H = en ? ['How to use it', 'Settings in iCUE', 'Good to know', 'Settings in Edge Hub'] : ['Comment l\u2019utiliser', 'Réglages dans iCUE', 'Bon à savoir', 'Réglages dans Edge Hub'];
+    [['how', H[0]], ['hub', H[3]], ['custom', H[1]], ['tips', H[2]]].forEach(function (x) {
       if (!g[x[0]] || !g[x[0]].length) return;
       var sec = el('section'), ul = el(x[0] === 'how' ? 'ol' : 'ul'); sec.append(el('h3', '', x[1]));
       g[x[0]].forEach(function (t) { ul.append(el('li', '', t)); }); sec.append(ul); body.append(sec);
@@ -560,7 +493,7 @@
     p.append(nav, body);
   }
 
-  var TITLES = { guides: ['Guides', 'À quoi sert chaque widget, comment l\u2019utiliser et le personnaliser.'], look: ['Apparence', 'Appliquée en direct à tous les widgets de l\u2019Edge.'], widgets: ['Widgets', 'Ceux qui existent, et ceux posés sur l\u2019Edge en ce moment.'], links: ['Connexions', 'Les logiciels que le Hub relie aux widgets.'], data: ['Mes données', 'Sauvegardes, export et import de tes réglages.'], about: ['À propos', 'Version, fichiers et fonctionnement du Hub.'] };
+  var TITLES = { guides: ['Guides', 'À quoi sert chaque widget, comment l\u2019utiliser et le personnaliser.'], look: ['Mon dashboard', 'Les formes communes, et ce qui ne se règle pas dans iCUE.'], widgets: ['Widgets', 'Ceux qui existent, et ceux posés sur l\u2019Edge en ce moment.'], links: ['Connexions', 'Les logiciels que le Hub relie aux widgets.'], data: ['Mes données', 'Sauvegardes, export et import de tes réglages.'], about: ['À propos', 'Version, fichiers et fonctionnement du Hub.'] };
   function go(pg) {
     page = pg;
     Array.from(document.querySelectorAll('.nav')).forEach(function (x) { x.classList.toggle('on', x.dataset.page === pg); });

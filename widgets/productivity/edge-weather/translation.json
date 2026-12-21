@@ -1,16 +1,54 @@
 {
   "en": {
     "translation": {
-      "Name in the Hub": "Name in the Hub",
+      "Accent color": "Accent color",
+      "Aurora": "Aurora",
+      "Automatic": "Automatic",
+      "Background": "Background",
+      "Black": "Black",
+      "City": "City",
+      "Content": "Content",
+      "Dark": "Dark",
+      "Days shown": "Days shown",
       "Demo mode": "Demo mode",
-      "Widget": "Widget"
+      "Dusk": "Dusk",
+      "Edge Weather": "Edge Weather",
+      "Graphite": "Graphite",
+      "Hours shown": "Hours shown",
+      "Light": "Light",
+      "Look": "Look",
+      "Ocean": "Ocean",
+      "Peach": "Peach",
+      "Text size": "Text size",
+      "Theme": "Theme",
+      "Widget": "Widget",
+      "Wind": "Wind"
     }
   },
   "fr": {
     "translation": {
-      "Name in the Hub": "Nom dans le Hub",
+      "Accent color": "Couleur d’accent",
+      "Aurora": "Aurore",
+      "Automatic": "Automatique",
+      "Background": "Fond",
+      "Black": "Noir",
+      "City": "Ville",
+      "Content": "Contenu",
+      "Dark": "Sombre",
+      "Days shown": "Jours affichés",
       "Demo mode": "Mode démo",
-      "Widget": "Widget"
+      "Dusk": "Crépuscule",
+      "Edge Weather": "Edge Météo",
+      "Graphite": "Graphite",
+      "Hours shown": "Heures affichées",
+      "Light": "Clair",
+      "Look": "Apparence",
+      "Ocean": "Océan",
+      "Peach": "Pêche",
+      "Text size": "Taille du texte",
+      "Theme": "Thème",
+      "Widget": "Widget",
+      "Wind": "Vent"
     }
   }
 }

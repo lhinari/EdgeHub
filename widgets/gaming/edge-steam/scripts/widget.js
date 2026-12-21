@@ -3,7 +3,7 @@
 (function () {
   'use strict';
   var $ = L.$, el = L.el, BASE = 'http://127.0.0.1:18950/steam/';
-  var DEF = { hubName: 'Jeux', demoMode: false };
+  var DEF = { hubName: 'Jeux', demoMode: false, gameCount: 8, coverStyle: 'capsule', twoTapLaunch: true, showGameNames: false, themeMode: 'auto', wallStyle: 'crepuscule', tintColor: '#0A84FF', textSize: 100 };
   var OPT = { count: 8, art: 'capsule', hidden: [], confirm: true, names: false };
   var DEMO = [['Warframe', '#3B4A6B', '#A6E4F2'], ['Goose Goose Duck', '#E9C46F', '#FF9F0A'], ['Golf It!', '#30D158', '#1B5E3B'], ['Moon Sweepers', '#A99BFF', '#151833'], ['Aniimo', '#FFA6CB', '#A99BFF'], ['Stardew Valley', '#64D2FF', '#2E7D32'], ['Hades II', '#FF375F', '#2A0F1F'], ['Celeste', '#BF5AF2', '#1B2350']];
   var o = OPT, demo = false, games = [], armed = null, armT = 0;
@@ -68,9 +68,11 @@
   window.addEventListener('resize', paint);
   function init() {
     var cfg = L.settings(DEF);
+    if (demo !== !!cfg.demoMode) games = [];
     demo = !!cfg.demoMode;
+    Hub.local(cfg); Object.assign(OPT, { count: Number(cfg.gameCount) || 8, art: String(cfg.coverStyle), confirm: cfg.twoTapLaunch !== false, names: !!cfg.showGameNames });
     Hub.start({ kind: 'steam', name: String(cfg.hubName || DEF.hubName), preview: L.preview });
-    o = Hub.opts(OPT); load();
+    o = Hub.opts(OPT); if (games.length) paint(); else load();
   }
   window.icueEvents = { onICUEInitialized: init, onDataUpdated: init };
   if (typeof iCUE_initialized !== 'undefined' ? iCUE_initialized : true) init();

@@ -3,7 +3,7 @@
   "id": "com.edgehub.clock",
   "name": "Edge World Clock",
   "description": "Large clock with the date and up to three world time zones.",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "preview_icon": "resources/icon.png",
   "min_app_version": "5.47",
   "min_framework_version": "1.0.0",

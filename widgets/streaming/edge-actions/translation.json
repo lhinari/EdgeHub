@@ -1,18 +1,54 @@
 {
   "en": {
     "translation": {
-      "Name in the Hub": "Name in the Hub",
+      "Accent color": "Accent color",
+      "Aurora": "Aurora",
+      "Automatic": "Automatic",
+      "Background": "Background",
+      "Black": "Black",
+      "Columns": "Columns",
+      "Content": "Content",
+      "Dark": "Dark",
       "Demo mode": "Demo mode",
-      "Widget": "Widget",
-      "Streamer.bot WebSocket password (if enabled)": "Streamer.bot WebSocket password (if enabled)"
+      "Dusk": "Dusk",
+      "Edge Stream Actions": "Edge Stream Actions",
+      "Graphite": "Graphite",
+      "Light": "Light",
+      "Look": "Look",
+      "Ocean": "Ocean",
+      "Peach": "Peach",
+      "Streamer.bot WebSocket password (if enabled)": "Streamer.bot WebSocket password (if enabled)",
+      "Streamer.bot group": "Streamer.bot group",
+      "Text size": "Text size",
+      "Theme": "Theme",
+      "Title (empty: group name)": "Title (empty: group name)",
+      "Widget": "Widget"
     }
   },
   "fr": {
     "translation": {
-      "Name in the Hub": "Nom dans le Hub",
+      "Accent color": "Couleur d’accent",
+      "Aurora": "Aurore",
+      "Automatic": "Automatique",
+      "Background": "Fond",
+      "Black": "Noir",
+      "Columns": "Colonnes",
+      "Content": "Contenu",
+      "Dark": "Sombre",
       "Demo mode": "Mode démo",
-      "Widget": "Widget",
-      "Streamer.bot WebSocket password (if enabled)": "Mot de passe WebSocket de Streamer.bot (si activé)"
+      "Dusk": "Crépuscule",
+      "Edge Stream Actions": "Edge Actions",
+      "Graphite": "Graphite",
+      "Light": "Clair",
+      "Look": "Apparence",
+      "Ocean": "Océan",
+      "Peach": "Pêche",
+      "Streamer.bot WebSocket password (if enabled)": "Mot de passe WebSocket de Streamer.bot (si activé)",
+      "Streamer.bot group": "Groupe Streamer.bot",
+      "Text size": "Taille du texte",
+      "Theme": "Thème",
+      "Title (empty: group name)": "Titre (vide : nom du groupe)",
+      "Widget": "Widget"
     }
   }
 }

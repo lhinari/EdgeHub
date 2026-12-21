@@ -78,7 +78,7 @@
     var cfg = L.settings(DEF);
     OPT = { work: Number(cfg.focusMinutes) || 25, short: Number(cfg.breakMinutes) || 5, long: Number(cfg.longBreakMinutes) || 15, cycles: Number(cfg.sessionCount) || 4, sound: cfg.endSound !== false, auto: !!cfg.autoStart };
     Hub.local(cfg);
-    Hub.start({ kind: 'timer', name: Hub.nameOf(cfg.hubName, DEF.hubName), preview: L.preview });
+    Hub.start({ kind: 'timer', name: String(cfg.hubName || DEF.hubName), preview: L.preview });
     o = Hub.opts(OPT);
     if (cfg.demoMode && !s.end && !s.left) { s = { phase: 'work', end: Date.now() + total('work') * .62, left: 0, done: 2 }; }
     paint();

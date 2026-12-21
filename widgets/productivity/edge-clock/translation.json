@@ -22,7 +22,6 @@
       "Denver": "Denver",
       "Dubai": "Dubai",
       "Dusk": "Dusk",
-      "Edge Hub (optional)": "Edge Hub (optional)",
       "Edge World Clock": "Edge World Clock",
       "Graphite": "Graphite",
       "Hong Kong": "Hong Kong",
@@ -39,7 +38,6 @@
       "Mexico City": "Mexico City",
       "Montreal": "Montreal",
       "Mumbai": "Mumbai",
-      "Name in the Hub": "Name in the Hub",
       "New York": "New York",
       "None": "None",
       "Ocean": "Ocean",
@@ -58,14 +56,14 @@
       "Taipei": "Taipei",
       "Text size": "Text size",
       "Theme": "Theme",
-      "This widget works on its own. If the free Edge Hub app is running, the settings made there take priority.": "This widget works on its own. If the free Edge Hub app is running, the settings made there take priority.",
       "Time format": "Time format",
       "Time zone 1": "Time zone 1",
       "Time zone 2": "Time zone 2",
       "Time zone 3": "Time zone 3",
       "Time zones": "Time zones",
       "Tokyo": "Tokyo",
-      "UTC": "UTC"
+      "UTC": "UTC",
+      "Widget": "Widget"
     }
   },
   "fr": {
@@ -91,7 +89,6 @@
       "Denver": "Denver",
       "Dubai": "Dubaï",
       "Dusk": "Crépuscule",
-      "Edge Hub (optional)": "Edge Hub (facultatif)",
       "Edge World Clock": "Edge Horloge",
       "Graphite": "Graphite",
       "Hong Kong": "Hong Kong",
@@ -108,7 +105,6 @@
       "Mexico City": "Mexico",
       "Montreal": "Montréal",
       "Mumbai": "Mumbai",
-      "Name in the Hub": "Nom dans le Hub",
       "New York": "New York",
       "None": "Aucun",
       "Ocean": "Océan",
@@ -127,14 +123,14 @@
       "Taipei": "Taipei",
       "Text size": "Taille du texte",
       "Theme": "Thème",
-      "This widget works on its own. If the free Edge Hub app is running, the settings made there take priority.": "Ce widget marche seul. Si l’appli gratuite Edge Hub tourne, ses réglages passent devant.",
       "Time format": "Format de l’heure",
       "Time zone 1": "Fuseau 1",
       "Time zone 2": "Fuseau 2",
       "Time zone 3": "Fuseau 3",
       "Time zones": "Fuseaux horaires",
       "Tokyo": "Tokyo",
-      "UTC": "UTC"
+      "UTC": "UTC",
+      "Widget": "Widget"
     }
   }
 }

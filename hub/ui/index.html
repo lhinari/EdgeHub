@@ -11,7 +11,7 @@
 <div class="app" id="app">
   <aside class="side">
     <div class="brand"><img class="logo" src="/ui/icon.svg" alt=""><div><b>Edge Hub</b><small>XENEON EDGE</small></div></div>
-    <button class="nav on" data-page="look"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5v17M12 3.5a8.5 8.5 0 0 1 0 17"/></svg>Apparence</button>
+    <button class="nav on" data-page="look"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5v17M12 3.5a8.5 8.5 0 0 1 0 17"/></svg>Mon dashboard</button>
     <button class="nav" data-page="widgets"><svg class="i" viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="7" height="7" rx="2"/><rect x="13.5" y="3.5" width="7" height="7" rx="2"/><rect x="3.5" y="13.5" width="7" height="7" rx="2"/><rect x="13.5" y="13.5" width="7" height="7" rx="2"/></svg>Widgets<span class="n" id="nWidgets"></span></button>
     <button class="nav" data-page="links"><svg class="i" viewBox="0 0 24 24"><path d="M9.5 14.5l5-5M8 11l-2 2a3.5 3.5 0 0 0 5 5l2-2M16 13l2-2a3.5 3.5 0 0 0-5-5l-2 2"/></svg>Connexions</button>
     <button class="nav" data-page="guides"><svg class="i" viewBox="0 0 24 24"><path d="M4 5.5c2.5-1.3 5.5-1.3 8 .5 2.5-1.8 5.5-1.8 8-.5v13c-2.5-1.3-5.5-1.3-8 .5-2.5-1.8-5.5-1.8-8-.5Z"/><path d="M12 6v13"/></svg>Guides</button>
@@ -26,14 +26,14 @@
 
   <main class="main" id="main">
     <div class="top">
-      <div><h1 id="pageTitle">Apparence</h1><p id="pageSub">Appliquée en direct à tous les widgets de l'Edge.</p></div>
+      <div><h1 id="pageTitle">Mon dashboard</h1><p id="pageSub">Les formes communes, et ce qui ne se règle pas dans iCUE.</p></div>
       <div class="sp"></div>
       <span class="saved" id="saved"></span>
       <div class="seg" id="mode"><button class="on" data-m="pick">Toucher pour régler</button><button data-m="try">Essayer les widgets</button></div>
     </div>
     <div class="stage" id="stage">
       <div class="bezel" id="bezel"><div class="edge" id="edge"></div></div>
-      <span class="hint" id="hint">Aperçu en vrai des widgets, à leur taille dans l'Edge. Touche un widget pour régler ce widget seul.</span>
+      <span class="hint" id="hint">Aperçu avec les réglages d'origine d'iCUE. Touche un widget pour voir où il se règle.</span>
     </div>
     <div class="cards" id="p-widgets" hidden></div>
     <div class="cards" id="p-links" hidden></div>

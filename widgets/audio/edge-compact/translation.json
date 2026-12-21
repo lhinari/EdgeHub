@@ -1,15 +1,49 @@
 {
   "en": {
     "translation": {
-      "Name in the Hub": "Name in the Hub",
+      "Accent color": "Accent color",
+      "Aurora": "Aurora",
+      "Automatic": "Automatic",
+      "Background": "Background",
+      "Black": "Black",
+      "Dark": "Dark",
       "Demo mode": "Demo mode",
+      "Dusk": "Dusk",
+      "Edge Hub": "Edge Hub",
+      "Edge Mic Control": "Edge Mic Control",
+      "Graphite": "Graphite",
+      "Light": "Light",
+      "Look": "Look",
+      "Name in the Hub": "Name in the Hub",
+      "Ocean": "Ocean",
+      "Peach": "Peach",
+      "Text size": "Text size",
+      "The microphone, faders and mute buttons are chosen in the Edge Hub app.": "The microphone, faders and mute buttons are chosen in the Edge Hub app.",
+      "Theme": "Theme",
       "Widget": "Widget"
     }
   },
   "fr": {
     "translation": {
-      "Name in the Hub": "Nom dans le Hub",
+      "Accent color": "Couleur d’accent",
+      "Aurora": "Aurore",
+      "Automatic": "Automatique",
+      "Background": "Fond",
+      "Black": "Noir",
+      "Dark": "Sombre",
       "Demo mode": "Mode démo",
+      "Dusk": "Crépuscule",
+      "Edge Hub": "Edge Hub",
+      "Edge Mic Control": "Edge Micro",
+      "Graphite": "Graphite",
+      "Light": "Clair",
+      "Look": "Apparence",
+      "Name in the Hub": "Nom dans le Hub",
+      "Ocean": "Océan",
+      "Peach": "Pêche",
+      "Text size": "Taille du texte",
+      "The microphone, faders and mute buttons are chosen in the Edge Hub app.": "Le micro, les faders et les pastilles se choisissent dans l’appli Edge Hub.",
+      "Theme": "Thème",
       "Widget": "Widget"
     }
   }

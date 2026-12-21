@@ -1,9 +1,9 @@
 {
   "author": "Edge Hub",
   "id": "com.edgehub.graph",
-  "name": "Edge Courbes",
-  "description": "Courbes des capteurs du PC sur les dernières minutes, réglées dans le Edge Hub.",
-  "version": "0.1.2",
+  "name": "Edge Sensor Graphs",
+  "description": "History of up to four PC sensors as graphs, with lowest and highest values.",
+  "version": "0.2.0",
   "preview_icon": "resources/icon.png",
   "min_app_version": "5.47",
   "min_framework_version": "1.0.0",

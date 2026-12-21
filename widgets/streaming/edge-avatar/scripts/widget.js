@@ -3,7 +3,7 @@
 (function () {
   'use strict';
   var $ = L.$, el = L.el;
-  var DEF = { hubName: 'Avatar', demoMode: false };
+  var DEF = { hubName: 'Avatar', demoMode: false, showExpressions: true, showHotkeys: true, columnCount: '0', themeMode: 'auto', wallStyle: 'crepuscule', tintColor: '#0A84FF', textSize: 100 };
   var OPT = { expressions: true, hotkeys: true, cols: 0 };
   var o = OPT, cfg = {}, demo = null, st = L.store('edge-avatar');
   var vts = L.vts({ name: 'Edge Avatar', store: st, onChange: render, iconImage: function () { return null; } });
@@ -55,6 +55,7 @@
   Hub.on('config', function () { o = Hub.opts(OPT); render(); });
   function init() {
     cfg = L.settings(DEF);
+    Hub.local(cfg); Object.assign(OPT, { expressions: cfg.showExpressions !== false, hotkeys: cfg.showHotkeys !== false, cols: Number(cfg.columnCount) || 0 });
     Hub.start({ kind: 'avatar', name: String(cfg.hubName || DEF.hubName), preview: L.preview });
     o = Hub.opts(OPT);
     if (cfg.demoMode) {

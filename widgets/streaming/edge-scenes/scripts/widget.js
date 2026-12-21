@@ -3,7 +3,7 @@
 (function () {
   'use strict';
   var $ = L.$, el = L.el;
-  var DEF = { hubName: 'Scenes', demoMode: false };
+  var DEF = { hubName: 'Scenes', demoMode: false, showControls: true, twoTapLive: true, verticalScenes: false, columnCount: '0', themeMode: 'auto', wallStyle: 'crepuscule', tintColor: '#0A84FF', textSize: 100 };
   var OPT = { vertical: false, controls: true, confirmLive: true, cols: 0 };
   var o = OPT, cfg = {}, demo = null, st = L.store('edge-scenes'), liveSince = Number(st.get('liveSince')) || 0, armed = 0, armTimer = 0, was = false;
   var meld = L.meld({ onChange: render });
@@ -53,7 +53,7 @@
     $('bLive').textContent = armed ? (s.streaming ? 'Toucher encore pour couper' : 'Toucher encore pour lancer') : s.streaming ? 'Couper le live' : 'Lancer le live';
   }
   setInterval(tick, 500);
-  /* Le live se lance ou se coupe en deux appuis (réglable dans le Hub), pour éviter un faux contact. */
+  /* Le live se lance ou se coupe en deux appuis (réglable dans iCUE), pour éviter un faux contact. */
   $('bLive').onclick = function () {
     var b = this, s = state();
     if (o.confirmLive !== false && !armed) { armed = 1; clearTimeout(armTimer); armTimer = setTimeout(function () { armed = 0; render(); }, 3000); return render(); }
@@ -73,6 +73,7 @@
   Hub.on('config', function () { o = Hub.opts(OPT); $('grid').dataset.k = ''; render(); });
   function init() {
     cfg = L.settings(DEF);
+    Hub.local(cfg); Object.assign(OPT, { controls: cfg.showControls !== false, confirmLive: cfg.twoTapLive !== false, vertical: !!cfg.verticalScenes, cols: Number(cfg.columnCount) || 0 });
     Hub.start({ kind: 'scenes', name: String(cfg.hubName || DEF.hubName), preview: L.preview });
     o = Hub.opts(OPT);
     if (cfg.demoMode) { meld.stop(); if (!demo) { demo = demoState(); liveSince = Date.now() - 4321000; } }

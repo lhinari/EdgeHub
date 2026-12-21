@@ -141,3 +141,7 @@ textarea { width: 100%; border-radius: 8px; border: 1px solid rgba(255, 255, 255
 .gbody section { margin-top: 18px; } .gbody h3 { font-size: 13px; color: var(--mute); text-transform: uppercase; letter-spacing: .04em; margin: 0 0 8px; }
 .gbody ol, .gbody ul { margin: 0; padding-left: 22px; display: grid; gap: 7px; font-size: 14px; line-height: 1.5; color: #e5e5ea; }
 .gacts { display: flex; gap: 8px; margin-top: 22px; flex-wrap: wrap; }
+/* Rappel : ce réglage est dans iCUE. */
+.icue { display: flex; gap: 12px; align-items: flex-start; margin-top: 14px; padding: 14px; border-radius: 14px; background: color-mix(in srgb, var(--blue) 14%, transparent); }
+.icue svg { width: 24px; height: 24px; flex: none; fill: none; stroke: var(--blue); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.icue b { display: block; font-size: 13.5px; } .icue small { display: block; margin-top: 3px; font-size: 12.5px; line-height: 1.4; opacity: .75; }

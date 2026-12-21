@@ -50,7 +50,7 @@
   function init() {
     var cfg = L.settings(DEF);
     OPT = fromIcue(cfg); Hub.local(cfg);
-    Hub.start({ kind: 'clock', name: Hub.nameOf(cfg.hubName, DEF.hubName), preview: L.preview });
+    Hub.start({ kind: 'clock', name: String(cfg.hubName || DEF.hubName), preview: L.preview });
     o = Hub.opts(OPT); parse(); tick(); fit();
   }
   window.icueEvents = { onICUEInitialized: init, onDataUpdated: init };

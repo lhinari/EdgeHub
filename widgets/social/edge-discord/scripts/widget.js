@@ -8,7 +8,7 @@
 (function () {
   'use strict';
   var $ = L.$, el = L.el;
-  var DEF = { hubName: 'Discord', demoMode: false };
+  var DEF = { hubName: 'Discord', demoMode: false, startView: 'call', showNotes: true, showNames: true, showVolumes: false, showMe: true, showLeave: true, themeMode: 'auto', wallStyle: 'crepuscule', tintColor: '#0A84FF', textSize: 100 };
   var OPT = { names: true, leave: true, volumes: false, self: true, notes: true, start: 'call', favs: [] };
   var G = {
     star: 'M12 3.500l2.600 5.400 5.900.8-4.300 4.100 1 5.900-5.200-2.800-5.200 2.800 1-5.900L3.500 9.700l5.900-.8Z', dm: 'M4 5.500h16v11H10l-4.500 3.500v-3.500H4Z',
@@ -366,8 +366,8 @@
 
   /* ================= Démo ================= */
   var DEMO = (function () {
-    var P = ['Toi', 'Alex', 'Mira', 'Kaito', 'Nova', 'Sel'].map(function (n, i) { return { id: 'd' + i, name: n, avatar: '' }; }), seq = 0;
-    function m(u, min, text, x) { return Object.assign({ id: 'm' + seq++, who: P[u], text: text, time: new Date(Date.now() - min * 6e4).toISOString(), images: [], files: [], names: { 0: 'Toi' }, ping: false }, x || {}); }
+    var P = ['Toi', 'Alex', 'Mira', 'Kaito', 'Nova', 'Sel'].map(function (n, i) { return { id: 'd' + i, name: I18N.t(n), avatar: '' }; }), seq = 0;
+    function m(u, min, text, x) { return Object.assign({ id: 'm' + seq++, who: P[u], text: I18N.t(text), time: new Date(Date.now() - min * 6e4).toISOString(), images: [], files: [], names: { 0: I18N.t('Toi') }, ping: false }, x || {}); }
     function p(u) { return Object.assign({ mute: u === 4, deaf: false, localMute: false, volume: 100, speaking: false }, P[u]); }
     var M, C;
     function reset() {
@@ -378,15 +378,15 @@
       C = { at: { text: [['gen', 'général'], ['crea', 'créations'], ['ref', 'références'], ['ann', 'annonces', 1]], voice: [['v1', 'Atelier', [0, 1, 2, 3, 4]], ['v2', 'Pause café', [5]]] }, jv: { text: [['orga', 'organisation'], ['clips', 'clips']], voice: [['v3', 'Escouade', [4, 5]], ['v4', 'Salon 2', []]] }, mu: { text: [['deco', 'découvertes']], voice: [['v5', 'Écoute', []]] } };
     }
     var GN = { at: 'L\u2019Atelier', jv: 'Soirée jeux', mu: 'Musique' };
-    function join(id) { Object.keys(C).forEach(function (g) { C[g].voice.forEach(function (v) { v[2] = v[2].filter(function (u) { return u; }); if (v[0] === id) { v[2].unshift(0); st.channel = { id: id, name: v[1], guild: GN[g], since: Date.now() }; st.users = v[2].map(p); } }); }); if (!id) { st.channel = null; st.users = []; } }
+    function join(id) { Object.keys(C).forEach(function (g) { C[g].voice.forEach(function (v) { v[2] = v[2].filter(function (u) { return u; }); if (v[0] === id) { v[2].unshift(0); st.channel = { id: id, name: I18N.t(v[1]), guild: I18N.t(GN[g]), since: Date.now() }; st.users = v[2].map(p); } }); }); if (!id) { st.channel = null; st.users = []; } }
     return {
-      state: function () { reset(); return { phase: 'on', mute: false, deaf: false, me: 'd0', chat: true, notes: true, channel: { id: 'v1', name: 'Atelier', guild: GN.at, since: Date.now() - 1452e3 }, users: [0, 1, 2, 3, 4].map(p), unread: { gen: { n: 3, guild: 'at' }, orga: { n: 1, guild: 'jv' }, dm2: { n: 1, guild: '' } },
+      state: function () { reset(); return { phase: 'on', mute: false, deaf: false, me: 'd0', chat: true, notes: true, channel: { id: 'v1', name: I18N.t('Atelier'), guild: I18N.t(GN.at), since: Date.now() - 1452e3 }, users: [0, 1, 2, 3, 4].map(p), unread: { gen: { n: 3, guild: 'at' }, orga: { n: 1, guild: 'jv' }, dm2: { n: 1, guild: '' } },
         dms: [2, 3, 5].map(function (i) { return { id: 'dm' + i, name: P[i].name, who: P[i].id, avatar: '' }; }),
         audio: { input: { id: 'a', volume: 90, list: [{ id: 'a', name: 'Micro principal' }, { id: 'b', name: 'Micro du casque' }] }, output: { id: 'a', volume: 100, list: [{ id: 'a', name: 'Casque' }, { id: 'b', name: 'Haut-parleurs' }] }, noise: true, echo: true } }; },
-      favs: [{ id: 'crea', name: 'créations', guild: 'at' }, { id: 'orga', name: 'organisation', guild: 'jv' }, { id: 'dm2', name: 'Mira', dm: true, who: 'd2' }],
+      favs: [{ id: 'crea', name: I18N.t('créations'), guild: 'at' }, { id: 'orga', name: I18N.t('organisation'), guild: 'jv' }, { id: 'dm2', name: 'Mira', dm: true, who: 'd2' }],
       call: function (k, a) {
-        if (k === 'discord.guilds') return Object.keys(GN).map(function (g) { return { id: g, name: GN[g], icon: '' }; });
-        if (k === 'discord.channels') return { text: C[a.guild].text.map(function (c) { return { id: c[0], name: c[1], news: !!c[2] }; }), voice: C[a.guild].voice.map(function (v) { return { id: v[0], name: v[1], users: v[2].map(p) }; }) };
+        if (k === 'discord.guilds') return Object.keys(GN).map(function (g) { return { id: g, name: I18N.t(GN[g]), icon: '' }; });
+        if (k === 'discord.channels') return { text: C[a.guild].text.map(function (c) { return { id: c[0], name: I18N.t(c[1]), news: !!c[2] }; }), voice: C[a.guild].voice.map(function (v) { return { id: v[0], name: I18N.t(v[1]), users: v[2].map(p) }; }) };
         if (k === 'discord.messages' || k === 'discord.read') { if (st.unread[a.channel]) { var u = Object.assign({}, st.unread); delete u[a.channel]; setTimeout(function () { onState(Object.assign({}, st, { unread: u })); }); } return { messages: (M[a.channel] || []).slice() }; }
         if (k === 'discord.join') join(a.channel); if (k === 'discord.leave') join(null); if (k === 'discord.join' || k === 'discord.leave') setTimeout(function () { onState(Object.assign({}, st)); loadChans(); });
         if (k === 'discord.user') { var w = st.users.filter(function (x) { return x.id === a.id; })[0]; if (w && a.volume !== undefined) w.volume = a.volume; }
@@ -414,8 +414,9 @@
   function init() {
     var cfg = L.settings(DEF), n = 0; demo = !!cfg.demoMode; clearInterval(demoT); mem = L.store('discord');
     guilds = null; chans = {}; lists = {}; errs = {}; was = {}; shut(); $('note').hidden = true;
+    Hub.local(cfg); Object.assign(OPT, { start: String(cfg.startView), notes: cfg.showNotes !== false, names: cfg.showNames !== false, volumes: !!cfg.showVolumes, self: cfg.showMe !== false, leave: cfg.showLeave !== false });
     Hub.start({ kind: 'discord', name: String(cfg.hubName || DEF.hubName), preview: L.preview }); options();
-    if (demo) { V = { view: o.start, guild: 'at', cur: { id: 'crea', name: 'créations', guild: 'at' } }; st = DEMO.state(); demoT = setInterval(function () { DEMO.tick(++n); }, 1100); }
+    if (demo) { V = { view: o.start, guild: 'at', cur: { id: 'crea', name: I18N.t('créations'), guild: 'at' } }; st = DEMO.state(); demoT = setInterval(function () { DEMO.tick(++n); }, 1100); }
     else { V = { view: mem.get('view') || o.start, guild: mem.get('guild') || null, cur: null }; try { V.cur = JSON.parse(mem.get('cur')); } catch (e) { /* rien de gardé */ } st = Hub.discord(); }
     if (['call', 'chat', 'chans'].indexOf(V.view) < 0) V.view = 'call';
     /* En L, l'appel tient déjà dans la barre du bas : on commence par les salons. */

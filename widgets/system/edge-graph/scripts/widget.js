@@ -1,9 +1,9 @@
 /* Edge Courbes : jusqu'à quatre capteurs d'iCUE en courbes sur les dernières minutes (plugin Sensors 1.0).
-   Les capteurs se choisissent dans les réglages du widget dans iCUE ; la durée et les plages dans le Edge Hub. */
+   Les capteurs se choisissent dans les réglages du widget dans iCUE, comme la durée et les plages. */
 (function () {
   'use strict';
   var $ = L.$, el = L.el;
-  var DEF = { hubName: 'Courbes', demoMode: false, sensor1: '', sensor2: '', sensor3: '', sensor4: '' };
+  var DEF = { hubName: 'Courbes', demoMode: false, sensor1: '', sensor2: '', sensor3: '', sensor4: '', timeSpan: '5', scaleMode: 'fixed', fillCurve: true, topTemperature: 100, topSpeed: 3000, topPower: 450, themeMode: 'auto', wallStyle: 'crepuscule', tintColor: '#0A84FF', textSize: 100 };
   /* Plages des anneaux selon l'unité : maxTemp en °C, maxRpm en tr/min, maxWatt en W. */
   var OPT = { minutes: 5, scale: 'fixed', fill: true, maxTemp: 100, maxRpm: 3000, maxWatt: 450 };
   var cfg = {}, o = OPT, P = null, req = 0, waits = {}, list = [], demoT = 0, pollT = 0;
@@ -26,7 +26,7 @@
     if (/rpm/i.test(u)) return { n: Math.round(v).toLocaleString(I18N.loc()), u: 'tr/min' };
     return { n: (Math.abs(v) < 10 && v % 1 ? v.toFixed(1).replace('.', ',') : Math.round(v)), u: u === 'C' ? '°C' : u };
   }
-  /* Historique de chaque capteur : un point toutes les 2 secondes, gardé sur la durée choisie dans le Hub. */
+  /* Historique de chaque capteur : un point toutes les 2 secondes, gardé sur la durée choisie. */
   var NS = 'http://www.w3.org/2000/svg';
   function sample() { var t = Date.now(), keep = (Number(o.minutes) || 5) * 60000; list.forEach(function (s) { var v = Number(s.value); if (!isFinite(v)) return; s.h = (s.h || []).filter(function (p) { return t - p[0] <= keep; }); s.h.push([t, v]); }); }
   function range(s) {
@@ -110,11 +110,14 @@
     pollT = setInterval(function () { list.forEach(async function (s) { var v = await ask('getSensorValue', s.id); if (v !== undefined) { s.value = v; paint(); } }); }, 2000);
   }
 
-  Hub.on('config', function () { o = Hub.opts(OPT); paint(); });
+  var lastKey = null;
   function init() {
     cfg = L.settings(DEF);
+    Hub.local(cfg); Object.assign(OPT, { minutes: Number(cfg.timeSpan) || 5, scale: String(cfg.scaleMode), fill: cfg.fillCurve !== false, maxTemp: Number(cfg.topTemperature) || 100, maxRpm: Number(cfg.topSpeed) || 3000, maxWatt: Number(cfg.topPower) || 450 });
     Hub.start({ kind: 'graph', name: String(cfg.hubName || DEF.hubName), preview: L.preview });
-    o = Hub.opts(OPT); load();
+    o = Hub.opts(OPT);
+    /* Mêmes capteurs : on garde l'historique et on redessine. */
+    var k = [cfg.sensor1, cfg.sensor2, cfg.sensor3, cfg.sensor4, cfg.demoMode].join('|'); if (k !== lastKey) { lastKey = k; load(); } else paint();
   }
   window.icueEvents = { onICUEInitialized: init, onDataUpdated: init };
   window.pluginSensorsdataproviderEvents = { onInitialized: function () { if (!P) load(); } };

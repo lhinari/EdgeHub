@@ -1,15 +1,55 @@
 {
   "en": {
     "translation": {
-      "Name in the Hub": "Name in the Hub",
+      "Accent color": "Accent color",
+      "Aurora": "Aurora",
+      "Automatic": "Automatic",
+      "Background": "Background",
+      "Black": "Black",
+      "Content": "Content",
+      "Dark": "Dark",
       "Demo mode": "Demo mode",
+      "Dusk": "Dusk",
+      "Edge Commission Tracker": "Edge Commission Tracker",
+      "Edge Hub": "Edge Hub",
+      "Graphite": "Graphite",
+      "Light": "Light",
+      "Look": "Look",
+      "Name in the Hub": "Name in the Hub",
+      "Ocean": "Ocean",
+      "Peach": "Peach",
+      "Show delivered commissions": "Show delivered commissions",
+      "Stages, comma separated (empty: default ones)": "Stages, comma separated (empty: default ones)",
+      "Text size": "Text size",
+      "The commissions are written in the Edge Hub app.": "The commissions are written in the Edge Hub app.",
+      "Theme": "Theme",
       "Widget": "Widget"
     }
   },
   "fr": {
     "translation": {
-      "Name in the Hub": "Nom dans le Hub",
+      "Accent color": "Couleur d’accent",
+      "Aurora": "Aurore",
+      "Automatic": "Automatique",
+      "Background": "Fond",
+      "Black": "Noir",
+      "Content": "Contenu",
+      "Dark": "Sombre",
       "Demo mode": "Mode démo",
+      "Dusk": "Crépuscule",
+      "Edge Commission Tracker": "Edge Commissions",
+      "Edge Hub": "Edge Hub",
+      "Graphite": "Graphite",
+      "Light": "Clair",
+      "Look": "Apparence",
+      "Name in the Hub": "Nom dans le Hub",
+      "Ocean": "Océan",
+      "Peach": "Pêche",
+      "Show delivered commissions": "Montrer les commissions livrées",
+      "Stages, comma separated (empty: default ones)": "Étapes, séparées par des virgules (vide : celles d’origine)",
+      "Text size": "Taille du texte",
+      "The commissions are written in the Edge Hub app.": "Les commissions s’écrivent dans l’appli Edge Hub.",
+      "Theme": "Thème",
       "Widget": "Widget"
     }
   }

@@ -3,7 +3,7 @@
 (function () {
   'use strict';
   var $ = L.$, el = L.el;
-  var DEF = { hubName: 'Agenda', demoMode: false };
+  var DEF = { hubName: 'Agenda', demoMode: false, dayRange: 7, keepPast: false, themeMode: 'auto', wallStyle: 'crepuscule', tintColor: '#0A84FF', textSize: 100 };
   var OPT = { calendars: [], events: [], days: 7, past: false };
   var COLORS = ['#0A84FF', '#FFA6CB', '#A99BFF', '#30D158', '#FF9F0A', '#64D2FF'];
   var o = OPT, demo = false, feeds = {}, fetchT = 0;
@@ -153,8 +153,9 @@
   function init() {
     var cfg = L.settings(DEF);
     demo = !!cfg.demoMode;
+    Hub.local(cfg); Object.assign(OPT, { days: Number(cfg.dayRange) || 7, past: !!cfg.keepPast });
     Hub.start({ kind: 'agenda', name: String(cfg.hubName || DEF.hubName), preview: L.preview });
-    o = Hub.opts(OPT); fetchAll(); paint();
+    o = Hub.opts(OPT); if (!Object.keys(feeds).length) fetchAll(); paint();
   }
   window.icueEvents = { onICUEInitialized: init, onDataUpdated: init };
   if (typeof iCUE_initialized !== 'undefined' ? iCUE_initialized : true) init();

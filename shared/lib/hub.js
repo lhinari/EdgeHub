@@ -1,6 +1,6 @@
 /* Client du Edge Hub, pour les widgets réglés par le Hub.
    - Se connecte au Hub (ws://127.0.0.1:18950), se présente (type et nom du widget) et reçoit les réglages en direct.
-   - Applique l'apparence : celle de tout le dashboard, ou celle propre à ce widget si elle est activée dans le Hub.
+   - Applique l'apparence : thème, fond, couleur et taille du texte viennent d'iCUE, les formes communes viennent du Hub.
    - Garde l'état de Wave Link (mixes, canaux) et envoie les réglages de volume et de muet.
    Source unique : shared/lib/hub.js. npm run build le copie dans <widget>/lib/ (ne pas modifier la copie). */
 window.Hub = (function () {
@@ -62,16 +62,21 @@ window.Hub = (function () {
   }
 
   /* ---------- Réglages ---------- */
-  /* Langue choisie dans le Hub (look.lang : auto, fr, en), commune à tous les widgets. */
-  /* Le simulateur impose sa langue (__lang) ; sinon celle choisie dans le Hub. */
-  function lang() { if (window.I18N) I18N.use(window.__icuePV && window.__icuePV.__lang || (S.cfg.look || {}).lang || 'auto'); }
+  /* Les widgets suivent la langue d'iCUE. La langue choisie dans le Hub (look.lang) vaut pour sa fenêtre et son aperçu ; le simulateur impose la sienne (__lang). */
+  function lang() { if (window.I18N) I18N.use(window.__icuePV && window.__icuePV.__lang || (!S.me || S.me.preview) && (S.cfg.look || {}).lang || 'auto'); }
   function mine() { var w = S.cfg.widgets || {}; return (S.me && w[S.me.name]) || {}; }
-  /* Réglages faits dans iCUE : ils servent sans le Hub ; dès que le Hub tourne, les siens passent devant. */
+  /* Un réglage n'existe qu'à un seul endroit. Tout ce qu'iCUE sait régler est dans iCUE ; le Hub ne garde que ce qu'iCUE ne sait pas faire :
+     listes à écrire, canaux de Wave Link, favoris, et les formes communes à tout le dashboard. Le reste d'un ancien config.json est ignoré. */
+  var OWNED = {
+    mixer: ['mix', 'hide'], compact: ['mic', 'micMixes', 'faders', 'chips', 'chipMix'], tasks: ['items', 'done'], nextlive: ['schedule'], agenda: ['calendars', 'events'],
+    palette: ['palettes'], commissions: ['items'], steam: ['hidden'], discord: ['favs']
+  };
+  var SHAPES = ['radius', 'gap', 'pad', 'glass', 'blur', 'weight', 'contrast', 'still'];
+  function pick(src, keys) { var r = {}; keys.forEach(function (k) { if (src && src[k] !== undefined) r[k] = src[k]; }); return r; }
+  /* Apparence choisie dans iCUE pour ce widget. */
   function local(c) { S.base = { mode: c.themeMode, accent: c.tintColor, wall: c.wallStyle, ts: Number(c.textSize) || 100 }; }
-  /* Nom proposé par défaut dans la langue d'iCUE (« Clock ») : c'est la fiche « Horloge » du Hub. */
-  function nameOf(name, def) { name = String(name || def); return window.I18N_EN && name === window.I18N_EN[def] ? def : name; }
-  function look() { var w = mine(); return Object.assign({}, LOOK, S.base || {}, S.cfg.look || {}, w.own ? w.look || {} : {}); }
-  function opts(DEF) { return Object.assign({}, DEF, mine().opts || {}); }
+  function look() { return Object.assign({}, LOOK, S.base || {}, pick(S.cfg.look, SHAPES)); }
+  function opts(DEF) { return Object.assign({}, DEF, pick(mine().opts, OWNED[S.me && S.me.kind] || [])); }
   /* Enregistre des réglages de ce widget depuis l'Edge (ex. une tâche cochée). Hors du Hub (aperçu sans Hub), rien n'est enregistré. */
   function saveOpts(patch) {
     if (!S.up || !S.me) return Promise.reject(new Error('Hub absent'));
@@ -86,7 +91,7 @@ window.Hub = (function () {
     r.classList.toggle('light', light); r.classList.toggle('contrast', !!k.contrast); r.classList.toggle('still', !!k.still);
     s.setProperty('--accent', k.accent); s.setProperty('--radius', k.radius + 'px'); s.setProperty('--gap', k.gap + 'px'); s.setProperty('--pad', k.pad + 'px');
     s.setProperty('--glass', k.glass / 100); s.setProperty('--blur', k.blur + 'px'); s.setProperty('--ts', Math.max(1, k.ts / 100));
-    s.setProperty('--w-bold', WEIGHTS[k.weight] || 650); s.setProperty('--wall', WALLS[k.wall] || WALLS.crepuscule);
+    s.setProperty('--w-bold', WEIGHTS[k.weight] || 650); s.setProperty('--wall', (!light && k.wall === 'peche' ? 'linear-gradient(rgba(14, 9, 20, .62), rgba(14, 9, 20, .62)), ' : '') + (WALLS[k.wall] || WALLS.crepuscule)); /* fond clair assombri sous un thème sombre, pour garder le texte lisible */
     emit('look', k);
   }
   lightQ.addEventListener('change', apply);
@@ -159,7 +164,7 @@ window.Hub = (function () {
 
   /* Coupures de mots à la française (tiret conditionnel) pour les noms dans des colonnes étroites : « Navi-ga-teur ». */
   function hyph(text) {
-    return String(text).split(' ').map(function (w) {
+    return (window.I18N ? I18N.t(String(text)) : String(text)).split(' ').map(function (w) {
       if (w.length < 7) return w;
       var V = /[aeiouyàâäéèêëîïôöùûü]/i, out = '', last = 0;
       for (var i = 1; i < w.length - 1; i++) {
@@ -224,7 +229,7 @@ window.Hub = (function () {
     return best;
   }
   return {
-    cols: cols, local: local, nameOf: nameOf, start: start, on: on, call: call, opts: opts, saveOpts: saveOpts, look: look, up: function () { return S.up; }, discord: function () { return S.up ? S.dc : null; }, config: function () { return S.cfg; },
+    cols: cols, local: local, OWNED: OWNED, start: start, on: on, call: call, opts: opts, saveOpts: saveOpts, look: look, up: function () { return S.up; }, discord: function () { return S.up ? S.dc : null; }, config: function () { return S.cfg; },
     WALLS: WALLS, LOOK: LOOK, icon: icon, hyph: hyph, glyph: glyph, capsule: capsule,
     wl: { data: W, level: level, mute: mute, chIn: chIn, byId: byId, short: short, mixName: mixName, isMic: isMic, demo: demo, reload: wlLoad }
   };

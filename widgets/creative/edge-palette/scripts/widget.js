@@ -3,7 +3,7 @@
 (function () {
   'use strict';
   var $ = L.$, el = L.el;
-  var DEF = { hubName: 'Palette', demoMode: false };
+  var DEF = { hubName: 'Palette', demoMode: false, showCodes: true, themeMode: 'auto', wallStyle: 'crepuscule', tintColor: '#0A84FF', textSize: 100 };
   var OPT = {
     palettes: [
       'Aube = #FFA6CB Rose, #E9C46F Or, #A6E4F2 Glace, #A99BFF Violet, #4A2A4F Prune, #1B2350 Nuit',
@@ -74,6 +74,7 @@
   window.addEventListener('resize', paint);
   function init() {
     var cfg = L.settings(DEF);
+    Hub.local(cfg); Object.assign(OPT, { hex: cfg.showCodes !== false });
     Hub.start({ kind: 'palette', name: String(cfg.hubName || DEF.hubName), preview: L.preview });
     o = cfg.demoMode ? OPT : Hub.opts(OPT); paint();
   }

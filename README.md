@@ -55,8 +55,8 @@ Each widget has a guide in the app (**Guides** page): what it does, how to use i
 ## Installation
 
 1. Download `EdgeHubSetup.exe` from the [Releases](https://github.com/lhinari/EdgeHub/releases/latest) and run it. The app is not code-signed, so Windows SmartScreen shows a blue warning: click **More info**, then **Run anyway**.
-2. Download the `edge-*.icuewidget` files you want from the same release and import them in iCUE (iCUE 5.44 or later), then place them on your XENEON EDGE.
-3. Open Edge Hub (icon next to the clock) to set up the look and each widget.
+2. Download the `edge-*.icuewidget` files you want from the same release and import them in iCUE (iCUE 5.47 or later, 5.54 for Music), then place them on your XENEON EDGE.
+3. Open Edge Hub (icon next to the clock) to connect Wave Link and Discord, write your lists (tasks, schedule, palettes, commissions) and choose the shape shared by all cards. Theme, background, color, text size and the options of each widget are set in iCUE.
 
 Wave Link, Discord, Steam and the calendar go through Edge Hub, so keep it running (it starts with Windows). Discord needs a one-time setup: Discord only lets you control your own client through an app you create on the Discord Developer Portal. The **Connections** page walks you through it in five steps.
 

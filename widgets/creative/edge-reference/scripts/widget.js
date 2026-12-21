@@ -3,7 +3,7 @@
 (function () {
   'use strict';
   var $ = L.$, el = L.el, BASE = 'http://127.0.0.1:18950/ref/';
-  var DEF = { hubName: 'Reference', demoMode: false };
+  var DEF = { hubName: 'Reference', demoMode: false, slideSeconds: '0', imageFit: 'contain', randomOrder: false, showImageName: true, themeMode: 'auto', wallStyle: 'crepuscule', tintColor: '#0A84FF', textSize: 100 };
   var OPT = { interval: 0, fit: 'contain', shuffle: false, names: true };
   var o = OPT, demo = false, items = [], i = 0, playing = false, timer = 0, st = L.store('edge-reference');
 
@@ -75,6 +75,7 @@
   function init() {
     var cfg = L.settings(DEF);
     demo = !!cfg.demoMode;
+    Hub.local(cfg); Object.assign(OPT, { interval: Number(cfg.slideSeconds) || 0, fit: String(cfg.imageFit), shuffle: !!cfg.randomOrder, names: cfg.showImageName !== false });
     Hub.start({ kind: 'reference', name: String(cfg.hubName || DEF.hubName), preview: L.preview });
     opts(); load(); paint(); arm();
   }

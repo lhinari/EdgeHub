@@ -3,7 +3,7 @@
 (function () {
   'use strict';
   var $ = L.$, el = L.el;
-  var DEF = { hubName: 'Actions', sbPassword: '', demoMode: false };
+  var DEF = { hubName: 'Actions', sbPassword: '', demoMode: false, actionGroup: 'Edge', customTitle: '', columnCount: '0', themeMode: 'auto', wallStyle: 'crepuscule', tintColor: '#0A84FF', textSize: 100 };
   var OPT = { group: 'Edge', cols: 0, title: '' };
   var o = OPT, cfg = {}, key = '', all = [];
   var sb = L.streamerbot({ onChange: render, onReady: load });
@@ -23,7 +23,7 @@
     if (L.same(grid, list.length ? list.map(function (a) { return a.id + a.name; }).concat(cols) : ['~' + on.length + g + k])) return;
     if (!list.length) {
       var e = el('p', 'empty');
-      if (k === 'on' || k === 'demo') e.append(el('b', '', on.length ? 'Groupe « ' + (o.group || '') + ' » vide' : 'Aucune action'), document.createTextNode(on.length ? 'Dans Streamer.bot, range des actions dans ce groupe : elles deviendront des boutons ici. Le groupe se choisit dans le Edge Hub.' : 'Crée des actions dans Streamer.bot.'));
+      if (k === 'on' || k === 'demo') e.append(el('b', '', on.length ? 'Groupe « ' + (o.group || '') + ' » vide' : 'Aucune action'), document.createTextNode(on.length ? 'Dans Streamer.bot, range des actions dans ce groupe : elles deviendront des boutons ici. Le groupe se choisit dans les réglages iCUE du widget.' : 'Crée des actions dans Streamer.bot.'));
       else e.append(el('b', '', k === 'auth' ? 'Mot de passe' : 'Streamer.bot introuvable'), document.createTextNode(k === 'auth' ? 'Saisis le mot de passe WebSocket dans les réglages iCUE du widget.' : 'Ouvre Streamer.bot et lance son serveur WebSocket (port 8080).'));
       grid.append(e); return;
     }
@@ -41,6 +41,7 @@
   Hub.on('config', function () { o = Hub.opts(OPT); render(); });
   function init() {
     cfg = L.settings(DEF);
+    Hub.local(cfg); Object.assign(OPT, { group: String(cfg.actionGroup), title: String(cfg.customTitle), cols: Number(cfg.columnCount) || 0 });
     Hub.start({ kind: 'actions', name: String(cfg.hubName || DEF.hubName), preview: L.preview });
     o = Hub.opts(OPT);
     var k = [cfg.sbPassword, cfg.demoMode].join('|');

@@ -1,15 +1,47 @@
 {
   "en": {
     "translation": {
-      "Name in the Hub": "Name in the Hub",
+      "Accent color": "Accent color",
+      "Aurora": "Aurora",
+      "Automatic": "Automatic",
+      "Background": "Background",
+      "Black": "Black",
+      "Blurred cover in the background": "Blurred cover in the background",
+      "Content": "Content",
+      "Dark": "Dark",
       "Demo mode": "Demo mode",
+      "Dusk": "Dusk",
+      "Edge Now Playing": "Edge Now Playing",
+      "Graphite": "Graphite",
+      "Light": "Light",
+      "Look": "Look",
+      "Ocean": "Ocean",
+      "Peach": "Peach",
+      "Text size": "Text size",
+      "Theme": "Theme",
       "Widget": "Widget"
     }
   },
   "fr": {
     "translation": {
-      "Name in the Hub": "Nom dans le Hub",
+      "Accent color": "Couleur d’accent",
+      "Aurora": "Aurore",
+      "Automatic": "Automatique",
+      "Background": "Fond",
+      "Black": "Noir",
+      "Blurred cover in the background": "Pochette floutée en fond",
+      "Content": "Contenu",
+      "Dark": "Sombre",
       "Demo mode": "Mode démo",
+      "Dusk": "Crépuscule",
+      "Edge Now Playing": "Edge Musique",
+      "Graphite": "Graphite",
+      "Light": "Clair",
+      "Look": "Apparence",
+      "Ocean": "Océan",
+      "Peach": "Pêche",
+      "Text size": "Taille du texte",
+      "Theme": "Thème",
       "Widget": "Widget"
     }
   }

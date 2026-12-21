@@ -10,7 +10,6 @@
       "Dark": "Dark",
       "Demo mode": "Demo mode",
       "Dusk": "Dusk",
-      "Edge Hub (optional)": "Edge Hub (optional)",
       "Edge PC Monitor": "Edge PC Monitor",
       "Gauges": "Gauges",
       "Graphite": "Graphite",
@@ -19,8 +18,6 @@
       "Maximum fan speed": "Maximum fan speed",
       "Maximum power": "Maximum power",
       "Maximum temperature": "Maximum temperature",
-      "My PC": "My PC",
-      "Name in the Hub": "Name in the Hub",
       "Ocean": "Ocean",
       "Peach": "Peach",
       "Rings": "Rings",
@@ -32,7 +29,7 @@
       "Style": "Style",
       "Text size": "Text size",
       "Theme": "Theme",
-      "This widget works on its own. If the free Edge Hub app is running, the settings made there take priority.": "This widget works on its own. If the free Edge Hub app is running, the settings made there take priority."
+      "Widget": "Widget"
     }
   },
   "fr": {
@@ -46,7 +43,6 @@
       "Dark": "Sombre",
       "Demo mode": "Mode démo",
       "Dusk": "Crépuscule",
-      "Edge Hub (optional)": "Edge Hub (facultatif)",
       "Edge PC Monitor": "Edge Mon PC",
       "Gauges": "Jauges",
       "Graphite": "Graphite",
@@ -55,8 +51,6 @@
       "Maximum fan speed": "Vitesse maximale",
       "Maximum power": "Puissance maximale",
       "Maximum temperature": "Température maximale",
-      "My PC": "Mon PC",
-      "Name in the Hub": "Nom dans le Hub",
       "Ocean": "Océan",
       "Peach": "Pêche",
       "Rings": "Anneaux",
@@ -68,7 +62,7 @@
       "Style": "Style",
       "Text size": "Taille du texte",
       "Theme": "Thème",
-      "This widget works on its own. If the free Edge Hub app is running, the settings made there take priority.": "Ce widget marche seul. Si l’appli gratuite Edge Hub tourne, ses réglages passent devant."
+      "Widget": "Widget"
     }
   }
 }

@@ -3,7 +3,7 @@
 (function () {
   'use strict';
   var $ = L.$, el = L.el;
-  var DEF = { hubName: 'Chrono', demoMode: false };
+  var DEF = { hubName: 'Chrono', demoMode: false, showLaps: true, showTenths: false, themeMode: 'auto', wallStyle: 'crepuscule', tintColor: '#0A84FF', textSize: 100 };
   var OPT = { laps: true, tenths: false };
   var o = OPT, st = L.store('edge-chrono'), demo = false;
   /* s : { start (ms, si en marche), acc (ms accumulées), laps:[ms au tour] } ; jour : { date, ms } */
@@ -62,6 +62,7 @@
     var cfg = L.settings(DEF);
     demo = !!cfg.demoMode;
     if (demo) { s = { start: Date.now() - 2843000, acc: 0, laps: [2843000 - 912000, 1170000, 541000] }; day = { date: today(), ms: 9420000 }; mark = Date.now(); }
+    Hub.local(cfg); Object.assign(OPT, { laps: cfg.showLaps !== false, tenths: !!cfg.showTenths });
     Hub.start({ kind: 'chrono', name: String(cfg.hubName || DEF.hubName), preview: L.preview });
     o = Hub.opts(OPT); mark = s.start ? Date.now() : 0; paint();
   }

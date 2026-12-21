@@ -3,7 +3,7 @@
 (function () {
   'use strict';
   var $ = L.$, el = L.el, T = L.twitch;
-  var DEF = { hubName: 'Evenements', sbPassword: '', demoMode: false };
+  var DEF = { hubName: 'Evenements', sbPassword: '', demoMode: false, showFollows: true, showSubs: true, showBits: true, showRaids: true, showRewards: true, showTips: true, showCounters: true, themeMode: 'auto', wallStyle: 'crepuscule', tintColor: '#0A84FF', textSize: 100 };
   var OPT = { kinds: ['follow', 'sub', 'bits', 'raid', 'redeem', 'tip'], counters: true, max: 40 };
   var NAMES = { follow: 'Follows', sub: 'Abos', bits: 'Bits', raid: 'Raids', tip: 'Dons' };
   var o = OPT, cfg = {}, key = '', st = L.store('edge-alerts'), session = { follow: 0, sub: 0, bits: 0, raid: 0, tip: 0, seen: 0 }, demoTimer = 0;
@@ -49,11 +49,12 @@
   }
   var DEMO = [['Follow', { user: { name: 'Pastelune' } }], ['Sub', { user: { name: 'Kaelis' }, subTier: '1000', text: 'Trop hâte de voir la suite !' }],
     ['Cheer', { user: { name: 'Mirabelle' }, bits: 500, message: { message: 'Pour les ombres du dessin' } }], ['Raid', { from_broadcaster_user_name: 'ArtisteAmie', viewers: 37 }],
-    ['RewardRedemption', { user: { name: 'Orion_42' }, reward: { title: 'Dessine mon familier' }, user_input: 'un petit renard' }], ['GiftBomb', { user: { name: 'Saphira' }, gifts: 5 }], ['Follow', { user: { name: 'Nox' } }]];
+    ['RewardRedemption', { user: { name: 'Orion_42' }, reward: { title: I18N.t('Dessine mon familier') }, user_input: I18N.t('un petit renard') }], ['GiftBomb', { user: { name: 'Saphira' }, gifts: 5 }], ['Follow', { user: { name: 'Nox' } }]];
 
   Hub.on('config', function () { o = Hub.opts(OPT); counts(); });
   function init() {
     cfg = L.settings(DEF);
+    Hub.local(cfg); Object.assign(OPT, { kinds: [['follow', cfg.showFollows], ['sub', cfg.showSubs], ['bits', cfg.showBits], ['raid', cfg.showRaids], ['redeem', cfg.showRewards], ['tip', cfg.showTips]].filter(function (x) { return x[1] !== false; }).map(function (x) { return x[0]; }), counters: cfg.showCounters !== false });
     Hub.start({ kind: 'alerts', name: String(cfg.hubName || DEF.hubName), preview: L.preview });
     o = Hub.opts(OPT);
     var k = [cfg.sbPassword, cfg.demoMode].join('|');

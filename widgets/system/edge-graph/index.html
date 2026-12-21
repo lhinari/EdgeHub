@@ -3,16 +3,28 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>'Edge Courbes'</title>
+  <title>tr('Edge Sensor Graphs')</title>
   <link rel="icon" type="image/svg+xml" href="resources/icon.svg" />
-  <meta name="x-icue-property" content="hubName" data-label="tr('Name in the Hub')" data-type="textfield" data-default="'Courbes'" />
-  <meta name="x-icue-property" content="demoMode" data-label="tr('Demo mode')" data-type="switch" data-default="false" />
   <meta name="x-icue-property" content="sensor1" data-label="tr('Sensor 1')" data-type="sensors-combobox" data-default="plugins.Sensorsdataprovider.getDefaultSensorIdBlock('temperature', 'package')" />
   <meta name="x-icue-property" content="sensor2" data-label="tr('Sensor 2')" data-type="sensors-combobox" data-default="plugins.Sensorsdataprovider.getDefaultSensorIdBlock('load', '')" />
   <meta name="x-icue-property" content="sensor3" data-label="tr('Sensor 3')" data-type="sensors-combobox" data-default="plugins.Sensorsdataprovider.getDefaultSensorIdBlock('fan', '')" />
   <meta name="x-icue-property" content="sensor4" data-label="tr('Sensor 4')" data-type="sensors-combobox" data-default="plugins.Sensorsdataprovider.getDefaultSensorIdBlock('pump', '')" />
+  <meta name="x-icue-property" content="timeSpan" data-label="tr('Time shown')" data-type="combobox" data-default="'5'" data-values="[{'key':'1','value':tr('1 minute')},{'key':'5','value':tr('5 minutes')},{'key':'15','value':tr('15 minutes')},{'key':'30','value':tr('30 minutes')}]" />
+  <meta name="x-icue-property" content="scaleMode" data-label="tr('Scale')" data-type="combobox" data-default="'fixed'" data-values="[{'key':'fixed','value':tr('Fixed')},{'key':'auto','value':tr('Automatic')}]" />
+  <meta name="x-icue-property" content="fillCurve" data-label="tr('Filled curve')" data-type="switch" data-default="true" />
+  <meta name="x-icue-property" content="topTemperature" data-label="tr('Highest temperature')" data-type="slider" data-default="100" data-min="60" data-max="110" data-step="1" data-unit-label="' C'" />
+  <meta name="x-icue-property" content="topSpeed" data-label="tr('Highest speed')" data-type="slider" data-default="3000" data-min="1000" data-max="5000" data-step="100" data-unit-label="' rpm'" />
+  <meta name="x-icue-property" content="topPower" data-label="tr('Highest power')" data-type="slider" data-default="450" data-min="100" data-max="1000" data-step="50" data-unit-label="' W'" />
+  <meta name="x-icue-property" content="themeMode" data-label="tr('Theme')" data-type="combobox" data-default="'auto'" data-values="[{'key':'auto','value':tr('Automatic')},{'key':'dark','value':tr('Dark')},{'key':'light','value':tr('Light')}]" />
+  <meta name="x-icue-property" content="wallStyle" data-label="tr('Background')" data-type="combobox" data-default="'crepuscule'" data-values="[{'key':'crepuscule','value':tr('Dusk')},{'key':'aurore','value':tr('Aurora')},{'key':'ocean','value':tr('Ocean')},{'key':'peche','value':tr('Peach')},{'key':'graphite','value':tr('Graphite')},{'key':'noir','value':tr('Black')}]" />
+  <meta name="x-icue-property" content="tintColor" data-label="tr('Accent color')" data-type="color" data-default="'#0A84FF'" />
+  <meta name="x-icue-property" content="textSize" data-label="tr('Text size')" data-type="slider" data-default="100" data-min="100" data-max="140" data-step="5" data-unit-label="'%'" />
+  <meta name="x-icue-property" content="demoMode" data-label="tr('Demo mode')" data-type="switch" data-default="false" />
   <script type="application/json" id="x-icue-groups">
-  [{ "title": "tr('Sensors')", "properties": ["sensor1", "sensor2", "sensor3", "sensor4"] }, { "title": "tr('Widget')", "properties": ["hubName", "demoMode"] }]
+  [{ "title": "tr('Sensors')", "properties": ["sensor1", "sensor2", "sensor3", "sensor4"] },
+   { "title": "tr('Content')", "properties": ["timeSpan", "scaleMode", "fillCurve", "topTemperature", "topSpeed", "topPower"] },
+   { "title": "tr('Look')", "properties": ["themeMode", "wallStyle", "tintColor", "textSize"] },
+   { "title": "tr('Widget')", "properties": ["demoMode"] }]
   </script>
   <link rel="stylesheet" href="lib/apple.css" />
   <link rel="stylesheet" href="styles/widget.css" />

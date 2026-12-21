@@ -1,15 +1,53 @@
 {
   "en": {
     "translation": {
-      "Name in the Hub": "Name in the Hub",
+      "Accent color": "Accent color",
+      "Aurora": "Aurora",
+      "Automatic": "Automatic",
+      "Background": "Background",
+      "Black": "Black",
+      "Columns": "Columns",
+      "Content": "Content",
+      "Controls (live, REC, clip, screenshot)": "Controls (live, REC, clip, screenshot)",
+      "Dark": "Dark",
       "Demo mode": "Demo mode",
+      "Dusk": "Dusk",
+      "Edge Stream Scenes": "Edge Stream Scenes",
+      "Graphite": "Graphite",
+      "Light": "Light",
+      "Look": "Look",
+      "Ocean": "Ocean",
+      "Peach": "Peach",
+      "Start and stop the stream in two taps": "Start and stop the stream in two taps",
+      "Text size": "Text size",
+      "Theme": "Theme",
+      "Vertical scenes": "Vertical scenes",
       "Widget": "Widget"
     }
   },
   "fr": {
     "translation": {
-      "Name in the Hub": "Nom dans le Hub",
+      "Accent color": "Couleur d’accent",
+      "Aurora": "Aurore",
+      "Automatic": "Automatique",
+      "Background": "Fond",
+      "Black": "Noir",
+      "Columns": "Colonnes",
+      "Content": "Contenu",
+      "Controls (live, REC, clip, screenshot)": "Commandes (live, REC, clip, capture)",
+      "Dark": "Sombre",
       "Demo mode": "Mode démo",
+      "Dusk": "Crépuscule",
+      "Edge Stream Scenes": "Edge Scènes",
+      "Graphite": "Graphite",
+      "Light": "Clair",
+      "Look": "Apparence",
+      "Ocean": "Océan",
+      "Peach": "Pêche",
+      "Start and stop the stream in two taps": "Lancer et couper le live en deux appuis",
+      "Text size": "Taille du texte",
+      "Theme": "Thème",
+      "Vertical scenes": "Scènes verticales",
       "Widget": "Widget"
     }
   }

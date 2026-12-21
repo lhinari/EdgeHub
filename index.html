@@ -121,7 +121,7 @@ body.bare{display:block;background:#000}body.bare header.top,body.bare .under,bo
           var p = { name: m.getAttribute('content'), type: m.getAttribute('data-type') }; ['label', 'default', 'min', 'max', 'step', 'unit-label', 'values'].forEach(function (k) { p[k] = m.getAttribute('data-' + k); }); return p;
         });
         var groups = []; try { groups = JSON.parse(doc.getElementById('x-icue-groups').textContent); } catch (e) {}
-        return (META[w] = { props: props, groups: groups, tr: tr, title: (doc.title || w).replace(/'/g, '') });
+        return (META[w] = { props: props, groups: groups, tr: tr, title: doc.title || w });
       });
   }
   function ev(expr, M) {
@@ -178,7 +178,7 @@ body.bare{display:block;background:#000}body.bare header.top,body.bare .under,bo
     load(it.w).then(function (M) {
       if (S.sel !== it.id) return;
       a.textContent = '';
-      var h = el('h2'), im = el('img'); im.src = widgetPath(it.w) + '/resources/app-icon.svg'; im.alt = ''; h.append(im, document.createTextNode(M.title)); a.append(h, el('p', 'sub', 'Réglages iCUE de ce widget'));
+      var h = el('h2'), im = el('img'); im.src = widgetPath(it.w) + '/resources/app-icon.svg'; im.alt = ''; h.append(im, document.createTextNode(ev(M.title, M) || M.title)); a.append(h, el('p', 'sub', 'Réglages iCUE de ce widget'));
       var sz = el('div', 'row inline'), sel = el('select');
       ['S', 'M', 'L', 'XL'].forEach(function (k) { var o = el('option', '', k + ' · ' + DIMS[S.orient][k].join(' × ')); o.value = k; o.selected = k === it.size; sel.append(o); });
       sel.onchange = function () { it.size = sel.value; build(); };
@@ -245,7 +245,7 @@ body.bare{display:block;background:#000}body.bare header.top,body.bare .under,bo
   fetch('sim-extra.json').then(function (r) { return r.ok ? r.json() : []; }).catch(function () { return []; }).then(function (list) {
     return Promise.all(list.map(function (x) { return typeof x === 'string' ? { name: x } : x; }).filter(function (x) { return !W[x.name]; }).map(function (x) {
       var k = x.name; W[k] = [x.label || k, x.category];
-      return load(k).then(function (M) { W[k][0] = x.label || M.title; var o = el('option', '', W[k][0]); o.value = k; $('add').append(o); }).catch(function () { delete W[k]; });
+      return load(k).then(function (M) { W[k][0] = x.label || ev(M.title, M) || M.title; var o = el('option', '', W[k][0]); o.value = k; $('add').append(o); }).catch(function () { delete W[k]; });
     }));
   }).then(function () { S.items = S.items.filter(function (it) { return W[it.w]; }); if (!S.items.length) usePreset(0, true); build(); });
 })();
