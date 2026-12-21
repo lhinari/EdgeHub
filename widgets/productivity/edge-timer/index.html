@@ -3,12 +3,24 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>'Edge Minuteur'</title>
+  <title>tr('Edge Focus Timer')</title>
   <link rel="icon" type="image/svg+xml" href="resources/icon.svg" />
-  <meta name="x-icue-property" content="hubName" data-label="tr('Name in the Hub')" data-type="textfield" data-default="'Minuteur'" />
+  <meta name="x-icue-property" content="focusMinutes" data-label="tr('Focus')" data-type="slider" data-default="25" data-min="5" data-max="90" data-step="5" data-unit-label="' min'" />
+  <meta name="x-icue-property" content="breakMinutes" data-label="tr('Break')" data-type="slider" data-default="5" data-min="1" data-max="30" data-step="1" data-unit-label="' min'" />
+  <meta name="x-icue-property" content="longBreakMinutes" data-label="tr('Long break')" data-type="slider" data-default="15" data-min="5" data-max="60" data-step="5" data-unit-label="' min'" />
+  <meta name="x-icue-property" content="sessionCount" data-label="tr('Sessions before a long break')" data-type="slider" data-default="4" data-min="2" data-max="8" data-step="1" data-unit-label="''" />
+  <meta name="x-icue-property" content="endSound" data-label="tr('Sound at the end')" data-type="switch" data-default="true" />
+  <meta name="x-icue-property" content="autoStart" data-label="tr('Start the next phase automatically')" data-type="switch" data-default="false" />
+  <meta name="x-icue-property" content="themeMode" data-label="tr('Theme')" data-type="combobox" data-default="'auto'" data-values="[{'key':'auto','value':tr('Automatic')},{'key':'dark','value':tr('Dark')},{'key':'light','value':tr('Light')}]" />
+  <meta name="x-icue-property" content="wallStyle" data-label="tr('Background')" data-type="combobox" data-default="'crepuscule'" data-values="[{'key':'crepuscule','value':tr('Dusk')},{'key':'aurore','value':tr('Aurora')},{'key':'ocean','value':tr('Ocean')},{'key':'peche','value':tr('Peach')},{'key':'graphite','value':tr('Graphite')},{'key':'noir','value':tr('Black')}]" />
+  <meta name="x-icue-property" content="tintColor" data-label="tr('Accent color')" data-type="color" data-default="'#0A84FF'" />
+  <meta name="x-icue-property" content="textSize" data-label="tr('Text size')" data-type="slider" data-default="100" data-min="100" data-max="140" data-step="5" data-unit-label="'%'" />
+  <meta name="x-icue-property" content="hubName" data-label="tr('Name in the Hub')" data-type="textfield" data-default="tr('Timer')" />
   <meta name="x-icue-property" content="demoMode" data-label="tr('Demo mode')" data-type="switch" data-default="false" />
   <script type="application/json" id="x-icue-groups">
-  [{ "title": "tr('Widget')", "properties": ["hubName", "demoMode"] }]
+  [{ "title": "tr('Timer')", "properties": ["focusMinutes", "breakMinutes", "longBreakMinutes", "sessionCount", "endSound", "autoStart"] },
+   { "title": "tr('Look')", "properties": ["themeMode", "wallStyle", "tintColor", "textSize"] },
+   { "title": "tr('Edge Hub (optional)')", "properties": ["hubName", "demoMode"], "info": "tr('This widget works on its own. If the free Edge Hub app is running, the settings made there take priority.')" }]
   </script>
   <link rel="stylesheet" href="lib/apple.css" />
   <link rel="stylesheet" href="styles/widget.css" />

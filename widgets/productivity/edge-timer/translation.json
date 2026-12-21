@@ -1,16 +1,62 @@
 {
   "en": {
     "translation": {
-      "Name in the Hub": "Name in the Hub",
+      "Accent color": "Accent color",
+      "Aurora": "Aurora",
+      "Automatic": "Automatic",
+      "Background": "Background",
+      "Black": "Black",
+      "Break": "Break",
+      "Dark": "Dark",
       "Demo mode": "Demo mode",
-      "Widget": "Widget"
+      "Dusk": "Dusk",
+      "Edge Focus Timer": "Edge Focus Timer",
+      "Edge Hub (optional)": "Edge Hub (optional)",
+      "Focus": "Focus",
+      "Graphite": "Graphite",
+      "Light": "Light",
+      "Long break": "Long break",
+      "Look": "Look",
+      "Name in the Hub": "Name in the Hub",
+      "Ocean": "Ocean",
+      "Peach": "Peach",
+      "Sessions before a long break": "Sessions before a long break",
+      "Sound at the end": "Sound at the end",
+      "Start the next phase automatically": "Start the next phase automatically",
+      "Text size": "Text size",
+      "Theme": "Theme",
+      "This widget works on its own. If the free Edge Hub app is running, the settings made there take priority.": "This widget works on its own. If the free Edge Hub app is running, the settings made there take priority.",
+      "Timer": "Timer"
     }
   },
   "fr": {
     "translation": {
-      "Name in the Hub": "Nom dans le Hub",
+      "Accent color": "Couleur d’accent",
+      "Aurora": "Aurore",
+      "Automatic": "Automatique",
+      "Background": "Fond",
+      "Black": "Noir",
+      "Break": "Pause",
+      "Dark": "Sombre",
       "Demo mode": "Mode démo",
-      "Widget": "Widget"
+      "Dusk": "Crépuscule",
+      "Edge Focus Timer": "Edge Minuteur",
+      "Edge Hub (optional)": "Edge Hub (facultatif)",
+      "Focus": "Concentration",
+      "Graphite": "Graphite",
+      "Light": "Clair",
+      "Long break": "Longue pause",
+      "Look": "Apparence",
+      "Name in the Hub": "Nom dans le Hub",
+      "Ocean": "Océan",
+      "Peach": "Pêche",
+      "Sessions before a long break": "Sessions avant la longue pause",
+      "Sound at the end": "Son à la fin",
+      "Start the next phase automatically": "Enchaîner la phase suivante",
+      "Text size": "Taille du texte",
+      "Theme": "Thème",
+      "This widget works on its own. If the free Edge Hub app is running, the settings made there take priority.": "Ce widget marche seul. Si l’appli gratuite Edge Hub tourne, ses réglages passent devant.",
+      "Timer": "Minuteur"
     }
   }
 }

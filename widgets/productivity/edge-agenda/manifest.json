@@ -3,7 +3,7 @@
   "id": "com.edgehub.agenda",
   "name": "Edge Agenda",
   "description": "Les prochains rendez-vous de tes calendriers (lien iCal) et ceux écrits dans le Edge Hub.",
-  "version": "0.1.2",
+  "version": "0.1.3",
   "preview_icon": "resources/icon.png",
   "min_app_version": "5.47",
   "min_framework_version": "1.0.0",

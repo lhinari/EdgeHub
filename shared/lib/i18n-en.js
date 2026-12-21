@@ -57,7 +57,7 @@ window.I18N_EN = {
   'Sessions avant la longue pause': 'Sessions before the long break', 'Son à la fin': 'Sound at the end', 'Enchaîner automatiquement': 'Auto-advance',
   'Tâches, une par ligne': 'Tasks, one per line', 'Retirer les tâches faites': 'Remove done tasks', 'Tout décocher': 'Uncheck all', 'Titre': 'Title', 'À faire': 'To do',
   'Tâches faites en bas': 'Done tasks at the bottom', 'Planning, un live par ligne': 'Schedule, one stream per line',
-  'Forme : « Jour HH:MM = Nom », par exemple « Mardi 20:00 = Labo ».': 'Format: “Day HH:MM = Name”, for example “Tuesday 20:00 = Lab”.',
+  'Forme : « Jour HH:MM = Nom », par exemple « Mercredi 19:00 = Jeu ».': 'Format: “Day HH:MM = Name”, for example “Wednesday 19:00 = Gaming”.',
   'Durée d’un live': 'Stream length', 'Secondes le jour J': 'Seconds on the day', 'Ville': 'City', 'Heures affichées': 'Shown hours', 'Jours affichés': 'Shown days', 'Vent': 'Wind',
   'Plateforme': 'Platform', 'Cycles affichés': 'Shown cycles', 'Plaines': 'Plains', 'Vallée Orbis': 'Orb Vallis', 'Terre': 'Earth',
   'Palettes, une par ligne': 'Palettes, one per line', 'Forme : « Nom = #FFA6CB Rose, #E9C46F Or ». Le nom de chaque couleur est facultatif.': 'Format: “Name = #FFA6CB Pink, #E9C46F Gold”. Color names are optional.',
@@ -133,8 +133,8 @@ window.I18N_EN = {
   'Saisis le mot de passe WebSocket dans les réglages iCUE du widget.': 'Enter the WebSocket password in the widget’s iCUE settings.', 'Ouvre Streamer.bot et lance son serveur WebSocket (port 8080).': 'Open Streamer.bot and start its WebSocket server (port 8080).',
   '🎉 Confettis': '🎉 Confetti', '💧 Hydratation': '💧 Hydrate', '📸 Capture du dessin': '📸 Drawing screenshot', '🎵 Musique calme': '🎵 Calm music', '⏱️ Pause 5 min': '⏱️ 5 min break', '👋 Fin du live': '👋 End of stream',
   /* ---------- Agenda ---------- */
-  'Rendez-vous': 'Event', 'Calendrier {0}': 'Calendar {0}', 'Croquis de la commission de Mira': 'Sketch for Mira’s commission', 'Live Labo': 'Lab stream', 'Rendez-vous médecin': 'Doctor’s appointment',
-  'Envoi du WIP à Kaelis': 'Send the WIP to Kaelis', 'Live Détente': 'Chill stream', 'Courses': 'Groceries', 'Sans titre': 'Untitled', 'Aujourd’hui': 'Today', 'Demain': 'Tomorrow', '{0} aujourd’hui': '{0} today',
+  'Rendez-vous': 'Event', 'Calendrier {0}': 'Calendar {0}', 'Croquis de la commission de Mira': 'Sketch for Mira’s commission', 'Live jeu': 'Game stream', 'Rendez-vous médecin': 'Doctor’s appointment',
+  'Envoi du WIP à Kaelis': 'Send the WIP to Kaelis', 'Live discussion': 'Chat stream', 'Courses': 'Groceries', 'Sans titre': 'Untitled', 'Aujourd’hui': 'Today', 'Demain': 'Tomorrow', '{0} aujourd’hui': '{0} today',
   '{0} calendrier injoignable': '{0} calendar unreachable', '{0} calendriers injoignables': '{0} calendars unreachable', 'Rien de prévu': 'Nothing planned',
   'Aucun rendez-vous dans les {0} prochains jours.': 'No events in the next {0} days.', 'Ajoute le lien iCal de ton agenda ou tes rendez-vous dans le Edge Hub.': 'Add your calendar’s iCal link or your events in Edge Hub.',
   'jusqu’à {0}': 'until {0}', 'jusqu’à {0} · {s}': 'until {0} · {s}', 'jusqu’à {0} {s}': 'until {0} {s}', 'jusqu’à {0} {s} · {s}': 'until {0} {s} · {s}', 'Atelier · {s}': 'Studio · {s}', 'Perso · {s}': 'Personal · {s}', 'Stream': 'Stream',
@@ -154,6 +154,7 @@ window.I18N_EN = {
   /* ---------- Chrono ---------- */
   'Démarrer': 'Start', 'En cours': 'Running', 'En pause': 'Paused', 'Aujourd’hui : moins d’une minute': 'Today: less than a minute', '{0} min de dessin aujourd’hui': '{0} min of drawing today', '{0} h {1} de dessin aujourd’hui': '{0} h {1} of drawing today', 'Tour {0}': 'Lap {0}', 'Tour': 'Lap',
   /* ---------- Horloge ---------- */
+  'Montréal': 'Montreal', 'Mexico': 'Mexico City', 'Bogotá': 'Bogota', 'São Paulo': 'Sao Paulo', 'Lisbonne': 'Lisbon', 'Londres': 'London', 'Athènes': 'Athens', 'Le Caire': 'Cairo', 'Dubaï': 'Dubai', 'Singapour': 'Singapore', 'Séoul': 'Seoul', '{0} h {1}': '{0} h {1}', '{0} h {1}, demain': '{0} h {1}, tomorrow', '{0} h {1}, hier': '{0} h {1}, yesterday', 'Même heure, demain': 'Same time, tomorrow', 'Même heure, hier': 'Same time, yesterday',
   'Même heure': 'Same time', '{0} h, demain': '{0} h, tomorrow', '{0} h, hier': '{0} h, yesterday',
   /* ---------- Commissions ---------- */
   'Attente': 'Waiting', 'Croquis': 'Sketch', 'Lineart': 'Lineart', 'Couleur': 'Color', 'Rendu': 'Render', 'Livrée': 'Delivered', 'En retard de {0} j': '{0} d late', 'Dans {0} j': 'In {0} d', 'en cours': 'in progress',
@@ -169,7 +170,7 @@ window.I18N_EN = {
   'Titre inconnu': 'Unknown title', 'Rien en lecture': 'Nothing playing', 'Lance un titre dans Apple Music ou FocalSonic.': 'Play a track in Apple Music or FocalSonic.', 'Lecture': 'Play', 'En lecture': 'Playing',
   'iCUE ne donne pas accès à la musique. Mets iCUE à jour puis réimporte le widget.': 'iCUE doesn’t give access to music. Update iCUE, then import the widget again.', 'Titre précédent': 'Previous track', 'Titre suivant': 'Next track',
   /* ---------- Prochain live ---------- */
-  'Ce soir': 'Tonight', 'Aucun live prévu': 'No stream planned', 'Écris ton planning dans le Edge Hub.': 'Write your schedule in Edge Hub.', 'En live': 'Live', 'EN DIRECT': 'LIVE', 'depuis': 'since', 'jour': 'day', 'jours': 'days', 'Labo': 'Lab', 'Détente': 'Chill',
+  'Ce soir': 'Tonight', 'Aucun live prévu': 'No stream planned', 'Écris ton planning dans le Edge Hub.': 'Write your schedule in Edge Hub.', 'En live': 'Live', 'EN DIRECT': 'LIVE', 'depuis': 'since', 'jour': 'day', 'jours': 'days', 'Discussion': 'Just chatting',
   /* ---------- Palette ---------- */
   'TSL': 'HSL', 'RVB': 'RGB', 'Aucune palette': 'No palettes', 'Écris tes palettes dans le Edge Hub, une par ligne.': 'Write your palettes in Edge Hub, one per line.',
   'Glace': 'Ice', 'Prune': 'Plum', 'Nuit': 'Night', 'Pétale': 'Petal', 'Blanc': 'White', 'Azur': 'Azure',

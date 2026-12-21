@@ -268,9 +268,9 @@
       return [rowText('Titre', o, 'title', 'À faire'), area, acts, rowSwitch('Tâches faites en bas', o, 'doneLast', true)];
     }
     if (kind === 'nextlive') {
-      var nt = { text: (o.schedule || ['Mardi 20:00 = Labo', 'Samedi 20:00 = Détente']).join('\n') };
+      var nt = { text: (o.schedule || ['Mercredi 19:00 = Jeu', 'Dimanche 15:00 = Discussion']).join('\n') };
       return [rowArea('Planning, un live par ligne', nt, 'text', function (v) { o.schedule = v.split('\n').map(function (x) { return x.trim(); }).filter(Boolean); }),
-        el('p', 'note', 'Forme : « Jour HH:MM = Nom », par exemple « Mardi 20:00 = Labo ».'), rowRange('Durée d\u2019un live', o, 'hours', 3, 1, 8, ' h'), rowSwitch('Secondes le jour J', o, 'seconds', true)];
+        el('p', 'note', 'Forme : « Jour HH:MM = Nom », par exemple « Mercredi 19:00 = Jeu ».'), rowRange('Durée d\u2019un live', o, 'hours', 3, 1, 8, ' h'), rowSwitch('Secondes le jour J', o, 'seconds', true)];
     }
     if (kind === 'weather') return [rowText('Ville', o, 'city', 'Paris', 'Paris'), rowRange('Heures affichées', o, 'hours', 8, 4, 12, ''), rowRange('Jours affichés', o, 'days', 5, 3, 7, ''), rowSwitch('Vent', o, 'wind', true)];
     if (kind === 'warframe') return [rowSeg('Plateforme', o, 'platform', 'pc', [['pc', 'PC'], ['ps4', 'PlayStation'], ['xb1', 'Xbox'], ['swi', 'Switch']]),

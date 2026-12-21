@@ -1,9 +1,9 @@
-/* Edge Minuteur : Pomodoro pour les sessions de dessin. Durées réglées dans le Edge Hub.
+/* Edge Minuteur : Pomodoro pour les sessions de dessin. Durées réglées dans iCUE, ou dans le Edge Hub s'il tourne.
    L'état (phase, heure de fin) est gardé, donc le minuteur continue si iCUE recharge le widget. */
 (function () {
   'use strict';
   var $ = L.$, el = L.el;
-  var DEF = { hubName: 'Minuteur', demoMode: false };
+  var DEF = { hubName: 'Minuteur', demoMode: false, focusMinutes: 25, breakMinutes: 5, longBreakMinutes: 15, sessionCount: 4, endSound: true, autoStart: false, themeMode: 'auto', wallStyle: 'crepuscule', tintColor: '#0A84FF', textSize: 100 };
   var OPT = { work: 25, short: 5, long: 15, cycles: 4, sound: true, auto: false };
   var NAMES = { work: 'Concentration', short: 'Pause', long: 'Longue pause' };
   var o = OPT, st = L.store('edge-timer');
@@ -76,7 +76,9 @@
   Hub.on('config', function () { o = Hub.opts(OPT); paint(); });
   function init() {
     var cfg = L.settings(DEF);
-    Hub.start({ kind: 'timer', name: String(cfg.hubName || DEF.hubName), preview: L.preview });
+    OPT = { work: Number(cfg.focusMinutes) || 25, short: Number(cfg.breakMinutes) || 5, long: Number(cfg.longBreakMinutes) || 15, cycles: Number(cfg.sessionCount) || 4, sound: cfg.endSound !== false, auto: !!cfg.autoStart };
+    Hub.local(cfg);
+    Hub.start({ kind: 'timer', name: Hub.nameOf(cfg.hubName, DEF.hubName), preview: L.preview });
     o = Hub.opts(OPT);
     if (cfg.demoMode && !s.end && !s.left) { s = { phase: 'work', end: Date.now() + total('work') * .62, left: 0, done: 2 }; }
     paint();

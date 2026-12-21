@@ -3,16 +3,27 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>'Edge Mon PC'</title>
+  <title>tr('Edge PC Monitor')</title>
   <link rel="icon" type="image/svg+xml" href="resources/icon.svg" />
-  <meta name="x-icue-property" content="hubName" data-label="tr('Name in the Hub')" data-type="textfield" data-default="'Mon PC'" />
-  <meta name="x-icue-property" content="demoMode" data-label="tr('Demo mode')" data-type="switch" data-default="false" />
   <meta name="x-icue-property" content="sensor1" data-label="tr('Sensor 1')" data-type="sensors-combobox" data-default="plugins.Sensorsdataprovider.getDefaultSensorIdBlock('temperature', 'package')" />
   <meta name="x-icue-property" content="sensor2" data-label="tr('Sensor 2')" data-type="sensors-combobox" data-default="plugins.Sensorsdataprovider.getDefaultSensorIdBlock('load', '')" />
   <meta name="x-icue-property" content="sensor3" data-label="tr('Sensor 3')" data-type="sensors-combobox" data-default="plugins.Sensorsdataprovider.getDefaultSensorIdBlock('fan', '')" />
   <meta name="x-icue-property" content="sensor4" data-label="tr('Sensor 4')" data-type="sensors-combobox" data-default="plugins.Sensorsdataprovider.getDefaultSensorIdBlock('pump', '')" />
+  <meta name="x-icue-property" content="gaugeStyle" data-label="tr('Style')" data-type="combobox" data-default="'rings'" data-values="[{'key':'rings','value':tr('Rings')},{'key':'bars','value':tr('Bars')}]" />
+  <meta name="x-icue-property" content="topTemperature" data-label="tr('Maximum temperature')" data-type="slider" data-default="100" data-min="60" data-max="110" data-step="5" data-unit-label="' &#176;C'" />
+  <meta name="x-icue-property" content="topSpeed" data-label="tr('Maximum fan speed')" data-type="slider" data-default="3000" data-min="1000" data-max="6000" data-step="100" data-unit-label="' RPM'" />
+  <meta name="x-icue-property" content="topPower" data-label="tr('Maximum power')" data-type="slider" data-default="450" data-min="50" data-max="1000" data-step="50" data-unit-label="' W'" />
+  <meta name="x-icue-property" content="themeMode" data-label="tr('Theme')" data-type="combobox" data-default="'auto'" data-values="[{'key':'auto','value':tr('Automatic')},{'key':'dark','value':tr('Dark')},{'key':'light','value':tr('Light')}]" />
+  <meta name="x-icue-property" content="wallStyle" data-label="tr('Background')" data-type="combobox" data-default="'crepuscule'" data-values="[{'key':'crepuscule','value':tr('Dusk')},{'key':'aurore','value':tr('Aurora')},{'key':'ocean','value':tr('Ocean')},{'key':'peche','value':tr('Peach')},{'key':'graphite','value':tr('Graphite')},{'key':'noir','value':tr('Black')}]" />
+  <meta name="x-icue-property" content="tintColor" data-label="tr('Accent color')" data-type="color" data-default="'#0A84FF'" />
+  <meta name="x-icue-property" content="textSize" data-label="tr('Text size')" data-type="slider" data-default="100" data-min="100" data-max="140" data-step="5" data-unit-label="'%'" />
+  <meta name="x-icue-property" content="hubName" data-label="tr('Name in the Hub')" data-type="textfield" data-default="tr('My PC')" />
+  <meta name="x-icue-property" content="demoMode" data-label="tr('Demo mode')" data-type="switch" data-default="false" />
   <script type="application/json" id="x-icue-groups">
-  [{ "title": "tr('Sensors')", "properties": ["sensor1", "sensor2", "sensor3", "sensor4"] }, { "title": "tr('Widget')", "properties": ["hubName", "demoMode"] }]
+  [{ "title": "tr('Sensors')", "properties": ["sensor1", "sensor2", "sensor3", "sensor4"] },
+   { "title": "tr('Gauges')", "properties": ["gaugeStyle", "topTemperature", "topSpeed", "topPower"] },
+   { "title": "tr('Look')", "properties": ["themeMode", "wallStyle", "tintColor", "textSize"] },
+   { "title": "tr('Edge Hub (optional)')", "properties": ["hubName", "demoMode"], "info": "tr('This widget works on its own. If the free Edge Hub app is running, the settings made there take priority.')" }]
   </script>
   <link rel="stylesheet" href="lib/apple.css" />
   <link rel="stylesheet" href="styles/widget.css" />

@@ -1,9 +1,10 @@
 /* Edge Mon PC : jusqu'à quatre capteurs d'iCUE en anneaux (plugin Sensors 1.0).
-   Les capteurs se choisissent dans les réglages du widget dans iCUE ; le style et les plages dans le Edge Hub. */
+   Les capteurs se choisissent dans les réglages du widget dans iCUE, comme le style et les plages ;
+   si le Edge Hub tourne, ses réglages passent devant. */
 (function () {
   'use strict';
   var $ = L.$, el = L.el;
-  var DEF = { hubName: 'Mon PC', demoMode: false, sensor1: '', sensor2: '', sensor3: '', sensor4: '' };
+  var DEF = { hubName: 'Mon PC', demoMode: false, sensor1: '', sensor2: '', sensor3: '', sensor4: '', gaugeStyle: 'rings', topTemperature: 100, topSpeed: 3000, topPower: 450, themeMode: 'auto', wallStyle: 'crepuscule', tintColor: '#0A84FF', textSize: 100 };
   /* Plages des anneaux selon l'unité : maxTemp en °C, maxRpm en tr/min, maxWatt en W. */
   var OPT = { style: 'rings', maxTemp: 100, maxRpm: 3000, maxWatt: 450 };
   var cfg = {}, o = OPT, P = null, req = 0, waits = {}, list = [], demoT = 0, pollT = 0;
@@ -24,7 +25,7 @@
     var v = Number(s.value), u = String(s.unit || '');
     if (!isFinite(v)) return { n: '–', u: '' };
     if (/rpm/i.test(u)) return { n: Math.round(v).toLocaleString(I18N.loc()), u: 'tr/min' };
-    return { n: (Math.abs(v) < 10 && v % 1 ? v.toFixed(1).replace('.', ',') : Math.round(v)), u: u === 'C' ? '°C' : u };
+    return { n: (Math.abs(v) < 10 && v % 1 ? v.toLocaleString(I18N.loc(), { minimumFractionDigits: 1, maximumFractionDigits: 1 }) : Math.round(v)), u: u === 'C' ? '°C' : u };
   }
   function build() {
     var box = $('gauges'); box.textContent = ''; box.className = 'gauges ' + (o.style === 'bars' ? 'bars' : 'rings') + ' n' + list.length;
@@ -87,7 +88,9 @@
   Hub.on('config', function () { var b = o.style; o = Hub.opts(OPT); if (b !== o.style) build(); else paint(); });
   function init() {
     cfg = L.settings(DEF);
-    Hub.start({ kind: 'pc', name: String(cfg.hubName || DEF.hubName), preview: L.preview });
+    OPT = { style: cfg.gaugeStyle, maxTemp: Number(cfg.topTemperature) || 100, maxRpm: Number(cfg.topSpeed) || 3000, maxWatt: Number(cfg.topPower) || 450 };
+    Hub.local(cfg);
+    Hub.start({ kind: 'pc', name: Hub.nameOf(cfg.hubName, DEF.hubName), preview: L.preview });
     o = Hub.opts(OPT); load();
   }
   window.icueEvents = { onICUEInitialized: init, onDataUpdated: init };

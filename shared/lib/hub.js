@@ -25,7 +25,7 @@ window.Hub = (function () {
   /* ---------- Connexion ---------- */
   function hello() { if (S.me) call('hub.hello', Object.assign({ w: innerWidth, h: innerHeight }, S.me)).catch(function () {}); }
   /* Appelé à chaque changement des réglages iCUE : se représente au Hub si le nom a changé. */
-  function start(me) { var again = S.me && JSON.stringify(S.me) !== JSON.stringify(me); S.me = me; apply(); if (S.up) { if (again) hello(); } else connect(); }
+  function start(me) { var again = S.me && JSON.stringify(S.me) !== JSON.stringify(me); S.me = me; if (window.__icuePV && window.__icuePV.__lang) lang(); apply(); if (S.up) { if (again) hello(); } else connect(); }
   function connect() {
     if (S.ws) return;
     var s;
@@ -66,7 +66,11 @@ window.Hub = (function () {
   /* Le simulateur impose sa langue (__lang) ; sinon celle choisie dans le Hub. */
   function lang() { if (window.I18N) I18N.use(window.__icuePV && window.__icuePV.__lang || (S.cfg.look || {}).lang || 'auto'); }
   function mine() { var w = S.cfg.widgets || {}; return (S.me && w[S.me.name]) || {}; }
-  function look() { var w = mine(); return Object.assign({}, LOOK, S.cfg.look || {}, w.own ? w.look || {} : {}); }
+  /* Réglages faits dans iCUE : ils servent sans le Hub ; dès que le Hub tourne, les siens passent devant. */
+  function local(c) { S.base = { mode: c.themeMode, accent: c.tintColor, wall: c.wallStyle, ts: Number(c.textSize) || 100 }; }
+  /* Nom proposé par défaut dans la langue d'iCUE (« Clock ») : c'est la fiche « Horloge » du Hub. */
+  function nameOf(name, def) { name = String(name || def); return window.I18N_EN && name === window.I18N_EN[def] ? def : name; }
+  function look() { var w = mine(); return Object.assign({}, LOOK, S.base || {}, S.cfg.look || {}, w.own ? w.look || {} : {}); }
   function opts(DEF) { return Object.assign({}, DEF, mine().opts || {}); }
   /* Enregistre des réglages de ce widget depuis l'Edge (ex. une tâche cochée). Hors du Hub (aperçu sans Hub), rien n'est enregistré. */
   function saveOpts(patch) {
@@ -220,7 +224,7 @@ window.Hub = (function () {
     return best;
   }
   return {
-    cols: cols, start: start, on: on, call: call, opts: opts, saveOpts: saveOpts, look: look, up: function () { return S.up; }, discord: function () { return S.up ? S.dc : null; }, config: function () { return S.cfg; },
+    cols: cols, local: local, nameOf: nameOf, start: start, on: on, call: call, opts: opts, saveOpts: saveOpts, look: look, up: function () { return S.up; }, discord: function () { return S.up ? S.dc : null; }, config: function () { return S.cfg; },
     WALLS: WALLS, LOOK: LOOK, icon: icon, hyph: hyph, glyph: glyph, capsule: capsule,
     wl: { data: W, level: level, mute: mute, chIn: chIn, byId: byId, short: short, mixName: mixName, isMic: isMic, demo: demo, reload: wlLoad }
   };

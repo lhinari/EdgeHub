@@ -11,8 +11,9 @@
 (function () {
   'use strict';
   var KEY = 'edgehub.lang';
-  function sys() { var l = (navigator.languages && navigator.languages[0]) || navigator.language || 'en'; return /^fr\b/i.test(l) ? 'fr' : 'en'; }
-  function pick(v) { return v === 'fr' || v === 'en' ? v : sys(); }
+  /* Langue d'iCUE si elle est connue, sinon celle du système. Lue une seule fois, au chargement. */
+  var SYS = (function () { var l = (typeof iCUE !== 'undefined' && iCUE && iCUE.iCUELanguage) || (navigator.languages && navigator.languages[0]) || navigator.language || 'en'; return /^fr\b/i.test(l) ? 'fr' : 'en'; })();
+  function pick(v) { return v === 'fr' || v === 'en' ? v : SYS; }
   var stored = null; try { stored = localStorage.getItem(KEY); } catch (e) {}
   var lang = pick(stored || 'auto');
 

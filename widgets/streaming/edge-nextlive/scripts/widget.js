@@ -1,10 +1,10 @@
 /* Edge Prochain live : compte à rebours d'après un planning hebdomadaire écrit dans le Edge Hub.
-   Ligne de planning : « Jour HH:MM = Nom » (ex. « Mardi 20:00 = Labo »). Pendant la durée d'un live, il affiche « En live ». */
+   Ligne de planning : « Jour HH:MM = Nom » (ex. « Mercredi 19:00 = Jeu »). Pendant la durée d'un live, il affiche « En live ». */
 (function () {
   'use strict';
   var $ = L.$, el = L.el;
   var DEF = { hubName: 'Prochain live', demoMode: false };
-  var OPT = { schedule: ['Mardi 20:00 = Labo', 'Samedi 20:00 = Détente'], hours: 3, seconds: true };
+  var OPT = { schedule: ['Mercredi 19:00 = Jeu', 'Dimanche 15:00 = Discussion'], hours: 3, seconds: true };
   var DAYS = ['dimanche', 'lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi'], DAYS_EN = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'];
   function hm(d) { return I18N.lang === 'en' ? d.toLocaleTimeString(I18N.loc(), { hour: 'numeric', minute: '2-digit' }) : d.getHours() + ' h' + (d.getMinutes() ? String(d.getMinutes()).padStart(2, '0') : ''); }
   var o = OPT, slots = [];

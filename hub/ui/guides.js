@@ -94,11 +94,11 @@ window.GUIDES = {
   },
   nextlive: {
     fr: { use: 'Le compte à rebours jusqu\u2019à ton prochain live, d\u2019après ton planning.',
-      how: ['Écris ton planning, un live par ligne : « Mardi 20:00 = Labo ».'],
+      how: ['Écris ton planning, un live par ligne : « Mercredi 19:00 = Jeu ».'],
       custom: ['Durée d\u2019un live (pour afficher « En direct »), secondes le jour J.'],
       tips: ['Les jours s\u2019écrivent en français ou en anglais.'] },
     en: { use: 'Countdown to your next stream, from your schedule.',
-      how: ['Write your schedule, one stream per line: "Tuesday 20:00 = Lab".'],
+      how: ['Write your schedule, one stream per line: "Wednesday 19:00 = Gaming".'],
       custom: ['Stream length (to show "Live"), seconds on the day.'],
       tips: ['Days can be written in French or English.'] }
   },

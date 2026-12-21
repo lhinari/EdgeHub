@@ -15,6 +15,9 @@
 .today { color: var(--ink2); font-size: var(--t1); }
 .ding .card { box-shadow: 0 0 0 4px var(--accent), var(--shadow); transition: box-shadow .3s; }
 
+/* Taille M : les trois phases tiennent, même en grand texte. */
+@container screen (max-width: 1000px) { .seg button { min-width: 0; padding: 0 8px; font-size: min(var(--t1), 24px); } }
+
 /* Petite hauteur : sans en-tête, le cadran et les commandes seulement. */
 @container screen (max-height: 430px) {
   .head { display: none; }

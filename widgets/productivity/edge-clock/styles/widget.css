@@ -1,6 +1,6 @@
 /* Edge Horloge : l'heure en très grand (taille suivant l'emplacement), les fuseaux en cartes. */
 .card { gap: 18px; justify-content: space-between; }
-.main { flex: 1; min-height: 0; display: flex; flex-direction: column; justify-content: center; gap: 4px; }
+.main { flex: 1; min-height: 0; min-width: 0; display: flex; flex-direction: column; justify-content: center; gap: 4px; }
 .top { display: flex; align-items: center; gap: 12px; }
 .date { color: var(--accent); font-weight: var(--w-bold); font-size: var(--t2); text-transform: capitalize; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .time { font-weight: 250; letter-spacing: -.02em; line-height: 1; font-size: min(42cqh, 19cqw); white-space: nowrap; }
@@ -12,7 +12,10 @@
 .zone small { grid-column: 1 / -1; font-size: var(--t1); color: var(--ink2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .nozones .time { font-size: min(58cqh, 22cqw); }
 
-/* Petite hauteur : fuseaux sur une ligne, sans le décalage. */
+/* Format paysage étroit : la ville au-dessus de l'heure, pour rester lisible. */
+@container screen (max-width: 1599px) and (orientation: landscape) { .zone { grid-template-columns: minmax(0, 1fr); } .zone span { grid-row: 1; } }
+
+/* Petite hauteur : sans le décalage. */
 @container screen (max-height: 430px) {
   .time { font-size: min(36cqh, 17cqw); }
   .zone { padding: 8px 14px; } .zone small { display: none; }
@@ -22,7 +25,7 @@
 @container screen (min-width: 1600px) {
   .card { flex-direction: row; align-items: stretch; }
   .time { font-size: min(52cqh, 20cqw); }
-  .zones { flex-direction: column; width: min(34%, 720px); justify-content: center; }
+  .zones { flex-direction: column; width: min(34%, 720px); flex: none; justify-content: center; }
   .zone { flex: 1 1 0; max-height: 150px; align-content: center; }
 }
 /* Verticale : tout empilé, fuseaux en liste. */

@@ -99,10 +99,10 @@
   function demoEvents(a) {
     function at(day, h, m) { var x = new Date(a); x.setDate(a.getDate() + day); x.setHours(h, m || 0, 0, 0); return x; }
     return [{ title: 'Croquis de la commission de Mira', start: at(0, 14), end: at(0, 16), color: COLORS[1], cal: 'Atelier' },
-      { title: 'Live Labo', start: at(0, 20), end: at(0, 23), color: COLORS[2], cal: 'Stream' },
+      { title: 'Live jeu', start: at(0, 20), end: at(0, 23), color: COLORS[2], cal: 'Stream' },
       { title: 'Rendez-vous médecin', start: at(1, 10, 30), color: COLORS[0], cal: 'Perso' },
       { title: 'Envoi du WIP à Kaelis', start: at(2, 0), all: true, color: COLORS[1], cal: 'Atelier' },
-      { title: 'Live Détente', start: at(3, 20), color: COLORS[2], cal: 'Stream' },
+      { title: 'Live discussion', start: at(3, 20), color: COLORS[2], cal: 'Stream' },
       { title: 'Courses', start: at(4, 11), color: COLORS[3], cal: 'Perso' }];
   }
   function all() {

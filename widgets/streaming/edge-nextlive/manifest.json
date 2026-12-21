@@ -3,7 +3,7 @@
   "id": "com.edgehub.nextlive",
   "name": "Edge Prochain live",
   "description": "Compte à rebours jusqu'au prochain live, d'après le planning écrit dans le Edge Hub.",
-  "version": "0.1.3",
+  "version": "0.1.4",
   "preview_icon": "resources/icon.png",
   "min_app_version": "5.47",
   "min_framework_version": "1.0.0",

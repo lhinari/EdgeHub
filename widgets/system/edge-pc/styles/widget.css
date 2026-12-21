@@ -33,6 +33,7 @@
   .ring { width: min(100%, 52cqh); }
   .val b { font-size: var(--t3); }
   .lab span { display: none; }
+  .bars { gap: 8px; } .bars .gauge { row-gap: 5px; } .bars .bar { height: 14px; } .bars .lab b { font-size: min(var(--t1), 24px); line-height: 1.1; } .bars .val b { font-size: min(var(--t3), 28px); line-height: 1; } .bars .val small { font-size: 21px; line-height: 1; }
 }
 /* Verticale : deux colonnes, ou une liste quand c'est très haut. */
 @container screen (orientation: portrait) {
