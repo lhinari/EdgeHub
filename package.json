@@ -9,7 +9,7 @@
     "package": "npm run build && node scripts/widgets-cli.mjs package",
     "icons": "node scripts/icons.mjs && node scripts/icons-png.mjs",
     "preview": "python scripts/apercu.py",
-    "installer": "cd hub/src-tauri && npx tauri build && cd ../setup && npx tauri build --no-bundle"
+    "installer": "node scripts/installer.mjs"
   },
   "devDependencies": {
     "@tauri-apps/cli": "^2.13.1",

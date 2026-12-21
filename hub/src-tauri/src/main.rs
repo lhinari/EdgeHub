@@ -65,17 +65,26 @@ fn open_ui(app: &AppHandle) {
 
 /// Dossiers servis : ceux du projet en développement (pour voir les changements sans recompiler),
 /// ceux installés avec l'application sinon.
+#[cfg_attr(debug_assertions, allow(unused_variables))]
 fn dirs(app: &AppHandle) -> (PathBuf, PathBuf) {
-    if cfg!(debug_assertions) {
+    #[cfg(debug_assertions)]
+    {
         let here = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
         return (here.join("..").join("ui"), here.join("..").join("..").join("widgets"));
     }
+    #[cfg(not(debug_assertions))]
+    installed(app)
+}
+
+/// Ressources installées ; à défaut (programme lancé depuis target/release), celles du projet.
+#[cfg_attr(debug_assertions, allow(dead_code))]
+fn installed(app: &AppHandle) -> (PathBuf, PathBuf) {
     if let Ok(res) = app.path().resource_dir() {
         if res.join("ui").join("index.html").is_file() {
             return (res.join("ui"), res.join("widgets"));
         }
     }
-    let here = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
+    let here = std::env::current_exe().ok().and_then(|e| e.ancestors().nth(3).map(PathBuf::from)).unwrap_or_default();
     (here.join("..").join("ui"), here.join("..").join("..").join("widgets"))
 }
 

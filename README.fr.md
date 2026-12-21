@@ -54,7 +54,7 @@ Chaque widget a son guide dans l'appli (page **Guides**) : à quoi il sert, comm
 
 ## Installation
 
-1. Télécharge `Edge Hub_x.y.z_x64-setup.exe` dans les [Releases](https://github.com/lhinari/EdgeHub/releases/latest) et lance-le. L'appli n'est pas signée, donc Windows SmartScreen affiche un avertissement bleu : clique sur **Informations complémentaires**, puis **Exécuter quand même**.
+1. Télécharge `EdgeHubSetup.exe` dans les [Releases](https://github.com/lhinari/EdgeHub/releases/latest) et lance-le. L'appli n'est pas signée, donc Windows SmartScreen affiche un avertissement bleu : clique sur **Informations complémentaires**, puis **Exécuter quand même**.
 2. Télécharge les fichiers `edge-*.icuewidget` qui t'intéressent dans la même release et importe-les dans iCUE (5.44 ou plus récent), puis place-les sur ton XENEON EDGE.
 3. Ouvre Edge Hub (icône près de l'horloge) pour régler l'apparence et chaque widget.
 
