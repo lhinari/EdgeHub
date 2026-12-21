@@ -1,6 +1,6 @@
 [package]
 name = "edge-hub"
-version = "0.8.0"
+version = "0.9.0"
 description = "Edge Hub : logiciel central des widgets pour Corsair XENEON EDGE"
 authors = ["Edge Hub"]
 edition = "2021"

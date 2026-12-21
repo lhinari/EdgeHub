@@ -13,7 +13,7 @@
   <img alt="Windows" src="https://img.shields.io/badge/Windows-10%20%7C%2011-0078d4?style=flat&logo=windows&logoColor=white">
   <img alt="Rust" src="https://img.shields.io/badge/Rust-natif-b7410e?style=flat&logo=rust&logoColor=white">
   <img alt="Tauri" src="https://img.shields.io/badge/Tauri-2-24c8db?style=flat&logo=tauri&logoColor=white">
-  <img alt="iCUE" src="https://img.shields.io/badge/iCUE-5.44%2B-ffd400?style=flat">
+  <img alt="iCUE" src="https://img.shields.io/badge/iCUE-5.47%2B-ffd400?style=flat">
 </p>
 
 <p align="center">
@@ -23,7 +23,7 @@
 
 <p align="center"><a href="README.md">English</a> · <b>Français</b></p>
 
-Edge Hub fait de l'écran tactile XENEON EDGE de 14,5" un tableau de bord pour ton bureau : un mixeur Wave Link qu'on règle au doigt, Discord (salons, messages, vocal), ta musique, les capteurs du PC, la météo, ton agenda, ton stream (OBS Studio, Meld Studio, Streamer.bot, VTube Studio), des outils de dessin et plus encore. Chaque widget est un widget iCUE normal ; l'appli Edge Hub les règle tous au même endroit : couleurs, verre, espacements, taille du texte, clair ou sombre, pour tous ou widget par widget, avec un aperçu en direct de ton écran.
+Edge Hub fait de l'écran tactile XENEON EDGE de 14,5" un tableau de bord pour ton bureau : un mixeur Wave Link qu'on règle au doigt, Discord (salons, messages, vocal), ta musique, les capteurs du PC, la météo, ton agenda, ton stream (OBS Studio, Meld Studio, Streamer.bot, VTube Studio), des outils de dessin et plus encore. Chaque widget est un widget iCUE normal ; le thème, les couleurs et les options de chacun se règlent dans iCUE. L'appli Edge Hub les relie à Wave Link, Discord, Steam et ton agenda, garde tes listes et règle les formes communes (arrondis, espacements, verre), avec un aperçu en direct de ton écran.
 
 Tout se passe sur ton PC : pas de compte, pas de cloud. L'appli est un petit programme natif en Rust (Tauri 2) qui se range près de l'horloge et ne parle aux widgets que sur `127.0.0.1`. En français et en anglais.
 

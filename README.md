@@ -13,7 +13,7 @@
   <img alt="Windows" src="https://img.shields.io/badge/Windows-10%20%7C%2011-0078d4?style=flat&logo=windows&logoColor=white">
   <img alt="Rust" src="https://img.shields.io/badge/Rust-native-b7410e?style=flat&logo=rust&logoColor=white">
   <img alt="Tauri" src="https://img.shields.io/badge/Tauri-2-24c8db?style=flat&logo=tauri&logoColor=white">
-  <img alt="iCUE" src="https://img.shields.io/badge/iCUE-5.44%2B-ffd400?style=flat">
+  <img alt="iCUE" src="https://img.shields.io/badge/iCUE-5.47%2B-ffd400?style=flat">
 </p>
 
 <p align="center">
@@ -23,7 +23,7 @@
 
 <p align="center"><b>English</b> · <a href="README.fr.md">Français</a></p>
 
-Edge Hub turns the XENEON EDGE 14.5" touchscreen into a control panel for your desk: a Wave Link mixer you drive with your fingers, Discord (channels, messages, voice), your music, your PC sensors, the weather, your calendar, your stream (OBS Studio, Meld Studio, Streamer.bot, VTube Studio), drawing tools and more. Every widget is a regular iCUE widget; the Edge Hub app sets them all up in one place: colors, glass, spacing, text size, light or dark, globally or per widget, with a live preview of your screen.
+Edge Hub turns the XENEON EDGE 14.5" touchscreen into a control panel for your desk: a Wave Link mixer you drive with your fingers, Discord (channels, messages, voice), your music, your PC sensors, the weather, your calendar, your stream (OBS Studio, Meld Studio, Streamer.bot, VTube Studio), drawing tools and more. Every widget is a regular iCUE widget; theme, colors and options of each one are set in iCUE. The Edge Hub app links them to Wave Link, Discord, Steam and your calendar, keeps your lists, and sets the shapes they all share (corners, spacing, glass), with a live preview of your screen.
 
 Everything runs on your PC: no account, no cloud. The app is a small native Rust (Tauri 2) program that sits next to the clock and talks to the widgets on `127.0.0.1` only. English and French.
 
