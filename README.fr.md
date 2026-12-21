@@ -23,7 +23,7 @@
 
 <p align="center"><a href="README.md">English</a> · <b>Français</b></p>
 
-Edge Hub fait de l'écran tactile XENEON EDGE de 14,5" un tableau de bord pour ton bureau : un mixeur Wave Link qu'on règle au doigt, Discord (salons, messages, vocal), ta musique, les capteurs du PC, la météo, ton agenda, ton stream (Meld Studio, Streamer.bot, VTube Studio), des outils de dessin et plus encore. Chaque widget est un widget iCUE normal ; l'appli Edge Hub les règle tous au même endroit : couleurs, verre, espacements, taille du texte, clair ou sombre, pour tous ou widget par widget, avec un aperçu en direct de ton écran.
+Edge Hub fait de l'écran tactile XENEON EDGE de 14,5" un tableau de bord pour ton bureau : un mixeur Wave Link qu'on règle au doigt, Discord (salons, messages, vocal), ta musique, les capteurs du PC, la météo, ton agenda, ton stream (OBS Studio, Meld Studio, Streamer.bot, VTube Studio), des outils de dessin et plus encore. Chaque widget est un widget iCUE normal ; l'appli Edge Hub les règle tous au même endroit : couleurs, verre, espacements, taille du texte, clair ou sombre, pour tous ou widget par widget, avec un aperçu en direct de ton écran.
 
 Tout se passe sur ton PC : pas de compte, pas de cloud. L'appli est un petit programme natif en Rust (Tauri 2) qui se range près de l'horloge et ne parle aux widgets que sur `127.0.0.1`. En français et en anglais.
 
@@ -44,7 +44,7 @@ Tout se passe sur ton PC : pas de compte, pas de cloud. L'appli est un petit pro
 |---|---|
 | **Son** | Mixeur Wave Link (un fader et un muet par canal, dans le mix de ton choix) · Wave Link compact (muet du micro en grand, faders de mix) · Music (ce que Windows joue : Apple Music, Spotify…) |
 | **Discord** | Serveurs, salons, messages en direct, favoris, notifications, et vocal : qui parle, rejoindre, quitter, muet, micro et casque, volume de 0 à 200 % par personne |
-| **Stream** | Scènes (Meld Studio : scènes, live, REC, clip, capture) · Chat (Twitch par Streamer.bot) · Événements (follows, abos, bits, raids, compteurs de la session) · Actions (un groupe d'actions Streamer.bot en boutons) · Avatar (expressions et raccourcis VTube Studio) · Prochain live (compte à rebours d'après ton planning) |
+| **Stream** | Scènes (OBS Studio ou Meld Studio : scènes, live, REC, clip, capture) · Chat (Twitch par Streamer.bot) · Événements (follows, abos, bits, raids, compteurs de la session) · Actions (un groupe d'actions Streamer.bot en boutons) · Avatar (expressions et raccourcis VTube Studio) · Prochain live (compte à rebours d'après ton planning) |
 | **PC** | Mon PC (capteurs iCUE en anneaux ou barres) · Courbes (historique des capteurs) · Jeux (bibliothèque Steam) |
 | **Journée** | Horloge (trois fuseaux) · Météo (Open-Meteo, sans clé) · Agenda (liens iCal) · Liste (tâches cochées au doigt) · Minuteur (Pomodoro) |
 | **Dessin** | Référence (tes images, diaporama, glisser) · Palette (tes palettes en grand) · Commissions (client, étape, échéance) · Chrono (session et total du jour) |
@@ -108,4 +108,4 @@ Edge Hub n'écoute que sur `127.0.0.1:18950` et refuse les requêtes venant de s
 
 ## Projet indépendant
 
-Edge Hub n'est pas lié à Corsair. XENEON EDGE et iCUE sont des marques de Corsair ; Wave Link et Elgato de Corsair/Elgato ; Discord, Steam, Twitch, Meld Studio, Streamer.bot et VTube Studio appartiennent à leurs propriétaires.
+Edge Hub n'est pas lié à Corsair. XENEON EDGE et iCUE sont des marques de Corsair ; Wave Link et Elgato de Corsair/Elgato ; Discord, Steam, Twitch, OBS Studio, Meld Studio, Streamer.bot et VTube Studio appartiennent à leurs propriétaires.

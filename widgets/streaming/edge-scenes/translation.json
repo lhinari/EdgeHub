@@ -16,12 +16,14 @@
       "Graphite": "Graphite",
       "Light": "Light",
       "Look": "Look",
+      "OBS WebSocket password": "OBS WebSocket password",
       "Ocean": "Ocean",
       "Peach": "Peach",
       "Start and stop the stream in two taps": "Start and stop the stream in two taps",
+      "Streaming software": "Streaming software",
       "Text size": "Text size",
       "Theme": "Theme",
-      "Vertical scenes": "Vertical scenes",
+      "Vertical scenes (Meld Studio)": "Vertical scenes (Meld Studio)",
       "Widget": "Widget"
     }
   },
@@ -42,12 +44,14 @@
       "Graphite": "Graphite",
       "Light": "Clair",
       "Look": "Apparence",
+      "OBS WebSocket password": "Mot de passe WebSocket d’OBS",
       "Ocean": "Océan",
       "Peach": "Pêche",
       "Start and stop the stream in two taps": "Lancer et couper le live en deux appuis",
+      "Streaming software": "Logiciel de stream",
       "Text size": "Taille du texte",
       "Theme": "Thème",
-      "Vertical scenes": "Scènes verticales",
+      "Vertical scenes (Meld Studio)": "Scènes verticales (Meld Studio)",
       "Widget": "Widget"
     }
   }

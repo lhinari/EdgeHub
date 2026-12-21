@@ -19,7 +19,7 @@
     nextlive: { label: 'Prochain live', dir: 'edge-nextlive', name: 'Prochain live', desc: 'Compte à rebours d\u2019après ton planning.' },
     weather: { label: 'Météo', dir: 'edge-weather', name: 'Meteo', desc: 'Temps actuel, heures et jours à venir.' },
     warframe: { label: 'Warframe', dir: 'edge-warframe', name: 'Warframe', desc: 'Cycles, fissures, Baro Ki\u2019Teer et sortie.' },
-    scenes: { label: 'Scènes', dir: 'edge-scenes', name: 'Scenes', desc: 'Scènes de Meld Studio, live, REC, clip et capture.' },
+    scenes: { label: 'Scènes', dir: 'edge-scenes', name: 'Scenes', desc: 'Scènes d’OBS Studio ou de Meld Studio, live, REC, clip et capture.' },
     chat: { label: 'Chat', dir: 'edge-chat', name: 'Chat', desc: 'Chat Twitch par Streamer.bot.' },
     alerts: { label: 'Événements', dir: 'edge-alerts', name: 'Evenements', desc: 'Follows, abos, bits et raids, avec les compteurs.' },
     actions: { label: 'Actions', dir: 'edge-actions', name: 'Actions', desc: 'Les actions d\u2019un groupe Streamer.bot en boutons.' },
@@ -339,7 +339,7 @@
     card('Edge Hub', 'Réglages et pont vers Wave Link, sur ce PC seulement (port 18950).', Hub.up() ? 'on' : 'off');
     var s = wl.data.state;
     card('Elgato Wave Link', s === 'on' ? wl.data.mixes.length + ' mix, ' + wl.data.channels.length + ' canaux.' : wl.data.text || 'Wave Link est fermé.', s === 'on' ? 'on' : 'off', 'Recharger', function () { wl.reload(); });
-    card('Streamer.bot, Meld Studio, VTube Studio', 'Les widgets Scènes, Chat, Événements, Actions et Avatar s\u2019y connectent eux-mêmes.', 'na');
+    card('Streamer.bot, OBS Studio, Meld Studio, VTube Studio', 'Les widgets Scènes, Chat, Événements, Actions et Avatar s\u2019y connectent eux-mêmes.', 'na');
     p.append(discordCard());
   }
 

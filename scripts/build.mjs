@@ -9,7 +9,7 @@ const APPLE = ['apple.css', 'i18n-en.js', 'i18n.js', 'core.js', 'hub.js'];   // 
 const SB = [...APPLE, 'sha256.js', 'streamerbot.js', 'twitch.js'];
 /* Fichiers en plus pour certains widgets ; les autres ont APPLE. */
 const LIB = {
-  'edge-scenes': [...APPLE, 'meld.js'],
+  'edge-scenes': [...APPLE, 'sha256.js', 'meld.js', 'obs.js'],
   'edge-chat': SB,
   'edge-alerts': SB,
   'edge-actions': SB,

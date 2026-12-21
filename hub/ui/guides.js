@@ -133,14 +133,14 @@ window.GUIDES = {
       tips: ['The public Warframe service sometimes lags: the widget computes the cycles itself.'] }
   },
   scenes: {
-    fr: { use: 'Les scènes de Meld Studio en tuiles, avec live, REC, clip et capture.',
+    fr: { use: 'Les scènes d’OBS Studio ou de Meld Studio en tuiles, avec live, REC, clip et capture.',
       how: ['Touche une scène pour l’afficher.', 'Lancer ou couper le live se fait en deux appuis.'],
-      custom: ['Commandes affichées, deux appuis pour le live, scènes verticales, colonnes.'],
-      tips: ['Meld Studio doit être ouvert ; le widget s’y connecte directement.'] },
-    en: { use: 'Meld Studio scenes as tiles, with live, REC, clip and screenshot.',
+      custom: ['Logiciel de stream, commandes affichées, deux appuis pour le live, scènes verticales de Meld, colonnes.'],
+      tips: ['OBS : dans Outils > Paramètres du serveur WebSocket, active le serveur (port 4455) et copie le mot de passe dans les réglages iCUE du widget.', 'Avec OBS, Clip enregistre le tampon de relecture : démarre-le dans OBS pour allumer le bouton.', 'Meld Studio : il suffit de l’ouvrir.'] },
+    en: { use: 'OBS Studio or Meld Studio scenes as tiles, with live, REC, clip and screenshot.',
       how: ['Tap a scene to show it.', 'Going live or ending the stream takes two taps.'],
-      custom: ['Controls shown, two taps for live, vertical scenes, columns.'],
-      tips: ['Meld Studio must be open; the widget connects to it directly.'] }
+      custom: ['Streaming software, controls shown, two taps for live, Meld vertical scenes, columns.'],
+      tips: ['OBS: in Tools > WebSocket Server Settings, turn the server on (port 4455) and copy the password into the widget settings in iCUE.', 'With OBS, Clip saves the replay buffer: start it in OBS to light up the button.', 'Meld Studio: just open it.'] }
   },
   chat: {
     fr: { use: 'Le chat Twitch en direct, par Streamer.bot.',

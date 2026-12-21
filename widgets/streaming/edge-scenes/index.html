@@ -5,9 +5,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>tr('Edge Stream Scenes')</title>
   <link rel="icon" type="image/svg+xml" href="resources/icon.svg" />
+  <meta name="x-icue-property" content="streamApp" data-label="tr('Streaming software')" data-type="combobox" data-default="'auto'" data-values="[{'key':'auto','value':tr('Automatic')},{'key':'obs','value':'OBS Studio'},{'key':'meld','value':'Meld Studio'}]" />
+  <meta name="x-icue-property" content="obsPassword" data-label="tr('OBS WebSocket password')" data-type="textfield" data-default="''" />
   <meta name="x-icue-property" content="showControls" data-label="tr('Controls (live, REC, clip, screenshot)')" data-type="switch" data-default="true" />
   <meta name="x-icue-property" content="twoTapLive" data-label="tr('Start and stop the stream in two taps')" data-type="switch" data-default="true" />
-  <meta name="x-icue-property" content="verticalScenes" data-label="tr('Vertical scenes')" data-type="switch" data-default="false" />
+  <meta name="x-icue-property" content="verticalScenes" data-label="tr('Vertical scenes (Meld Studio)')" data-type="switch" data-default="false" />
   <meta name="x-icue-property" content="columnCount" data-label="tr('Columns')" data-type="combobox" data-default="'0'" data-values="[{'key':'0','value':tr('Automatic')},{'key':'1','value':'1'},{'key':'2','value':'2'},{'key':'3','value':'3'},{'key':'4','value':'4'},{'key':'5','value':'5'},{'key':'6','value':'6'}]" />
   <meta name="x-icue-property" content="themeMode" data-label="tr('Theme')" data-type="combobox" data-default="'auto'" data-values="[{'key':'auto','value':tr('Automatic')},{'key':'dark','value':tr('Dark')},{'key':'light','value':tr('Light')}]" />
   <meta name="x-icue-property" content="wallStyle" data-label="tr('Background')" data-type="combobox" data-default="'crepuscule'" data-values="[{'key':'crepuscule','value':tr('Dusk')},{'key':'aurore','value':tr('Aurora')},{'key':'ocean','value':tr('Ocean')},{'key':'peche','value':tr('Peach')},{'key':'graphite','value':tr('Graphite')},{'key':'noir','value':tr('Black')}]" />
@@ -15,7 +17,7 @@
   <meta name="x-icue-property" content="textSize" data-label="tr('Text size')" data-type="slider" data-default="100" data-min="100" data-max="140" data-step="5" data-unit-label="'%'" />
   <meta name="x-icue-property" content="demoMode" data-label="tr('Demo mode')" data-type="switch" data-default="false" />
   <script type="application/json" id="x-icue-groups">
-  [{ "title": "tr('Content')", "properties": ["showControls", "twoTapLive", "verticalScenes", "columnCount"] },
+  [{ "title": "tr('Content')", "properties": ["streamApp", "obsPassword", "showControls", "twoTapLive", "verticalScenes", "columnCount"] },
    { "title": "tr('Look')", "properties": ["themeMode", "wallStyle", "tintColor", "textSize"] },
    { "title": "tr('Widget')", "properties": ["demoMode"] }]
   </script>
@@ -41,7 +43,9 @@
 <script src="lib/i18n.js"></script>
 <script src="lib/core.js"></script>
 <script src="lib/hub.js"></script>
+<script src="lib/sha256.js"></script>
 <script src="lib/meld.js"></script>
+<script src="lib/obs.js"></script>
 <script src="scripts/widget.js"></script>
 </body>
 </html>

@@ -197,7 +197,7 @@ body.bare{display:block;background:#000}body.bare header.top,body.bare .under,bo
       rm.onclick = function () { S.items.splice(i, 1); S.sel = S.items[0] ? S.items[0].id : 0; build(); };
       rs.onclick = function () { it.vals = {}; build(); };
       acts.append(up, dn, rs, rm); a.append(acts);
-      a.append(el('p', 'note', S.data === 'demo' ? 'Données de démo. « Mes logiciels » en haut utilise le Edge Hub, Wave Link, Discord, Streamer.bot, Meld et VTube Studio de ce PC : les boutons agissent alors pour de vrai.' : 'Données réelles de ce PC : les boutons agissent pour de vrai. Les capteurs et la musique n’arrivent que dans iCUE.'));
+      a.append(el('p', 'note', S.data === 'demo' ? 'Données de démo. « Mes logiciels » en haut utilise le Edge Hub, Wave Link, Discord, Streamer.bot, OBS, Meld et VTube Studio de ce PC : les boutons agissent alors pour de vrai.' : 'Données réelles de ce PC : les boutons agissent pour de vrai. Les capteurs et la musique n’arrivent que dans iCUE.'));
     });
   }
   function control(it, M, p, v) {

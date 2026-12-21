@@ -2,8 +2,8 @@
   "author": "Edge Hub",
   "id": "com.edgehub.scenes",
   "name": "Edge Stream Scenes",
-  "description": "Meld Studio scenes, live, recording, clip and screenshot by touch.",
-  "version": "0.2.0",
+  "description": "OBS Studio or Meld Studio scenes, live, recording, clip and screenshot by touch.",
+  "version": "0.3.0",
   "preview_icon": "resources/icon.png",
   "min_app_version": "5.47",
   "min_framework_version": "1.0.0",
@@ -41,6 +41,16 @@
       "type": "url",
       "domain": "localhost",
       "port": 13376
+    },
+    {
+      "type": "url",
+      "domain": "127.0.0.1",
+      "port": 4455
+    },
+    {
+      "type": "url",
+      "domain": "localhost",
+      "port": 4455
     }
   ]
 }

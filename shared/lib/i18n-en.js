@@ -73,7 +73,7 @@ window.I18N_EN = {
   'Prochain live': 'Next stream', 'Compte à rebours d’après ton planning.': 'Countdown from your schedule.',
   'Météo': 'Weather', 'Temps actuel, heures et jours à venir.': 'Current weather, next hours and days.',
   'Cycles, fissures, Baro Ki’Teer et sortie.': 'Cycles, fissures, Baro Ki’Teer and sortie.',
-  'Scènes': 'Scenes', 'Scènes de Meld Studio, live, REC, clip et capture.': 'Meld Studio scenes, go live, REC, clip and screenshot.',
+  'Scènes': 'Scenes', 'Scènes d’OBS Studio ou de Meld Studio, live, REC, clip et capture.': 'OBS Studio or Meld Studio scenes, go live, REC, clip and screenshot.',
   'Chat Twitch par Streamer.bot.': 'Twitch chat through Streamer.bot.',
   'Événements': 'Events', 'Follows, abos, bits et raids, avec les compteurs.': 'Follows, subs, bits and raids, with counters.',
   'Les actions d’un groupe Streamer.bot en boutons.': 'A Streamer.bot action group as buttons.',
@@ -246,6 +246,9 @@ window.I18N_EN = {
   'VTube Studio introuvable. Ouvre-le et active « Autoriser l’accès à l’API des plugins » (port {0}).': 'VTube Studio not found. Open it and turn on “Allow plugin API access” (port {0}).',
   'Capture': 'Screenshot', 'Audio': 'Audio', 
   /* ---------- Scènes ---------- */
+  'Connexion à OBS…': 'Connecting to OBS…', 'OBS fermé': 'OBS closed', 'OBS Studio introuvable': 'OBS Studio not found', 'Ouvre OBS Studio et active son serveur WebSocket (menu Outils).': 'Open OBS Studio and turn on its WebSocket server (Tools menu).',
+  'OBS demande un mot de passe': 'OBS asks for a password', 'Mot de passe refusé par OBS': 'OBS refused the password', 'Copie-le depuis OBS (Outils > Paramètres du serveur WebSocket) dans les réglages iCUE du widget.': 'Copy it from OBS (Tools > WebSocket Server Settings) into the widget settings in iCUE.',
+  'Aucun logiciel de stream trouvé': 'No streaming software found', 'Ouvre OBS Studio ou Meld Studio : tes scènes apparaîtront ici.': 'Open OBS Studio or Meld Studio: your scenes will appear here.', 'Aucune scène pour le moment.': 'No scenes yet.',
   'Meld fermé': 'Meld closed', 'Connexion à Meld…': 'Connecting to Meld…', 'Meld Studio introuvable': 'Meld Studio not found', 'Ouvre Meld Studio : tes scènes apparaîtront ici.': 'Open Meld Studio: your scenes will appear here.',
   'Arrêter REC': 'Stop REC', 'Toucher encore pour couper': 'Tap again to end', 'Toucher encore pour lancer': 'Tap again to go live',
   '🎨 Dessin': '🎨 Drawing', '💬 Discussion': '💬 Chatting', '☕ Pause': '☕ Break', '🎮 Jeu': '🎮 Gaming', '🌙 Fin du live': '🌙 End of stream',
