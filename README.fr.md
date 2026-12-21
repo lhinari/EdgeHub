@@ -31,7 +31,7 @@ Tout se passe sur ton PC : pas de compte, pas de cloud. L'appli est un petit pro
 
 <table>
   <tr><td align="center"><img src="docs/screenshots/dashboard.png" alt="Tableau de bord : mixeur Wave Link, musique, horloge, capteurs"><br><sub>Tableau de bord : mixeur Wave Link, musique, horloge, capteurs</sub></td></tr>
-  <tr><td align="center"><img src="docs/screenshots/voice.png" alt="Vocal Discord : qui parle, micro, sourdine, volume de chacun"><br><sub>Vocal Discord : qui parle, micro, sourdine, volume de chacun</sub></td></tr>
+  <tr><td align="center"><img src="docs/screenshots/voice.png" alt="Discord : serveurs, salons, messages en direct et vocal"><br><sub>Discord : serveurs, salons, messages en direct et vocal</sub></td></tr>
   <tr><td align="center"><img src="docs/screenshots/live.png" alt="Stream : scènes Meld, chat Twitch, événements, actions Streamer.bot"><br><sub>Stream : scènes Meld, chat Twitch, événements, actions Streamer.bot</sub></td></tr>
   <tr><td align="center"><img src="docs/screenshots/studio.png" alt="Atelier : images de référence, palettes, chronomètre"><br><sub>Atelier : images de référence, palettes, chronomètre</sub></td></tr>
   <tr><td align="center"><img src="docs/screenshots/day.png" alt="Ta journée : agenda, horloge, météo, liste"><br><sub>Ta journée : agenda, horloge, météo, liste</sub></td></tr>

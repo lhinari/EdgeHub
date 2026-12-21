@@ -31,7 +31,7 @@ Everything runs on your PC: no account, no cloud. The app is a small native Rust
 
 <table>
   <tr><td align="center"><img src="docs/screenshots/dashboard.png" alt="Dashboard: Wave Link mixer, music, clock, PC sensors"><br><sub>Dashboard: Wave Link mixer, music, clock, PC sensors</sub></td></tr>
-  <tr><td align="center"><img src="docs/screenshots/voice.png" alt="Discord voice: who is talking, mute, deafen, volume per person"><br><sub>Discord voice: who is talking, mute, deafen, volume per person</sub></td></tr>
+  <tr><td align="center"><img src="docs/screenshots/voice.png" alt="Discord: servers, channels, live messages and voice"><br><sub>Discord: servers, channels, live messages and voice</sub></td></tr>
   <tr><td align="center"><img src="docs/screenshots/live.png" alt="Streaming: Meld scenes, Twitch chat, events, Streamer.bot actions"><br><sub>Streaming: Meld scenes, Twitch chat, events, Streamer.bot actions</sub></td></tr>
   <tr><td align="center"><img src="docs/screenshots/studio.png" alt="Art studio: reference images, palettes, session stopwatch"><br><sub>Art studio: reference images, palettes, session stopwatch</sub></td></tr>
   <tr><td align="center"><img src="docs/screenshots/day.png" alt="Your day: calendar, clock, weather, to-do list"><br><sub>Your day: calendar, clock, weather, to-do list</sub></td></tr>
