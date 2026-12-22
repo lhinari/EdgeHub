@@ -15,7 +15,7 @@
 .tiers { display: flex; flex-wrap: wrap; gap: 8px; }
 .tier { display: inline-flex; align-items: baseline; gap: 8px; background: var(--fill); border-radius: 999px; padding: 6px 14px; font-size: var(--t1); }
 .tier b { font-weight: 650; } .tier .hard { color: #FF9F0A; font-weight: 650; }
-.extra { font-size: var(--t1); color: var(--ink2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin: 0; }
+.extra { font-size: var(--t1); color: var(--ink2); line-height: 1.25; margin: 0; }
 .big { font-size: var(--t3); font-weight: 400; }
 .here .big { color: var(--accent); }
 .sortie { margin: 0; padding: 0; list-style: none; display: grid; gap: 4px; counter-reset: s; }

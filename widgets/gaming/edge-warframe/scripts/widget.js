@@ -56,7 +56,7 @@
       tiers.append(c);
     });
     var storms = f.filter(function (x) { return x.isStorm; }).length, hardAll = f.filter(function (x) { return x.isHard; }).length;
-    $('fissExtra').textContent = f.length ? (hardAll ? hardAll + ' en Route de l’Acier' : '') + (hardAll && storms ? ' · ' : '') + (storms ? storms + ' tempêtes du Néant' : '') : 'Aucune fissure pour l’instant';
+    $('fissExtra').textContent = f.length ? (hardAll ? hardAll + ' en Route de l’Acier' : '') + (hardAll && storms ? ' · ' : '') + (storms ? storms + (storms > 1 ? ' tempêtes du Néant' : ' tempête du Néant') : '') : 'Aucune fissure pour l’instant';
     var b = ws.voidTrader, baro = $('baro'), where = $('baroWhere');
     if (b) {
       var a = new Date(b.activation).getTime(), e = new Date(b.expiry).getTime();

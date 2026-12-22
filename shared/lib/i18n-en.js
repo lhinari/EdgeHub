@@ -264,7 +264,7 @@ window.I18N_EN = {
   'Aucune session aujourd’hui': 'No sessions today', '{0} session aujourd’hui': '{0} session today', '{0} sessions aujourd’hui': '{0} sessions today', 'Phase': 'Phase', 'Recommencer': 'Restart', 'Phase suivante': 'Next phase',
   /* ---------- Warframe ---------- */
   'Plaines d’Eidolon': 'Plains of Eidolon', 'Jour': 'Day', 'Nuit': 'Night', 'Chaud': 'Warm', 'Froid': 'Cold', 'Gouffre de Cambion': 'Cambion Drift', 'Tristesse': 'Sorrow', 'Peur': 'Fear', 'Joie': 'Joy', 'Colère': 'Anger', 'Envie': 'Envy',
-  '{0} en Route de l’Acier': '{0} on Steel Path', '{0} tempêtes du Néant': '{0} void storms', '{0} en Route de l’Acier · {1} tempêtes du Néant': '{0} on Steel Path · {1} void storms', 'Aucune fissure pour l’instant': 'No fissures right now',
+  '{0} en Route de l’Acier': '{0} on Steel Path', '{0} tempêtes du Néant': '{0} void storms', '{0} tempête du Néant': '{0} void storm', '{0} en Route de l’Acier · {1} tempêtes du Néant': '{0} on Steel Path · {1} void storms', '{0} en Route de l’Acier · {1} tempête du Néant': '{0} on Steel Path · {1} void storm', 'Aucune fissure pour l’instant': 'No fissures right now',
   'Là encore {0} j {1} h': 'Here for {0} d {1} h', 'Là encore {0} h {1}': 'Here for {0} h {1}', 'Là encore {0} min {1}': 'Here for {0} min {1}', 'Parti': 'Gone',
   'Fin dans {0} j {1} h': 'Ends in {0} d {1} h', 'Fin dans {0} h {1}': 'Ends in {0} h {1}', 'Fin dans {0} min {1}': 'Ends in {0} min {1}',
   'Dans {0} j {1} h': 'In {0} d {1} h', 'Dans {0} h {1}': 'In {0} h {1}', 'Dans {0} min {1}': 'In {0} min {1}', '{0} j {1} h': '{0} d {1} h',

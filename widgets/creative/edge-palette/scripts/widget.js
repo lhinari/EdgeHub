@@ -60,7 +60,7 @@
     if (!p) { $('title').textContent = 'Palette'; $('sub').textContent = ''; var e = el('div', 'empty'); e.append(el('b', '', 'Aucune palette'), document.createTextNode('Écris tes palettes dans le Edge Hub, une par ligne.')); box.append(e); return; }
     $('title').textContent = p.name; $('sub').textContent = p.colors.length + ' couleurs';
     var w = box.clientWidth || 800, h = box.clientHeight || 400;
-    box.style.setProperty('--cols', Hub.cols(p.colors.length, w, h, w > h ? .55 : 2.4));
+    box.style.setProperty('--cols', Math.min(Hub.cols(p.colors.length, w, h, w > h ? .55 : 2.4), o.hex === false ? 99 : Math.max(1, Math.floor((w + 10) / (140 * Math.max(1, Hub.look().ts / 100))))) /* le code doit tenir */);
     p.colors.forEach(function (c) {
       var b = el('button', 'c' + (light(c.hex) ? ' lt' : '')); b.style.background = c.hex;
       if (o.hex !== false) { var t = el('span', 'lab'); t.append(el('b', 'num', c.hex)); if (c.name) t.append(el('small', '', c.name)); b.append(t); }

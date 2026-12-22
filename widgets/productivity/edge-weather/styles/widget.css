@@ -30,6 +30,8 @@
   .now { width: auto; } .fc { flex: none; }
   .h:nth-child(n+7) { display: none; }
 }
+/* Taille M : la place restante montre trois jours. */
+@container screen (max-width: 1000px) and (min-height: 600px) and (orientation: landscape) { .days { display: grid; } .d { min-height: 42px; } .d:nth-child(n+4) { display: none; } .temp { font-size: 104px; } .big-ico svg { width: 90px; height: 90px; } .card { gap: 12px; } .fc { gap: 10px; } .hours { padding: 10px; } }
 @container screen (max-width: 1000px) and (max-height: 430px) {
   .head { display: none; } .card { flex-direction: row; gap: 20px; } .now { width: 46%; } .fc { flex: 1; }
   .more { display: none; } .h:nth-child(n+5) { display: none; } .hours { padding: 12px 6px; }
