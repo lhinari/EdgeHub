@@ -31,7 +31,7 @@
   });
   /* Les motifs les plus longs d'abord : « {s} : coupé, toucher pour réactiver » avant « {s}, toucher pour réactiver ». */
   pats.sort(function (a, b) { return b.re.source.length - a.re.source.length; });
-  var cache = {};
+  var cache = {}, cached = 0;
   function tr(s) {
     if (lang !== 'en' || !s) return s;
     var lead = s.match(/^\s*/)[0], tail = s.match(/\s*$/)[0], k = s.trim();
@@ -49,6 +49,8 @@
         break;
       }
     }
+    /* Heures, minuteurs, messages : des textes toujours nouveaux. On repart de zéro au lieu de tout garder en mémoire. */
+    if (++cached > 1000) { cache = {}; cached = 1; }
     cache[k] = out;
     return lead + out + tail;
   }

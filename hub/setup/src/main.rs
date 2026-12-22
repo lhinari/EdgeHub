@@ -122,6 +122,17 @@ fn do_install(o: InstallOpts) -> Result<Value, String> {
     Ok(json!({ "dir": dir }))
 }
 
+/// Retire seulement ce que l'installateur a posé, puis le dossier s'il est vide : des fichiers personnels rangés à côté restent.
+fn clean_dir(dir: &Path) {
+    for f in [EXE, SETUP_EXE, "uninstall.exe"] {
+        let _ = std::fs::remove_file(dir.join(f));
+    }
+    for d in ["ui", "widgets"] {
+        let _ = std::fs::remove_dir_all(dir.join(d));
+    }
+    let _ = std::fs::remove_dir(dir);
+}
+
 fn do_uninstall(remove_data: bool) -> Result<Value, String> {
     let dir = installed_dir().or_else(|| Some(default_dir()).filter(|d| d.is_dir())).ok_or("Edge Hub is not installed")?;
     let un = dir.join("uninstall.exe");
@@ -132,7 +143,7 @@ fn do_uninstall(remove_data: bool) -> Result<Value, String> {
             return Err(format!("uninstaller exit code {}", status.code().unwrap_or(-1)));
         }
     }
-    let _ = std::fs::remove_dir_all(&dir);
+    clean_dir(&dir);
     let _ = set_autostart(&dir, false);
     let _ = hkcu().delete_subkey_all(UNINST);
     let _ = hkcu().delete_subkey_all(r"Software\Edge Hub");
@@ -193,4 +204,21 @@ fn main() {
         .invoke_handler(tauri::generate_handler![info, install, uninstall, open_hub, open_releases])
         .run(tauri::generate_context!())
         .expect("Edge Hub Setup");
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    fn garde_les_fichiers_personnels() {
+        let d = std::env::temp_dir().join(format!("edgehub-setup-test-{}", std::process::id()));
+        std::fs::create_dir_all(d.join("ui/x")).unwrap();
+        std::fs::write(d.join(EXE), "").unwrap();
+        std::fs::write(d.join("photo.png"), "").unwrap();
+        clean_dir(&d);
+        assert!(d.join("photo.png").is_file() && !d.join("ui").exists() && !d.join(EXE).exists());
+        std::fs::remove_file(d.join("photo.png")).unwrap();
+        clean_dir(&d);
+        assert!(!d.exists());
+    }
 }

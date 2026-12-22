@@ -9,8 +9,10 @@
   var o = OPT, st = L.store('edge-timer');
   /* s : { phase, end (ms, si en marche), left (ms, si en pause), done (sessions finies dans le cycle) } */
   var s = { phase: 'work', end: 0, left: 0, done: 0 };
-  try { var saved = JSON.parse(st.get('state') || 'null'); if (saved && NAMES[saved.phase]) s = saved; } catch (e) { /* état illisible */ }
-  function keep() { st.set('state', JSON.stringify(s)); }
+  var demo = false;
+  function read() { s = { phase: 'work', end: 0, left: 0, done: 0 }; try { var saved = JSON.parse(st.get('state') || 'null'); if (saved && NAMES[saved.phase]) s = saved; } catch (e) { /* état illisible */ } }
+  read();
+  function keep() { if (!demo) st.set('state', JSON.stringify(s)); }
   function total(p) { return Math.max(1, Number(o[p]) || OPT[p]) * 60000; }
   function left() { return s.end ? Math.max(0, s.end - Date.now()) : (s.left || total(s.phase)); }
 
@@ -44,7 +46,7 @@
   function go(p, run) { s.phase = p; s.left = 0; s.end = run ? Date.now() + total(p) : 0; keep(); paint(); }
   function finish() {
     chime();
-    if (s.phase === 'work') { var k = 'day-' + new Date().toDateString(); st.set(k, String((Number(st.get(k)) || 0) + 1)); }
+    if (s.phase === 'work' && !demo) { var k = 'day-' + new Date().toDateString(); st.set(k, String((Number(st.get(k)) || 0) + 1)); }
     go(next(), !!o.auto);
     $('screen').classList.add('ding'); setTimeout(function () { $('screen').classList.remove('ding'); }, 1600);
   }
@@ -62,10 +64,11 @@
     $('phase').textContent = NAMES[s.phase];
     $('arc').style.strokeDasharray = (Math.max(0, Math.min(1, k)) * 100) + ' 100';
     $('screen').classList.toggle('running', on); $('screen').dataset.phase = s.phase;
-    var b = $('play'); b.textContent = ''; b.append(solid(on ? 'M7 5h3.5v14H7ZM13.5 5H17v14h-3.5Z' : 'M7 4.5v15l13-7.5Z')); b.setAttribute('aria-label', on ? 'Pause' : 'Démarrer');
+    var b = $('play'); if (b.dataset.on !== String(on)) { b.dataset.on = on; b.textContent = ''; b.append(solid(on ? 'M7 5h3.5v14H7ZM13.5 5H17v14h-3.5Z' : 'M7 4.5v15l13-7.5Z')); b.setAttribute('aria-label', on ? 'Pause' : 'Démarrer'); }
     Array.from($('phases').children).forEach(function (x) { x.classList.toggle('on', x.dataset.p === s.phase); });
-    var n = Number(o.cycles) || 4, dots = $('dots'); dots.textContent = '';
-    for (var i = 0; i < n; i++) dots.append(el('i', i < s.done ? 'on' : ''));
+    var n = Number(o.cycles) || 4, dots = $('dots');
+    if (dots.children.length !== n) { dots.textContent = ''; for (var j = 0; j < n; j++) dots.append(el('i')); }
+    for (var i = 0; i < n; i++) dots.children[i].className = i < s.done ? 'on' : '';
     $('sub').textContent = on ? 'En cours' : (l < total(s.phase) ? 'En pause' : '');
     var today = Number(st.get('day-' + new Date().toDateString())) || 0;
     $('today').textContent = today ? today + ' session' + (today > 1 ? 's' : '') + ' aujourd\u2019hui' : 'Aucune session aujourd\u2019hui';
@@ -80,7 +83,10 @@
     Hub.local(cfg);
     Hub.start({ kind: 'timer', name: String(cfg.hubName || DEF.hubName), preview: L.preview });
     o = Hub.opts(OPT);
-    if (cfg.demoMode && !s.end && !s.left) { s = { phase: 'work', end: Date.now() + total('work') * .62, left: 0, done: 2 }; }
+    /* La démo a son propre minuteur ; en la quittant, on retrouve le vrai. */
+    if (demo && !cfg.demoMode) read();
+    var enter = cfg.demoMode && !demo; demo = !!cfg.demoMode;
+    if (enter) { s = { phase: 'work', end: Date.now() + total('work') * .62, left: 0, done: 2 }; }
     paint();
   }
   window.icueEvents = { onICUEInitialized: init, onDataUpdated: init };

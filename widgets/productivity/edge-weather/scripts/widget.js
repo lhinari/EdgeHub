@@ -46,9 +46,10 @@
     $('more').textContent = 'Ressenti ' + r(c.apparent_temperature) + '°' + (o.wind !== false ? ' · vent ' + r(c.wind_speed_10m) + ' km/h' : '') + ' · humidité ' + r(c.relative_humidity_2m) + ' %';
     $('upd').textContent = cfg.demoMode ? 'Démo' : 'à ' + new Date().toLocaleTimeString(I18N.loc(), { hour: '2-digit', minute: '2-digit' });
     var hb = $('hours'); hb.textContent = '';
-    var now = Date.now(), start = d.hourly.time.findIndex(function (t) { return new Date(t).getTime() > now - 36e5; });
+    /* Les heures reçues sont celles de la ville, pas celles du PC. */
+    var here = new Date(Date.now() + (d.utc_offset_seconds || 0) * 1000).toISOString().slice(0, 13), start = d.hourly.time.findIndex(function (t) { return t.slice(0, 13) >= here; });
     for (var n = 0; n < Math.max(1, Number(o.hours) || 8) && start >= 0 && start + n < d.hourly.time.length; n++) {
-      var j = start + n, t = new Date(d.hourly.time[j]), h = el('div', 'h'), hr = t.getHours(), day = hr >= 7 && hr < 19;
+      var j = start + n, t = new Date(d.hourly.time[j]), h = el('div', 'h'), hr = t.getHours(), day = d.hourly.is_day ? !!d.hourly.is_day[j] : hr >= 7 && hr < 19;
       var p = d.hourly.precipitation_probability ? d.hourly.precipitation_probability[j] : null;
       h.append(el('small', '', n === 0 ? 'Maint.' : (I18N.lang === 'en' ? t.toLocaleTimeString(I18N.loc(), { hour: 'numeric' }) : hr + ' h')), ico(d.hourly.weather_code[j], day), el('b', 'num', r(d.hourly.temperature_2m[j]) + '°'), el('span', 'p' + (p >= 30 ? ' wet' : ''), p != null && p >= 10 ? p + ' %' : ''));
       hb.append(h);
@@ -71,9 +72,10 @@
   }
 
   async function place(city) {
-    var key = 'geo-' + city.toLowerCase(), c = st.get(key);
+    var key = 'geo-' + I18N.lang + '-' + city.toLowerCase(), c = st.get(key);
     if (c) try { return JSON.parse(c); } catch (e) { /* refaire */ }
-    var res = await fetch('https://geocoding-api.open-meteo.com/v1/search?count=1&language=fr&name=' + encodeURIComponent(city));
+    var res = await fetch('https://geocoding-api.open-meteo.com/v1/search?count=1&language=' + I18N.lang + '&name=' + encodeURIComponent(city));
+    if (!res.ok) throw new Error('HTTP ' + res.status);
     var j = await res.json(), g = j.results && j.results[0];
     if (!g) throw new Error('Ville introuvable : ' + city);
     var p = { lat: g.latitude, lon: g.longitude, name: g.name };
@@ -88,7 +90,7 @@
       var p = await place(String(o.city || 'Paris').trim() || 'Paris');
       var url = 'https://api.open-meteo.com/v1/forecast?latitude=' + p.lat + '&longitude=' + p.lon + '&timezone=auto&forecast_days=7' +
         '&current=temperature_2m,apparent_temperature,weather_code,is_day,wind_speed_10m,relative_humidity_2m' +
-        '&hourly=temperature_2m,weather_code,precipitation_probability&daily=weather_code,temperature_2m_max,temperature_2m_min';
+        '&hourly=temperature_2m,weather_code,precipitation_probability,is_day&daily=weather_code,temperature_2m_max,temperature_2m_min';
       var d = await (await fetch(url)).json();
       if (mine !== turn) return;
       if (!d.current) throw new Error('Réponse inattendue');
@@ -96,11 +98,12 @@
     } catch (e) { if (mine === turn) fail(/introuvable/.test(e.message) ? e.message : 'Hors ligne, nouvel essai bientôt'); clearTimeout(timer); timer = setTimeout(load, last ? 5 * 60000 : 60000); }
   }
   function demo() {
-    var now = new Date(); now.setMinutes(0, 0, 0);
+    var now = new Date(), off = -now.getTimezoneOffset() * 60; now.setMinutes(0, 0, 0);
+    function wall(t) { return new Date(t.getTime() + off * 1000).toISOString(); }
     var hours = [], codes = [], temps = [], prob = [];
-    for (var i = 0; i < 48; i++) { var t = new Date(now.getTime() + i * 36e5); hours.push(t.toISOString()); codes.push([2, 2, 3, 61, 61, 3, 2, 1, 0, 0][i % 10]); temps.push(9 + Math.round(4 * Math.sin(i / 4))); prob.push([0, 10, 30, 70, 80, 40, 10, 0, 0, 0][i % 10]); }
-    var days = []; for (var k = 0; k < 7; k++) { var dd = new Date(); dd.setDate(dd.getDate() + k); days.push(dd.toISOString().slice(0, 10)); }
-    return { current: { temperature_2m: 11.4, apparent_temperature: 9.2, weather_code: 2, is_day: 1, wind_speed_10m: 14, relative_humidity_2m: 72 },
+    for (var i = 0; i < 48; i++) { var t = new Date(now.getTime() + i * 36e5); hours.push(wall(t).slice(0, 16)); codes.push([2, 2, 3, 61, 61, 3, 2, 1, 0, 0][i % 10]); temps.push(9 + Math.round(4 * Math.sin(i / 4))); prob.push([0, 10, 30, 70, 80, 40, 10, 0, 0, 0][i % 10]); }
+    var days = []; for (var k = 0; k < 7; k++) { var dd = new Date(); dd.setDate(dd.getDate() + k); days.push(wall(dd).slice(0, 10)); }
+    return { utc_offset_seconds: off, current: { temperature_2m: 11.4, apparent_temperature: 9.2, weather_code: 2, is_day: 1, wind_speed_10m: 14, relative_humidity_2m: 72 },
       hourly: { time: hours, weather_code: codes, temperature_2m: temps, precipitation_probability: prob },
       daily: { time: days, weather_code: [2, 61, 3, 0, 1, 80, 2], temperature_2m_max: [13, 11, 10, 12, 14, 9, 11], temperature_2m_min: [6, 7, 5, 3, 4, 5, 6] } };
   }

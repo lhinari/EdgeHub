@@ -250,7 +250,7 @@
   $('x').onclick = close;
   $('min').onclick = function () { if (api.win) api.win.minimize(); };
   document.addEventListener('keydown', function (e) {
-    if (e.key === 'Enter' && !S.busy) { var n = $('next'); if (!n.hidden && !n.disabled) n.click(); }
+    if (e.key === 'Enter' && !S.busy && e.target.tagName !== 'BUTTON') { var n = $('next'); if (!n.hidden && !n.disabled) n.click(); }
   });
   document.addEventListener('contextmenu', function (e) { e.preventDefault(); });
 
@@ -269,7 +269,7 @@
     var wait = function (ok) { return new Promise(function (res, rej) { setTimeout(function () { ok ? res({}) : rej('installer exit code 2'); }, 2500); }); };
     return {
       info: function () {
-        return { version: '0.9.0', mode: q.get('mode') || 'install', dir: 'C:\\Users\\Vous\\AppData\\Local\\Edge Hub', data: true,
+        return { version: '0.9.1', mode: q.get('mode') || 'install', dir: 'C:\\Users\\Vous\\AppData\\Local\\Edge Hub', data: true,
           installed: q.get('installed') ? { dir: 'C:\\Users\\Vous\\AppData\\Local\\Edge Hub', version: q.get('installed') } : null };
       },
       install: function () { return wait(!q.get('fail')); },

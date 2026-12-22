@@ -24,7 +24,7 @@
     var v = Number(s.value), u = String(s.unit || '');
     if (!isFinite(v)) return { n: '–', u: '' };
     if (/rpm/i.test(u)) return { n: Math.round(v).toLocaleString(I18N.loc()), u: 'tr/min' };
-    return { n: (Math.abs(v) < 10 && v % 1 ? v.toFixed(1).replace('.', ',') : Math.round(v)), u: u === 'C' ? '°C' : u };
+    return { n: (Math.abs(v) < 10 && v % 1 ? v.toLocaleString(I18N.loc(), { minimumFractionDigits: 1, maximumFractionDigits: 1 }) : Math.round(v)), u: u === 'C' ? '°C' : u };
   }
   /* Historique de chaque capteur : un point toutes les 2 secondes, gardé sur la durée choisie. */
   var NS = 'http://www.w3.org/2000/svg';
@@ -33,6 +33,7 @@
     var u = String(s.unit || '').toLowerCase(), vs = (s.h || []).map(function (p) { return p[1]; });
     if (o.scale !== 'auto') {
       if (u.indexOf('%') >= 0) return [0, 100];
+      if (u.indexOf('°') >= 0 && u.indexOf('f') >= 0) return [68, o.maxTemp * 1.8 + 32];
       if (u.indexOf('°') >= 0 || u === 'c') return [20, o.maxTemp];
       if (u.indexOf('rpm') >= 0) return [0, o.maxRpm];
       if (u === 'w') return [0, o.maxWatt];
@@ -93,13 +94,13 @@
   }
   var turn = 0;
   async function load() {
-    clearInterval(demoT); clearInterval(pollT);
+    clearInterval(demoT); clearInterval(pollT); var mine = ++turn;
     if (cfg.demoMode || !connect()) {
       list = DEMO.map(function (d) { var x = Object.assign({}, d), t = Date.now(), v = d.value; x.h = []; for (var i = 150; i >= 0; i--) { v = Math.max(1, v * (1 + (Math.random() - .5) * .06) + (d.value - v) * .08); x.h.push([t - i * 2000, v]); } x.value = v; return x; }); build();
       demoT = setInterval(function () { list.forEach(function (s) { s.value = Math.max(1, s.value * (1 + (Math.random() - .5) * .06)); }); }, 2000);
       return;
     }
-    var mine = ++turn, ids = [cfg.sensor1, cfg.sensor2, cfg.sensor3, cfg.sensor4].filter(function (x) { return x; });
+    var ids = [cfg.sensor1, cfg.sensor2, cfg.sensor3, cfg.sensor4].filter(function (x) { return x; });
     var got = await Promise.all(ids.map(async function (id) {
       var r = await Promise.all([ask('getSensorName', id), ask('getSensorDeviceName', id), ask('getSensorUnits', id), ask('getSensorValue', id)]);
       return { id: id, name: r[0], device: r[1], unit: r[2], value: r[3] };

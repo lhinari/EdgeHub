@@ -3,7 +3,7 @@
   "id": "com.edgehub.timer",
   "name": "Edge Focus Timer",
   "description": "Touch focus timer with work sessions, breaks and a daily count.",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "preview_icon": "resources/icon.png",
   "min_app_version": "5.47",
   "min_framework_version": "1.0.0",

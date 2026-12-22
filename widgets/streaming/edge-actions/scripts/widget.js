@@ -10,6 +10,8 @@
 
   $('badge').append(Hub.icon('M13 2.5 4.5 13.5H12l-1 8 8.5-11H12Z'));
   function load() { sb.request({ request: 'GetActions' }).then(function (r) { all = r.actions || []; render(); }).catch(function () {}); }
+  /* Actions ajoutées ou renommées dans Streamer.bot : relues chaque minute. */
+  setInterval(function () { if (!cfg.demoMode && sb.data.state === 'on') load(); }, 60000);
   function render() {
     var k = cfg.demoMode ? 'demo' : sb.data.state;
     $('dot').className = 'dot ' + k;

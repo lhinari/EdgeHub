@@ -422,8 +422,17 @@ async fn login(hub: &Arc<Hub>) -> bool {
     let mut auth = authenticate(hub).await;
     if auth.is_err() {
         let rt = s(&creds(hub), "refresh_token");
-        if !rt.is_empty() && token(hub, vec![("grant_type", "refresh_token".into()), ("refresh_token", rt)]).await.is_ok() {
-            auth = authenticate(hub).await;
+        if !rt.is_empty() {
+            match token(hub, vec![("grant_type", "refresh_token".into()), ("refresh_token", rt)]).await {
+                Ok(()) => auth = authenticate(hub).await,
+                /* Pas encore d'internet (démarrage de Windows) ou panne chez Discord : on réessaie, sans redemander l'autorisation. */
+                Err(e) if e.contains("injoignable") || e.starts_with('5') => {
+                    log("Discord : autorisation pas renouvelée, nouvel essai");
+                    drop_link(hub);
+                    return false;
+                }
+                Err(_) => {}
+            }
         }
     }
     match auth {

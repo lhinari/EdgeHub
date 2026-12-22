@@ -78,11 +78,7 @@ impl Hub {
         let base = std::env::var_os("APPDATA").map(PathBuf::from).unwrap_or_else(std::env::temp_dir);
         let dir = base.join("EdgeHub");
         let cfg_path = dir.join("config.json");
-        let config = std::fs::read_to_string(&cfg_path)
-            .ok()
-            .and_then(|t| serde_json::from_str::<Value>(&t).ok())
-            .filter(|v| v.is_object())
-            .unwrap_or_else(|| json!({}));
+        let config = load_config(&cfg_path);
         log(&format!("démarrage, port {}, réglages {}", PORT, cfg_path.display()));
         Arc::new(Hub {
             config: Mutex::new(config),
@@ -101,11 +97,11 @@ impl Hub {
     }
 
     /* ---------------- Réglages ---------------- */
-    /// Images de référence montrées par le widget Référence.
     /// Dossier des réglages (%APPDATA%/EdgeHub).
     pub(crate) fn data_dir(&self) -> PathBuf {
         self.cfg_path.parent().map(Path::to_path_buf).unwrap_or_default()
     }
+    /// Images de référence montrées par le widget Référence.
     fn refs_dir(&self) -> PathBuf {
         self.cfg_path.with_file_name("references")
     }
@@ -133,6 +129,12 @@ impl Hub {
     }
 
     fn save_config(&self, c: Value) -> std::io::Result<()> {
+        self.change_config(|_| c)
+    }
+    /// Change les réglages d'un seul tenant : deux widgets qui enregistrent en même temps ne s'effacent pas l'un l'autre.
+    fn change_config(&self, f: impl FnOnce(Value) -> Value) -> std::io::Result<()> {
+        let mut cur = self.config.lock().unwrap();
+        let c = f(cur.clone());
         let text = serde_json::to_string_pretty(&c).unwrap_or_else(|_| "{}".into());
         if let Some(dir) = self.cfg_path.parent() {
             std::fs::create_dir_all(dir)?;
@@ -141,7 +143,7 @@ impl Hub {
         let tmp = self.cfg_path.with_extension("json.tmp");
         std::fs::write(&tmp, text)?;
         std::fs::rename(&tmp, &self.cfg_path)?;
-        *self.config.lock().unwrap() = c;
+        *cur = c;
         Ok(())
     }
     fn config_event(&self) -> String {
@@ -177,6 +179,42 @@ impl Hub {
     }
 }
 
+
+/// Réglages au démarrage. Fichier illisible (coupure de courant…) : il est mis de côté et la dernière sauvegarde lisible reprend sa place.
+fn load_config(path: &Path) -> Value {
+    let read = |p: &Path| std::fs::read_to_string(p).ok().and_then(|t| serde_json::from_str::<Value>(t.trim_start_matches('\u{feff}')).ok()).filter(Value::is_object);
+    if !path.is_file() {
+        return json!({});
+    }
+    if let Some(v) = read(path) {
+        return v;
+    }
+    let _ = std::fs::copy(path, path.with_file_name("config-illisible.json"));
+    let found = backup_files(&path.with_file_name("sauvegardes")).into_iter().find_map(|(_, p)| read(&p));
+    log(if found.is_some() { "réglages illisibles : dernière sauvegarde reprise" } else { "réglages illisibles, aucune sauvegarde lisible" });
+    found.unwrap_or_else(|| json!({}))
+}
+
+/// Ajoute `opts` aux réglages du widget `name`, sans toucher au reste.
+fn merge_opts(mut c: Value, name: &str, kind: &str, opts: &Map<String, Value>) -> Value {
+    if !c["widgets"].is_object() {
+        c["widgets"] = json!({});
+    }
+    let w = &mut c["widgets"][name];
+    if !w.is_object() {
+        *w = json!({});
+    }
+    if !w["kind"].is_string() {
+        w["kind"] = json!(kind);
+    }
+    if !w["opts"].is_object() {
+        w["opts"] = json!({});
+    }
+    for (k, v) in opts {
+        w["opts"][k] = v.clone();
+    }
+    c
+}
 
 fn unix() -> u64 {
     std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_secs()).unwrap_or(0)
@@ -231,6 +269,21 @@ async fn request(hub: &Arc<Hub>, cid: u64, text: &str) {
                 return hub.send_to(cid, reply(&id, None, Some("réglages refusés".into())));
             }
             match hub.save_config(params) {
+                Ok(()) => {
+                    hub.send_to(cid, reply(&id, Some(json!(true)), None));
+                    hub.broadcast(&hub.config_event());
+                }
+                Err(e) => hub.send_to(cid, reply(&id, None, Some(format!("enregistrement impossible : {}", e)))),
+            }
+        }
+        /* Réglages d'un seul widget, changés depuis l'Edge (tâche cochée, étape de commission, favori). */
+        "hub.saveOpts" => {
+            let (name, kind) = (params["name"].as_str().unwrap_or(""), params["kind"].as_str().unwrap_or(""));
+            let opts = params["opts"].as_object().filter(|_| !name.is_empty() && name.len() <= 200 && params.to_string().len() <= MAX_CONFIG);
+            let Some(opts) = opts else {
+                return hub.send_to(cid, reply(&id, None, Some("réglages refusés".into())));
+            };
+            match hub.change_config(|c| merge_opts(c, name, kind, opts)) {
                 Ok(()) => {
                     hub.send_to(cid, reply(&id, Some(json!(true)), None));
                     hub.broadcast(&hub.config_event());
@@ -320,11 +373,15 @@ async fn request(hub: &Arc<Hub>, cid: u64, text: &str) {
             if !url.starts_with("https://") || url.len() > 2000 {
                 return hub.send_to(cid, reply(&id, None, Some("lien refusé (https seulement)".into())));
             }
-            let got = tokio::task::spawn_blocking(move || fetch_text(&url, 4 * 1024 * 1024)).await.unwrap_or_else(|e| Err(e.to_string()));
-            match got {
-                Ok(t) => hub.send_to(cid, reply(&id, Some(Value::String(t)), None)),
-                Err(e) => hub.send_to(cid, reply(&id, None, Some(e))),
-            }
+            /* Un calendrier lent ne retient pas les autres demandes du widget. */
+            let h = hub.clone();
+            tokio::spawn(async move {
+                let got = tokio::task::spawn_blocking(move || fetch_text(&url, 4 * 1024 * 1024)).await.unwrap_or_else(|e| Err(e.to_string()));
+                h.send_to(cid, match got {
+                    Ok(t) => reply(&id, Some(Value::String(t)), None),
+                    Err(e) => reply(&id, None, Some(e)),
+                });
+            });
         }
         "hub.steamGames" => {
             let games = tokio::task::spawn_blocking(steam_games).await.unwrap_or_default();
@@ -579,8 +636,12 @@ pub async fn keep_wavelink(hub: Arc<Hub>) {
 /* ================= Serveur ================= */
 /// Une page d'internet ouverte dans un navigateur ne doit pas pouvoir régler le son :
 /// seules les origines locales ou non web (iCUE, file://) passent.
-fn origin_ok(o: Option<&str>) -> bool {
-    let Some(o) = o.map(str::trim).filter(|o| !o.is_empty() && *o != "null") else { return true };
+/// « null » est l'origine d'un cadre isolé, que n'importe quel site peut créer : acceptée seulement du moteur web d'iCUE.
+fn origin_ok(o: Option<&str>, agent: &str) -> bool {
+    let Some(o) = o.map(str::trim).filter(|o| !o.is_empty()) else { return true };
+    if o == "null" {
+        return agent.contains("QtWebEngine");
+    }
     let lower = o.to_ascii_lowercase();
     let rest = if let Some(r) = lower.strip_prefix("http://") {
         r
@@ -670,7 +731,8 @@ async fn handle(hub: Arc<Hub>, ws: Result<WebSocketUpgrade, WebSocketUpgradeReje
     let headers = req.headers().clone();
     if let Ok(ws) = ws {
         let origin = headers.get(header::ORIGIN).and_then(|v| v.to_str().ok());
-        if !origin_ok(origin) {
+        let agent = headers.get(header::USER_AGENT).and_then(|v| v.to_str().ok()).unwrap_or("");
+        if !host_ok(&headers) || !origin_ok(origin, agent) {
             log(&format!("connexion refusée (origine {})", origin.unwrap_or("aucune")));
             return plain(StatusCode::FORBIDDEN, "");
         }
@@ -770,8 +832,10 @@ mod tests {
     }
     #[test]
     fn origines() {
+        let origin_ok = |o| super::origin_ok(o, "Mozilla/5.0 Chrome/140");
         assert!(origin_ok(None));
-        assert!(origin_ok(Some("null")));
+        assert!(!origin_ok(Some("null")));
+        assert!(super::origin_ok(Some("null"), "Mozilla/5.0 QtWebEngine/6.8 Chrome/122"));
         assert!(origin_ok(Some("http://127.0.0.1:5500")));
         assert!(origin_ok(Some("http://localhost:18950")));
         assert!(origin_ok(Some("http://[::1]:80")));
@@ -780,6 +844,35 @@ mod tests {
         assert!(!origin_ok(Some("http://127.0.0.1.evil.com")));
         assert!(!origin_ok(Some("http://localhost.evil.com:18950")));
         assert!(!origin_ok(Some("pas une origine")));
+    }
+}
+
+#[cfg(test)]
+mod tests_reglages {
+    use super::*;
+    #[test]
+    fn un_seul_widget_change() {
+        let c = json!({ "look": { "gap": 4 }, "widgets": { "A": { "kind": "tasks", "opts": { "items": ["x"], "done": [] } }, "B": { "opts": { "k": 1 } } } });
+        let r = merge_opts(c, "A", "autre", json!({ "done": ["x"] }).as_object().unwrap());
+        assert_eq!(r["widgets"]["A"], json!({ "kind": "tasks", "opts": { "items": ["x"], "done": ["x"] } }));
+        assert_eq!(r["widgets"]["B"]["opts"]["k"], 1);
+        assert_eq!(r["look"]["gap"], 4);
+        assert_eq!(merge_opts(json!({}), "N", "steam", &Map::new())["widgets"]["N"]["kind"], "steam");
+    }
+    #[test]
+    fn fichier_abime() {
+        let d = std::env::temp_dir().join(format!("edgehub-test-{}", std::process::id()));
+        let (cfg, sv) = (d.join("config.json"), d.join("sauvegardes"));
+        std::fs::create_dir_all(&sv).unwrap();
+        assert_eq!(load_config(&cfg), json!({}));
+        std::fs::write(&cfg, "{\"look\":").unwrap();
+        std::fs::write(sv.join("reglages-10.json"), "{\"n\":1}").unwrap();
+        std::fs::write(sv.join("reglages-20.json"), "abîmé").unwrap();
+        assert_eq!(load_config(&cfg), json!({ "n": 1 }));
+        assert!(d.join("config-illisible.json").is_file());
+        std::fs::write(&cfg, "\u{feff}{\"n\":2}").unwrap();
+        assert_eq!(load_config(&cfg), json!({ "n": 2 }));
+        std::fs::remove_dir_all(&d).unwrap();
     }
 }
 

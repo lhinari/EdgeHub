@@ -3,7 +3,7 @@
   "id": "com.edgehub.warframe",
   "name": "Edge Warframe Cycles",
   "description": "World cycles, fissures, Baro Ki'Teer and the daily sortie.",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "preview_icon": "resources/icon.png",
   "min_app_version": "5.47",
   "min_framework_version": "1.0.0",

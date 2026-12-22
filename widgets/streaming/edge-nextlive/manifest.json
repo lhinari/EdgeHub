@@ -3,7 +3,7 @@
   "id": "com.edgehub.nextlive",
   "name": "Edge Next Stream",
   "description": "Countdown to your next stream, from your weekly schedule.",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "preview_icon": "resources/icon.png",
   "min_app_version": "5.47",
   "min_framework_version": "1.0.0",

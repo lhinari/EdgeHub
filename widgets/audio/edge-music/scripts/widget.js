@@ -35,7 +35,7 @@
       var id = ++reqId, timer = setTimeout(function () { end(undefined); }, 4000);
       function end(v) { clearTimeout(timer); try { plugin.asyncResponse.disconnect(h); } catch (e) { /* déjà retiré */ } ok(v); }
       function h(rid, v) { if (rid === id) end(v); }
-      plugin.asyncResponse.connect(h); plugin[method](id);
+      plugin.asyncResponse.connect(h); try { plugin[method](id); } catch (e) { end(undefined); }
     });
   }
   var turn = 0;

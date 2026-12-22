@@ -18,14 +18,12 @@ use tauri_plugin_autostart::{MacosLauncher, ManagerExt};
 
 const HOME: &str = "http://127.0.0.1:18950/";
 
-/// Ouvre la fenêtre de réglages (ou la ramène devant si elle existe déjà).
 /* Langue du menu de l'icône : celle choisie dans le Hub (look.lang), sinon celle de Windows. Lue au démarrage. */
 fn english() -> bool {
     let base = std::env::var_os("APPDATA").map(PathBuf::from).unwrap_or_default();
-    let lang = ["EdgeHub"].iter()
-        .filter_map(|d| std::fs::read_to_string(base.join(d).join("config.json")).ok())
-        .filter_map(|t| serde_json::from_str::<serde_json::Value>(&t).ok())
-        .next()
+    let lang = std::fs::read_to_string(base.join("EdgeHub").join("config.json"))
+        .ok()
+        .and_then(|t| serde_json::from_str::<serde_json::Value>(&t).ok())
         .and_then(|v| v.pointer("/look/lang").and_then(|l| l.as_str()).map(String::from))
         .unwrap_or_default();
     match lang.as_str() {
@@ -42,6 +40,19 @@ fn english() -> bool {
     }
 }
 
+/// Message de Windows, sans fenêtre du Hub (elle ne peut pas s'afficher si le serveur ne démarre pas).
+fn message(text: &str) {
+    #[link(name = "user32")]
+    extern "system" {
+        fn MessageBoxW(owner: isize, text: *const u16, title: *const u16, flags: u32) -> i32;
+    }
+    let wide = |s: &str| s.encode_utf16().chain([0]).collect::<Vec<u16>>();
+    let (t, c) = (wide(text), wide("Edge Hub"));
+    /* 0x10030 : icône d'avertissement, au premier plan. */
+    unsafe { MessageBoxW(0, t.as_ptr(), c.as_ptr(), 0x10030) };
+}
+
+/// Ouvre la fenêtre de réglages (ou la ramène devant si elle existe déjà).
 fn open_ui(app: &AppHandle) {
     if let Some(w) = app.get_webview_window("main") {
         let _ = w.unminimize();
@@ -90,7 +101,6 @@ fn installed(app: &AppHandle) -> (PathBuf, PathBuf) {
 
 fn main() {
     let silent = std::env::args().any(|a| a == "--silent");
-    let _ = std::fs::write(server::log_path(), "");
 
     tauri::Builder::default()
         /* Une seule copie : relancer le Hub ouvre simplement sa fenêtre. */
@@ -98,6 +108,8 @@ fn main() {
         .plugin(tauri_plugin_autostart::init(MacosLauncher::LaunchAgent, Some(vec!["--silent"])))
         .setup(move |app| {
             let handle = app.handle().clone();
+            /* Ici et pas plus tôt : une seconde copie, qui se ferme aussitôt, ne doit pas vider le journal de la première. */
+            let _ = std::fs::write(server::log_path(), "");
 
             /* ---------- Icône près de l'horloge ---------- */
             let en = english();
@@ -159,6 +171,12 @@ fn main() {
                 if let Err(e) = server::serve(hub).await {
                     server::log(&format!("port {} déjà pris : {}", server::PORT, e));
                     eprintln!("Edge Hub : le port {} est déjà pris ({}).", server::PORT, e);
+                    let text = if en {
+                        "Edge Hub cannot start: another program is using port 18950.\n\nIt is often an older version still running. Quit it (icon next to the clock), then open Edge Hub again."
+                    } else {
+                        "Edge Hub ne peut pas démarrer : un autre programme utilise le port 18950.\n\nC\u{2019}est souvent une ancienne version encore ouverte. Quitte-la (icône près de l\u{2019}horloge), puis relance Edge Hub."
+                    };
+                    let _ = tauri::async_runtime::spawn_blocking(move || message(text)).await;
                     h2.exit(1);
                 }
             });

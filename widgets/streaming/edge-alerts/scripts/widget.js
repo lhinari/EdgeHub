@@ -6,12 +6,13 @@
   var DEF = { hubName: 'Evenements', sbPassword: '', demoMode: false, showFollows: true, showSubs: true, showBits: true, showRaids: true, showRewards: true, showTips: true, showCounters: true, themeMode: 'auto', wallStyle: 'crepuscule', tintColor: '#0A84FF', textSize: 100 };
   var OPT = { kinds: ['follow', 'sub', 'bits', 'raid', 'redeem', 'tip'], counters: true, max: 40 };
   var NAMES = { follow: 'Follows', sub: 'Abos', bits: 'Bits', raid: 'Raids', tip: 'Dons' };
-  var o = OPT, cfg = {}, key = '', st = L.store('edge-alerts'), session = { follow: 0, sub: 0, bits: 0, raid: 0, tip: 0, seen: 0 }, demoTimer = 0;
+  var o = OPT, cfg = {}, key = '', st = L.store('edge-alerts'), session = zero(), demoTimer = 0;
   var sb = L.streamerbot({ onChange: paintLink, onEvent: incoming });
 
   $('badge').append(Hub.icon('M12 3.5a6 6 0 0 0-6 6v4l-2 3h16l-2-3v-4a6 6 0 0 0-6-6ZM10 19.5a2 2 0 0 0 4 0'));
   $('reset').append(Hub.icon('M4.5 12a7.5 7.5 0 1 0 2.2-5.3M4.5 4.5v4h4'));
-  function load() { try { var s = JSON.parse(st.get('session')); if (s && Date.now() - s.seen < 216e5) session = Object.assign(session, s); } catch (e) { /* rien */ } }
+  function zero() { return { follow: 0, sub: 0, bits: 0, raid: 0, tip: 0, seen: 0 }; }
+  function load() { session = zero(); try { var s = JSON.parse(st.get('session')); if (s && Date.now() - s.seen < 216e5) session = Object.assign(session, s); } catch (e) { /* rien */ } }
   function save() { session.seen = Date.now(); if (!cfg.demoMode) st.set('session', JSON.stringify(session)); }
   function counts() {
     var box = $('counts'); box.textContent = ''; box.hidden = o.counters === false;
@@ -19,7 +20,7 @@
       var c = el('div', 'count ' + k); c.append(Hub.icon(T.ICON[k]), el('b', 'num', session[k].toLocaleString(I18N.loc())), el('small', '', NAMES[k])); box.append(c);
     });
   }
-  $('reset').onclick = function () { session = { follow: 0, sub: 0, bits: 0, raid: 0, tip: 0, seen: 0 }; save(); counts(); L.flash(this, true); };
+  $('reset').onclick = function () { session = zero(); save(); counts(); L.flash(this, true); };
   function paintLink() {
     var k = cfg.demoMode ? 'demo' : sb.data.state;
     $('dot').className = 'dot ' + k;
@@ -35,7 +36,7 @@
   }
   function incoming(src, type, d) {
     var e = T.describe(type, d); if (!e) return;
-    if (e.count && !e.test && session[e.count[0]] !== undefined) { session[e.count[0]] += e.count[1]; save(); counts(); }
+    if (e.count && !e.test && session[e.count[0]] !== undefined) { if (session.seen && Date.now() - session.seen > 216e5) session = zero(); /* nouveau live, widget resté allumé */ session[e.count[0]] += e.count[1]; save(); counts(); }
     add(e);
   }
   function add(e) {

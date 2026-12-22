@@ -5,7 +5,7 @@
   var $ = L.$, el = L.el;
   var DEF = { hubName: 'Avatar', demoMode: false, showExpressions: true, showHotkeys: true, columnCount: '0', themeMode: 'auto', wallStyle: 'crepuscule', tintColor: '#0A84FF', textSize: 100 };
   var OPT = { expressions: true, hotkeys: true, cols: 0 };
-  var o = OPT, cfg = {}, demo = null, st = L.store('edge-avatar');
+  var o = OPT, cfg = {}, demo = null, linked = false, st = L.store('edge-avatar');
   var vts = L.vts({ name: 'Edge Avatar', store: st, onChange: render, iconImage: function () { return null; } });
 
   $('badge').append(Hub.icon('M12 3.5a8.5 8.5 0 1 0 0 17a8.5 8.5 0 1 0 0-17M8.5 14.5c1 1.3 2.2 2 3.5 2s2.5-.7 3.5-2M9 9.5v1M15 9.5v1'));
@@ -59,11 +59,11 @@
     Hub.start({ kind: 'avatar', name: String(cfg.hubName || DEF.hubName), preview: L.preview });
     o = Hub.opts(OPT);
     if (cfg.demoMode) {
-      vts.stop();
+      vts.stop(); linked = false;
       if (!demo) demo = { state: 'on', loaded: true, model: 'Mon avatar',
         expr: ['😊 Sourire', '😳 Rougir', '😴 Endormie', '✨ Yeux étoilés', '😠 Boude'].map(function (n, i) { return { file: 'e' + i + '.exp3.json', name: n, active: i === 0 }; }),
         hotkeys: ['🌸 Joyeuse', '❄️ Boudeuse', '👋 Coucou', '🎨 Pinceau'].map(function (n, i) { return { hotkeyID: 'h' + i, name: n }; }) };
-    } else { demo = null; vts.start(8001); }
+    } else { demo = null; if (!linked) { linked = true; vts.start(8001); } }
     render();
   }
   window.icueEvents = { onICUEInitialized: init, onDataUpdated: init };

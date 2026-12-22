@@ -7,7 +7,7 @@
   var DEF = { hubName: 'Scenes', demoMode: false, streamApp: 'auto', obsPassword: '', showControls: true, twoTapLive: true, verticalScenes: false, columnCount: '0', themeMode: 'auto', wallStyle: 'crepuscule', tintColor: '#0A84FF', textSize: 100 };
   var OPT = { vertical: false, controls: true, confirmLive: true, cols: 0 };
   var o = OPT, cfg = {}, demo = null, st = L.store('edge-scenes'), liveSince = Number(st.get('liveSince')) || 0, armed = 0, armTimer = 0, was = false;
-  var APP = { obs: 'OBS Studio', meld: 'Meld Studio' }, use = 'auto', link = '';
+  var APP = { obs: 'OBS Studio', meld: 'Meld Studio' }, use = 'auto', link = '', key = '';
   var meld = L.meld({ onChange: change }), obs = L.obs({ onChange: change });
   /* Un ordre par logiciel. Clip dans OBS = le tampon de relecture ; capture = son raccourci, rangée avec les vidéos. */
   var DO = {
@@ -105,10 +105,13 @@
     Hub.local(cfg); Object.assign(OPT, { controls: cfg.showControls !== false, confirmLive: cfg.twoTapLive !== false, vertical: !!cfg.verticalScenes, cols: Number(cfg.columnCount) || 0 });
     Hub.start({ kind: 'scenes', name: String(cfg.hubName || DEF.hubName), preview: L.preview });
     o = Hub.opts(OPT);
-    if (cfg.demoMode) { meld.stop(); obs.stop(); if (!demo) { demo = demoState(); liveSince = Date.now() - 4321000; } }
+    if (cfg.demoMode) { key = ''; meld.stop(); obs.stop(); if (!demo) { demo = demoState(); liveSince = Date.now() - 4321000; } }
     else {
       if (demo) { demo = null; liveSince = Number(st.get('liveSince')) || 0; }
-      use = APP[cfg.streamApp] ? cfg.streamApp : 'auto'; link = use === 'auto' ? '' : use; was = false;
+      /* Seuls le logiciel et le mot de passe demandent une nouvelle connexion ; les autres réglages redessinent. */
+      var k = [cfg.streamApp, cfg.obsPassword].join('|');
+      if (k === key) { $('grid').dataset.k = ''; return render(); }
+      key = k; use = APP[cfg.streamApp] ? cfg.streamApp : 'auto'; link = use === 'auto' ? '' : use; was = false;
       if (use === 'obs') meld.stop(); else meld.start(13376);
       if (use === 'meld') obs.stop(); else obs.start(4455, String(cfg.obsPassword || ''));
     }

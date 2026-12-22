@@ -3,7 +3,7 @@
   "id": "com.edgehub.music",
   "name": "Edge Now Playing",
   "description": "Album art, title and playback controls for the music playing on your PC.",
-  "version": "0.4.0",
+  "version": "0.4.1",
   "preview_icon": "resources/icon.png",
   "min_app_version": "5.54",
   "min_framework_version": "1.0.0",

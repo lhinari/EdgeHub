@@ -3,7 +3,7 @@
   "id": "com.edgehub.chat",
   "name": "Edge Stream Chat",
   "description": "Your Twitch chat in large, with emotes and badges.",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "preview_icon": "resources/icon.png",
   "min_app_version": "5.47",
   "min_framework_version": "1.0.0",

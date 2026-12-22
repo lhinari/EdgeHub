@@ -3,7 +3,7 @@
   "id": "com.edgehub.weather",
   "name": "Edge Weather",
   "description": "Current weather, the next hours and the next days for your city.",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "preview_icon": "resources/icon.png",
   "min_app_version": "5.47",
   "min_framework_version": "1.0.0",

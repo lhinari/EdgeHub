@@ -81,7 +81,7 @@
     if (cfg.demoMode) { ws = demo(); got = Date.now(); $('sub').textContent = 'Démo'; return tick(); }
     var mine = ++turn;
     try {
-      var r = await fetch('https://api.warframestat.us/' + encodeURIComponent(o.platform || 'pc') + '/?language=fr');
+      var r = await fetch('https://api.warframestat.us/' + encodeURIComponent(o.platform || 'pc') + '/?language=' + I18N.lang);
       if (!r.ok) throw new Error('HTTP ' + r.status);
       var j = await r.json(); if (mine !== turn) return;
       ws = j; got = Date.now();

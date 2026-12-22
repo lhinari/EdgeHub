@@ -80,8 +80,14 @@ window.Hub = (function () {
   /* Enregistre des réglages de ce widget depuis l'Edge (ex. une tâche cochée). Hors du Hub (aperçu sans Hub), rien n'est enregistré. */
   function saveOpts(patch) {
     if (!S.up || !S.me) return Promise.reject(new Error('Hub absent'));
+    var me = S.me;
+    /* Le Hub n'ajoute que ces réglages : deux widgets qui enregistrent en même temps ne s'effacent pas. */
+    return call('hub.saveOpts', { name: me.name, kind: me.kind, opts: patch }).catch(function (e) { if (/^méthode refusée/.test(e.message)) return saveAll(me, patch); throw e; });
+  }
+  /* Edge Hub 0.9.0 et avant : il faut renvoyer tous les réglages. */
+  function saveAll(me, patch) {
     var c = JSON.parse(JSON.stringify(S.cfg || {})); c.widgets = c.widgets || {};
-    var w = c.widgets[S.me.name] = c.widgets[S.me.name] || {}; w.kind = w.kind || S.me.kind; w.opts = Object.assign({}, w.opts || {}, patch);
+    var w = c.widgets[me.name] = c.widgets[me.name] || {}; w.kind = w.kind || me.kind; w.opts = Object.assign({}, w.opts || {}, patch);
     return call('hub.setConfig', c);
   }
   var lightQ = matchMedia('(prefers-color-scheme: light)');
@@ -97,7 +103,7 @@ window.Hub = (function () {
   lightQ.addEventListener('change', apply);
 
   /* ---------- Wave Link (par le Hub) ---------- */
-  var W = { mixes: [], channels: [], state: 'wait', text: 'Connexion au Hub…', demo: false, sendT: {} };
+  var W = { mixes: [], channels: [], state: 'wait', text: 'Connexion au Hub…', demo: false, sendT: {}, sentAt: {} };
   function wlState(up) {
     if (W.demo) return;
     if (up) return wlLoad();
@@ -131,8 +137,9 @@ window.Hub = (function () {
   function send(key, method, params, end) {
     if (W.demo) return;
     clearTimeout(W.sendT[key]);
-    var go = function () { call(method, params).catch(function () {}); };
-    if (end) go(); else W.sendT[key] = setTimeout(go, 100);
+    var go = function () { W.sentAt[key] = Date.now(); call(method, params).catch(function () {}); };
+    var left = 100 - (Date.now() - (W.sentAt[key] || 0));
+    if (end || left <= 0) go(); else W.sendT[key] = setTimeout(go, left);
   }
   /* Niveau d'un canal dans un mix (canal absent : niveau du mix lui-même). */
   function level(chId, mixId, v, end) {

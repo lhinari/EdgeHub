@@ -53,10 +53,13 @@
     if (!Hub.up()) { set([]); return; }
     Hub.call('hub.refs').then(function (l) { set((l || []).map(function (x) { return { name: x.name }; })); }, function () { set([]); });
   }
+  var seen = '';
   function set(l) {
-    if (o.shuffle) l.sort(function () { return Math.random() - .5; });
-    var same = l.map(function (x) { return x.name; }).join('|') === items.map(function (x) { return x.name; }).join('|');
-    if (same && items.length) return;
+    /* Mêmes images qu'à la lecture d'avant : on garde l'ordre en place, surtout s'il est au hasard. */
+    var k = l.map(function (x) { return x.name; }).join('|') + '~' + !!o.shuffle;
+    if (k === seen && items.length) return;
+    seen = k;
+    if (o.shuffle) for (var n = l.length - 1; n > 0; n--) { var r = Math.floor(Math.random() * (n + 1)), t = l[n]; l[n] = l[r]; l[r] = t; }
     var keep = st.get('name'); items = l; i = Math.max(0, items.map(function (x) { return x.name; }).indexOf(keep));
     paint();
     var v = $('view'), old = v.querySelector('.empty'); if (old) old.remove();

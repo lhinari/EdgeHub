@@ -68,13 +68,13 @@
   }
   var turn = 0;
   async function load() {
-    clearInterval(demoT); clearInterval(pollT);
+    clearInterval(demoT); clearInterval(pollT); var mine = ++turn;
     if (cfg.demoMode || !connect()) {
       list = DEMO.map(function (d) { return Object.assign({}, d); }); build();
       demoT = setInterval(function () { list.forEach(function (s) { s.value = Math.max(1, s.value * (1 + (Math.random() - .5) * .08)); }); paint(); }, 3000);
       return;
     }
-    var mine = ++turn, ids = [cfg.sensor1, cfg.sensor2, cfg.sensor3, cfg.sensor4].filter(function (x) { return x; });
+    var ids = [cfg.sensor1, cfg.sensor2, cfg.sensor3, cfg.sensor4].filter(function (x) { return x; });
     var got = await Promise.all(ids.map(async function (id) {
       var r = await Promise.all([ask('getSensorName', id), ask('getSensorDeviceName', id), ask('getSensorUnits', id), ask('getSensorValue', id)]);
       return { id: id, name: r[0], device: r[1], unit: r[2], value: r[3] };

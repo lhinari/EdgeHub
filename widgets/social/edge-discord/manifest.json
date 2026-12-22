@@ -3,7 +3,7 @@
   "id": "com.edgehub.discord",
   "name": "Edge Voice and Chat",
   "description": "Discord voice calls, channels, messages and notifications by touch.",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "preview_icon": "resources/icon.png",
   "min_app_version": "5.47",
   "min_framework_version": "1.0.0",

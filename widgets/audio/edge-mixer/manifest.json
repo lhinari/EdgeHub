@@ -3,7 +3,7 @@
   "id": "com.edgehub.mixer",
   "name": "Edge Audio Mixer",
   "description": "Touch mixer for Elgato Wave Link: one fader and one mute per channel.",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "preview_icon": "resources/icon.png",
   "min_app_version": "5.47",
   "min_framework_version": "1.0.0",

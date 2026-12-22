@@ -76,14 +76,25 @@
   }
   function freeCells(l) { var p = pack(l), used = 0; p.forEach(function (q) { if (!q.out) used += UNITS[q.it.size]; }); return 6 - used; }
 
-  var cfg = { look: {}, widgets: {} }, loaded = false, sel = null, page = 'look', live = [], sentJson = '';
+  var cfg = { look: {}, widgets: {} }, loaded = false, sel = null, page = 'look', live = [], sent = '';
 
   /* ---------- Enregistrement (une fois les doigts posés, 200 ms après le dernier changement) ---------- */
+  /* Texte comparable d'un réglage : le Hub range les clés dans un autre ordre que nous. */
+  function canon(v) { return JSON.stringify(v, function (_, x) { return x && typeof x === 'object' && !Array.isArray(x) ? Object.keys(x).sort().reduce(function (r, k) { r[k] = x[k]; return r; }, {}) : x; }); }
+  /* Recopie les réglages reçus dans les nôtres sans changer d'objets : un champ ouvert continue d'écrire au bon endroit. */
+  function into(a, b) {
+    function map(x) { return x && typeof x === 'object' && !Array.isArray(x); }
+    Object.keys(a).forEach(function (k) { if (!(k in b)) delete a[k]; });
+    Object.keys(b).forEach(function (k) { if (map(a[k]) && map(b[k])) into(a[k], b[k]); else a[k] = b[k]; });
+    return a;
+  }
+  function take(c) { into(cfg, c || {}); cfg.look = cfg.look || {}; cfg.widgets = cfg.widgets || {}; loaded = true; if (!typing()) inspector(); stage(); }
+  function typing() { var a = document.activeElement; return !!a && a.tagName === 'TEXTAREA' && $('insp').contains(a); }
   var saveT = 0;
   function save() {
     clearTimeout(saveT);
     saveT = setTimeout(function () {
-      sentJson = JSON.stringify(cfg);
+      sent = canon(cfg);
       Hub.call('hub.setConfig', cfg).then(function () { saved('Enregistré'); }, function (e) { saved('Non enregistré : ' + e.message); });
     }, 200);
   }
@@ -513,11 +524,11 @@
     var n = live.filter(function (w) { return !w.preview; }).length; $('nWidgets').textContent = n ? n + ' branché' + (n > 1 ? 's' : '') : '';
     if (page === 'links') pageLinks(); if (page === 'widgets') pageWidgets();
   }
-  Hub.on('hub', function (up) { status(); if (up) { Hub.call('hub.getConfig').then(function (c) { cfg = c || {}; cfg.look = cfg.look || {}; cfg.widgets = cfg.widgets || {}; loaded = true; inspector(); stage(); }); Hub.call('hub.info').then(function (i) { info = i; $('foot').textContent = 'Edge Hub ' + i.version; if (page === 'about') pageAbout(); }, function () {}); Hub.call('hub.widgets').then(function (l) { live = l || []; status(); }); } });
+  Hub.on('hub', function (up) { status(); if (up) { Hub.call('hub.getConfig').then(function (c) { take(c); }); Hub.call('hub.info').then(function (i) { info = i; $('foot').textContent = 'Edge Hub ' + i.version; if (page === 'about') pageAbout(); }, function () {}); Hub.call('hub.widgets').then(function (l) { live = l || []; status(); }); } });
   Hub.on('config', function (c) {
     /* Nos propres envois reviennent : on ne redessine que si quelqu'un d'autre a changé quelque chose. */
-    if (JSON.stringify(c) === sentJson || JSON.stringify(c) === JSON.stringify(cfg)) return;
-    cfg = c || {}; cfg.look = cfg.look || {}; cfg.widgets = cfg.widgets || {}; loaded = true; inspector(); stage();
+    var k = canon(c); if (k === sent || k === canon(cfg)) return;
+    take(c);
     if (page === 'data') pageData();
   });
   Hub.on('widgets', function (l) { live = l || []; status(); });
@@ -525,7 +536,7 @@
   Hub.on('wl', function () {
     status();
     var k = wl.data.state + wl.data.mixes.map(function (m) { return m.name; }).join() + wl.data.channels.map(function (c) { return c.name; }).join();
-    if (k !== wlKey) { wlKey = k; if (sel) inspector(); }
+    if (k !== wlKey) { wlKey = k; if (sel && !typing()) inspector(); }
   });
 
   Hub.start(null);

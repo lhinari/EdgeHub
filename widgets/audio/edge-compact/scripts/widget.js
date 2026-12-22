@@ -12,7 +12,11 @@
   function mixBy(name) { return wl.data.mixes.filter(function (m) { return low(m.name) === low(name); })[0] || null; }
   function chanBy(name) { name = String(name || '').toLowerCase(); return wl.data.channels.filter(function (c) { return c.name.toLowerCase() === name || wl.short(c.name).toLowerCase() === name; })[0] || null; }
   function mic() { return chanBy(o.mic) || wl.data.channels.filter(wl.isMic)[0] || null; }
-  function micMixes() { return (o.micMixes || []).map(mixBy).filter(Boolean); }
+  /* Noms choisis dans le Hub. Aucun ne correspond (mix nommés autrement que les nôtres) : ceux de `other`, pour que rien ne reste sans effet. */
+  function named(names, other) { var l = (names || []).map(mixBy).filter(Boolean); return l.length ? l : other; }
+  function micMixes() { return named(o.micMixes, wl.data.mixes); }
+  function chipMix() { return mixBy(o.chipMix) || wl.data.mixes[wl.data.mixes.length > 1 ? 1 : 0] || null; }
+  function chips() { var l = (o.chips || []).slice(0, 4); return !l.length || l.some(chanBy) ? l : wl.data.channels.filter(function (c) { return !wl.isMic(c); }).slice(0, 3).map(function (c) { return wl.short(c.name); }); }
   function micMuted(c) { var ms = micMixes(); return !!c && ms.length > 0 && ms.every(function (m) { return wl.chIn(c, m.id).isMuted; }); }
 
   function render() {
@@ -26,7 +30,7 @@
     $('micName').textContent = !on ? (W.text || 'Connexion…') : c ? wl.short(c.name) + ' · ' + micMixes().map(function (m) { return wl.mixName(m.name); }).join(', ') : '';
     b.setAttribute('aria-label', $('micState').textContent + (c ? ', toucher pour ' + (muted ? 'réactiver' : 'couper') : ''));
     Object.keys(caps).forEach(function (id) { var m = wl.byId(W.mixes, id), x = caps[id]; if (!m) return; x.cap.classList.toggle('muted', !!m.isMuted); if (!x.ctl.held()) { x.ctl.value(m.level || 0); x.v.textContent = Math.round((m.level || 0) * 100) + ' %'; } });
-    var cm = mixBy(o.chipMix);
+    var cm = chipMix();
     Array.from($('chips').children).forEach(function (ch) {
       var x = chanBy(ch.dataset.name), mu = !!(x && cm && wl.chIn(x, cm.id).isMuted);
       ch.disabled = !x || !cm; ch.classList.toggle('on', !!x && !mu); ch.classList.toggle('off', mu);
@@ -36,15 +40,15 @@
   function build(on) {
     var fb = $('faders'), cb = $('chips'); fb.textContent = ''; cb.textContent = ''; caps = {};
     if (!on) return;
-    (o.faders || []).slice(0, 3).map(mixBy).filter(Boolean).forEach(function (m) {
+    ((o.faders || []).length ? named(o.faders, wl.data.mixes.slice(0, 2)) : []).slice(0, 3).forEach(function (m) {
       var cap = el('div', 'cap flat'), v = el('em', 'num', '–');
       cap.append(el('i', 'fill'), el('span', 'lab', wl.mixName(m.name)), v); cap.setAttribute('aria-label', 'Volume ' + m.name);
       var ctl = Hub.capsule(cap, function (p, end) { v.textContent = Math.round(p * 100) + ' %'; wl.level(null, m.id, p, end); });
       caps[m.id] = { cap: cap, ctl: ctl, v: v }; fb.append(cap);
     });
-    (o.chips || []).slice(0, 4).forEach(function (n) {
+    chips().forEach(function (n) {
       var b = el('button', 'chip', n); b.dataset.name = n;
-      b.onclick = function () { var x = chanBy(n), cm = mixBy(o.chipMix); if (x && cm) wl.mute(x.id, cm.id, !wl.chIn(x, cm.id).isMuted); };
+      b.onclick = function () { var x = chanBy(n), cm = chipMix(); if (x && cm) wl.mute(x.id, cm.id, !wl.chIn(x, cm.id).isMuted); };
       cb.append(b);
     });
   }

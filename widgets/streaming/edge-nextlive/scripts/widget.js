@@ -33,7 +33,7 @@
   function part(n, u) { var b = el('div', 'part'); b.append(el('b', '', String(n).padStart(2, '0')), el('small', '', u)); return b; }
   function when(d) {
     var today = new Date(), tom = new Date(); tom.setDate(today.getDate() + 1);
-    var day = d.toDateString() === today.toDateString() ? 'Ce soir' : d.toDateString() === tom.toDateString() ? 'Demain' : d.toLocaleDateString(I18N.loc(), { weekday: 'long', day: 'numeric', month: 'long' });
+    var day = d.toDateString() === today.toDateString() ? (d.getHours() >= 18 ? 'Ce soir' : 'Aujourd\u2019hui') : d.toDateString() === tom.toDateString() ? 'Demain' : d.toLocaleDateString(I18N.loc(), { weekday: 'long', day: 'numeric', month: 'long' });
     return I18N.t(day.charAt(0).toUpperCase() + day.slice(1)) + ', ' + hm(d);
   }
   function tick() {
