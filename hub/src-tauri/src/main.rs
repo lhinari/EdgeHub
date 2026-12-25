@@ -78,6 +78,53 @@ fn window_size(app: &AppHandle) -> (f64, f64) {
 }
 
 /// Ouvre la fenêtre de réglages (ou la ramène devant si elle existe déjà), sur une page précise si elle est donnée.
+/// Barre de titre de la couleur de la fenêtre, sans titre ni petite icône : la fenêtre ne forme qu'une seule pièce.
+/// On garde la vraie barre de Windows (accrochage, clavier, lecteurs d'écran). Sans effet sur Windows 10.
+fn blend_title(w: &tauri::WebviewWindow) {
+    use std::ffi::c_void;
+    #[link(name = "dwmapi")]
+    extern "system" {
+        fn DwmSetWindowAttribute(hwnd: *mut c_void, attr: u32, value: *const c_void, size: u32) -> i32;
+    }
+    #[link(name = "uxtheme")]
+    extern "system" {
+        fn SetWindowThemeAttribute(hwnd: *mut c_void, kind: i32, value: *const c_void, size: u32) -> i32;
+    }
+    #[link(name = "user32")]
+    extern "system" {
+        fn SetWindowPos(hwnd: *mut c_void, after: *mut c_void, x: i32, y: i32, w: i32, h: i32, flags: u32) -> i32;
+        fn SendMessageW(hwnd: *mut c_void, msg: u32, w: usize, l: isize) -> isize;
+        fn LoadImageW(module: *mut c_void, name: usize, kind: u32, w: i32, h: i32, flags: u32) -> isize;
+        fn GetWindowLongPtrW(hwnd: *mut c_void, index: i32) -> isize;
+        fn SetWindowLongPtrW(hwnd: *mut c_void, index: i32, value: isize) -> isize;
+    }
+    #[link(name = "kernel32")]
+    extern "system" {
+        fn GetModuleHandleW(name: *const u16) -> *mut c_void;
+    }
+    const DWMWA_BORDER_COLOR: u32 = 34;
+    const DWMWA_CAPTION_COLOR: u32 = 35;
+    const WTA_NONCLIENT: i32 = 1;
+    let Ok(h) = w.hwnd() else { return };
+    let (caption, border): (u32, u32) = (0x000E0C0C, 0x002A2626); // 0x00BBVVRR
+    let hide: [u32; 2] = [0x3, 0x3]; // WTNCA_NODRAWCAPTION | WTNCA_NODRAWICON
+    unsafe {
+        DwmSetWindowAttribute(h.0 as _, DWMWA_CAPTION_COLOR, &caption as *const u32 as _, 4);
+        DwmSetWindowAttribute(h.0 as _, DWMWA_BORDER_COLOR, &border as *const u32 as _, 4);
+        SetWindowThemeAttribute(h.0 as _, WTA_NONCLIENT, hide.as_ptr() as _, 8);
+        // Le logo est déjà dans la page : la petite icône ferait doublon. La grande (icône du programme) sert à la barre des tâches.
+        const GWL_EXSTYLE: i32 = -20;
+        const WS_EX_DLGMODALFRAME: isize = 1;
+        SetWindowLongPtrW(h.0 as _, GWL_EXSTYLE, GetWindowLongPtrW(h.0 as _, GWL_EXSTYLE) | WS_EX_DLGMODALFRAME);
+        SendMessageW(h.0 as _, 0x80, 0, 0); // WM_SETICON, ICON_SMALL
+        let big = LoadImageW(GetModuleHandleW(std::ptr::null()), 32512, 1, 48, 48, 0);
+        if big != 0 {
+            SendMessageW(h.0 as _, 0x80, 1, big); // ICON_BIG
+        }
+        SetWindowPos(h.0 as _, std::ptr::null_mut(), 0, 0, 0, 0, 0x1 | 0x2 | 0x4 | 0x10 | 0x20); // SWP_FRAMECHANGED, sans bouger
+    }
+}
+
 fn open_ui(app: &AppHandle, page: Option<&str>) {
     if let Some(w) = app.get_webview_window("main") {
         if let Some(p) = page {
@@ -96,10 +143,11 @@ fn open_ui(app: &AppHandle, page: Option<&str>) {
         .min_inner_size(MIN.0, MIN.1)
         .center()
         .theme(Some(tauri::Theme::Dark))
-        .background_color(tauri::window::Color(13, 13, 16, 255))
+        .background_color(tauri::window::Color(12, 12, 14, 255))
         .build();
-    if let Err(e) = built {
-        server::log(&format!("fenêtre impossible : {}", e));
+    match built {
+        Ok(w) => blend_title(&w),
+        Err(e) => server::log(&format!("fenêtre impossible : {}", e)),
     }
 }
 

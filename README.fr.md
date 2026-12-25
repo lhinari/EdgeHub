@@ -30,6 +30,7 @@ Tout se passe sur ton PC : pas de compte, pas de cloud. L'appli est un petit pro
 ## Captures
 
 <table>
+  <tr><td align="center"><img src="docs/screenshots/app.png" alt="L'appli Edge Hub : l'écran en direct et ses réglages"><br><sub>L'appli Edge Hub : l'écran en direct et ses réglages</sub></td></tr>
   <tr><td align="center"><img src="docs/screenshots/dashboard.png" alt="Tableau de bord : mixeur Wave Link, musique, horloge, capteurs"><br><sub>Tableau de bord : mixeur Wave Link, musique, horloge, capteurs</sub></td></tr>
   <tr><td align="center"><img src="docs/screenshots/voice.png" alt="Discord : serveurs, salons, messages en direct et vocal"><br><sub>Discord : serveurs, salons, messages en direct et vocal</sub></td></tr>
   <tr><td align="center"><img src="docs/screenshots/live.png" alt="Stream : scènes Meld, chat Twitch, événements, actions Streamer.bot"><br><sub>Stream : scènes Meld, chat Twitch, événements, actions Streamer.bot</sub></td></tr>

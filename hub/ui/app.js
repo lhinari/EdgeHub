@@ -79,7 +79,7 @@
   }
   function freeCells(l) { var p = pack(l), used = 0; p.forEach(function (q) { if (!q.out) used += UNITS[q.it.size]; }); return 6 - used; }
 
-  var cfg = { look: {}, widgets: {} }, loaded = false, sel = null, page = 'look', live = [], sent = '';
+  var cfg = { look: {}, widgets: {} }, loaded = false, sel = null, page = 'look', live = [], sent = '', kindSel = 'clock', kindSize = 'M';
 
   /* ---------- Enregistrement (une fois les doigts posés, 200 ms après le dernier changement) ---------- */
   /* Texte comparable d'un réglage : le Hub range les clés dans un autre ordre que nous. */
@@ -91,14 +91,14 @@
     Object.keys(b).forEach(function (k) { if (map(a[k]) && map(b[k])) into(a[k], b[k]); else a[k] = b[k]; });
     return a;
   }
-  function take(c) { into(cfg, c || {}); cfg.look = cfg.look || {}; cfg.widgets = cfg.widgets || {}; loaded = true; if (!typing()) inspector(); stage(); }
-  function typing() { var a = document.activeElement; return !!a && /^(TEXTAREA|INPUT)$/.test(a.tagName) && a.type !== 'range' && a.type !== 'checkbox' && $('insp').contains(a); }
+  function take(c) { into(cfg, c || {}); cfg.look = cfg.look || {}; cfg.widgets = cfg.widgets || {}; loaded = true; if (!typing()) { inspector(); if (page === 'widget') pageWidget(); } stage(); }
+  function typing() { var a = document.activeElement; return !!a && /^(TEXTAREA|INPUT)$/.test(a.tagName) && a.type !== 'range' && a.type !== 'checkbox' && ($('insp').contains(a) || $('p-widget').contains(a)); }
   var saveT = 0;
   function save() {
     clearTimeout(saveT);
     saveT = setTimeout(function () {
       sent = canon(cfg);
-      Hub.call('hub.setConfig', cfg).then(function () { quiet('Enregistré'); }, function (e) { toast('Non enregistré : ' + e.message, true); });
+      Hub.call('hub.setConfig', cfg).then(function () { quiet('Enregistré'); stage(); reshow(); }, function (e) { toast('Non enregistré : ' + e.message, true); });
     }, 200);
   }
   function quiet(t) { var s = $('saved'); s.textContent = t; s.style.opacity = 1; clearTimeout(quiet.t); quiet.t = setTimeout(function () { s.style.opacity = 0; }, 1600); }
@@ -203,56 +203,48 @@
   /* Un réglage n'existe qu'à un seul endroit : ici, on dit seulement où il est. */
   function icueCard(title, text) { var d = el('div', 'icue'), b = el('div'); b.append(el('b', '', title), el('small', '', text)); d.append(Hub.icon('M4 6h16v10H4ZM9 20h6M12 16v4'), b); return d; }
 
-  /* Panneau de droite : trois onglets. sel vaut null (Apparence), '#layout', '#list' ou le nom d'un widget. */
+  /* Pupitre sous l'écran : trois onglets. sel vaut null (Apparence), '#layout', '#list' ou le nom d'un widget. */
   function inspector() {
-    var p = $('insp'), old = p.querySelector('.ibody'), key = String(sel), top = old && p.dataset.key === key ? old.scrollTop : 0;
-    p.textContent = ''; p.dataset.key = key;
-    var tabs = el('div', 'tabs'), b = el('div', 'ibody');
-    tabs.append(segment([['look', 'Apparence'], ['#list', 'Widgets'], ['#layout', 'Disposition']], sel === null ? 'look' : sel === '#layout' ? sel : '#list', function (v) { select(v === 'look' ? null : v); }));
-    p.append(tabs, b);
+    var b = $('ibody'), key = String(sel), top = b.dataset.key === key ? b.scrollTop : 0, tab = sel === null ? 'look' : sel === '#layout' ? sel : '#list', tabs = $('tabs');
+    if (tabs.dataset.tab !== tab || !tabs.firstChild) { tabs.dataset.tab = tab; tabs.textContent = ''; tabs.append(segment([['look', 'Apparence'], ['#list', 'Widgets'], ['#layout', 'Disposition']], tab, function (v) { select(v === 'look' ? null : v); })); }
+    b.textContent = ''; b.dataset.key = key; b.className = 'ibody ' + (sel === null ? 'cols' : sel === '#layout' ? 'lays' : sel === '#list' ? 'lists' : 'one');
     if (!loaded) b.append(el('p', 'sub', 'Connexion à Edge Hub…'));
     else if (sel === null) lookEditor(b); else if (sel === '#layout') layoutEditor(b); else if (sel === '#list') widgetList(b); else widgetEditor(b);
     b.scrollTop = top;
   }
+  function pane(title, kids, cls) { var d = el('div', 'pane' + (cls ? ' ' + cls : '')); if (title) d.append(el('h3', '', title)); kids.forEach(function (k) { if (k) d.append(k); }); return d; }
   function lookEditor(p) {
-    var L = cfg.look, D = Hub.LOOK;
-    p.append(el('h2', '', 'Apparence commune'), el('p', 'sub', 'Appliquée tout de suite à tous tes widgets.'),
-      titled('Formes', [rowRange('Arrondi des coins', L, 'radius', D.radius, 8, 48, ' px'), rowRange('Espace entre les widgets', L, 'gap', D.gap, 0, 32, ' px'), rowRange('Marge intérieure', L, 'pad', D.pad, 14, 40, ' px')]),
-      titled('Verre', [rowRange('Opacité des cartes', L, 'glass', D.glass, 20, 95, ' %'), rowRange('Flou de l\u2019arrière-plan', L, 'blur', D.blur, 0, 60, ' px')]),
-      titled('Lisibilité', [rowSeg('Graisse des titres', L, 'weight', D.weight, [['regular', 'Normale'], ['semibold', 'Moyenne'], ['bold', 'Grasse']]), rowSwitch('Contraste renforcé', L, 'contrast', D.contrast), rowSwitch('Réduire les animations', L, 'still', D.still)]),
-      icueCard('Thème, couleur, fond et taille du texte', 'Ils se règlent dans iCUE, pour chaque widget.'));
-    var s = el('div', 'stack'); s.append(btn('Rétablir l\u2019apparence d\u2019origine', function () { cfg.look = L.lang ? { lang: L.lang } : {}; save(); inspector(); toast('Apparence d\u2019origine rétablie'); })); p.append(s);
+    var L = cfg.look, D = Hub.LOOK, reset = el('button', 'link', 'Rétablir l\u2019apparence d\u2019origine');
+    reset.onclick = function () { var was = JSON.parse(JSON.stringify(cfg.look)); cfg.look = L.lang ? { lang: L.lang } : {}; save(); inspector(); toast('Apparence d\u2019origine rétablie', false, ['Annuler', function () { cfg.look = was; save(); inspector(); }]); };
+    p.append(pane('Formes', [rowRange('Arrondi des coins', L, 'radius', D.radius, 8, 48, ' px'), rowRange('Espace entre les widgets', L, 'gap', D.gap, 0, 32, ' px'), rowRange('Marge intérieure', L, 'pad', D.pad, 14, 40, ' px')]),
+      pane('Verre', [rowRange('Opacité des cartes', L, 'glass', D.glass, 20, 95, ' %'), rowRange('Flou de l\u2019arrière-plan', L, 'blur', D.blur, 0, 60, ' px'), el('p', 'note', 'Le thème, la couleur, le fond et la taille du texte se règlent dans iCUE, pour chaque widget.')]),
+      pane('Lisibilité', [rowSeg('Graisse des titres', L, 'weight', D.weight, [['regular', 'Normale'], ['semibold', 'Moyenne'], ['bold', 'Grasse']]), rowSwitch('Contraste renforcé', L, 'contrast', D.contrast), rowSwitch('Réduire les animations', L, 'still', D.still), reset]));
   }
-  var filterList = '';
   function widgetList(p) {
-    var f = el('label', 'search'), i = el('input'), list = el('div', 'wlist'); f.style.width = '100%'; f.style.marginBottom = '10px';
-    i.type = 'search'; i.placeholder = 'Rechercher un widget'; i.value = filterList; f.append(i);
-    var used = layout().items.map(itemName);
-    function draw() {
-      list.textContent = '';
-      var all = instances().filter(function (it) { return match(filterList, shown(it), KINDS[it.kind].desc, it.name); });
-      /* Ceux de l'aperçu d'abord. */
-      all.sort(function (a, b) { return (used.indexOf(b.name) >= 0) - (used.indexOf(a.name) >= 0); });
-      all.forEach(function (it) {
-        var b = el('button', 'witem'), x = el('span', 'tx'); x.append(el('b', '', shown(it)), el('small', '', KINDS[it.kind].desc)); b.append(kindPic(it.kind), x, svg('next')); b.onclick = function () { select(it.name); }; list.append(b);
-      });
-      if (!all.length) list.append(el('p', 'empty', 'Aucun widget trouvé'));
-    }
-    i.oninput = function () { filterList = i.value; draw(); }; draw(); p.append(f, list);
+    var used = layout().items.map(itemName), all = instances();
+    /* Ceux de l'écran d'abord. */
+    all.sort(function (a, b) { return (used.indexOf(b.name) >= 0) - (used.indexOf(a.name) >= 0); });
+    all.forEach(function (it) { var b = el('button', 'witem'); b.append(kindPic(it.kind), el('b', '', shown(it))); b.onclick = function () { select(it.name); }; p.append(b); });
+  }
+  /* Réglages d'un widget que le Hub garde (listes, planning…) ; ailleurs, on renvoie vers iCUE. */
+  function widgetForm(name, kind) {
+    var w = cfg.widgets[name] = cfg.widgets[name] || {}; w.kind = kind; w.look = w.look || {}; w.opts = w.opts || {};
+    var c = contents(kind, w.opts), out = c.slice();
+    out.push(c.length ? icueCard('Tout le reste se règle dans iCUE', 'Affichage, thème, couleur, fond et taille du texte.') : icueCard('Ce widget se règle dans iCUE', 'Ouvre iCUE, choisis le XENEON EDGE, puis touche ce widget : tous ses réglages sont là.'));
+    if (kind === 'discord') out.push(btn('Relier Discord', function () { go('links'); }, 'blue'));
+    return out;
+  }
+  function howTo(k) {
+    var G = (window.GUIDES || {})[k], g = G && G[I18N.lang === 'en' ? 'en' : 'fr']; if (!g || !g.how) return null;
+    var ol = el('ol'), more = el('button', 'link', 'Lire le guide complet'); g.how.forEach(function (t) { ol.append(el('li', '', t)); }); ol.setAttribute('translate', 'no');
+    more.onclick = function () { guideSel = k; go('guides'); }; return pane('Comment l\u2019utiliser', [ol, more], 'how');
   }
   function widgetEditor(p) {
-    var it = instances().filter(function (x) { return x.name === sel; })[0]; if (!it) { sel = '#list'; return widgetList(p); }
-    var K = KINDS[it.kind], w = cfg.widgets[sel] = cfg.widgets[sel] || {}; w.kind = it.kind; w.look = w.look || {}; w.opts = w.opts || {};
-    var bk = el('button', 'back'); bk.append(svg('back'), document.createTextNode('Tous les widgets')); bk.onclick = function () { select('#list'); };
-    var h = el('div', 'whead'), x = el('div'); x.append(el('h2', '', shown(it)), el('p', 'sub', it.name === K.name ? K.desc : K.label)); h.append(kindPic(it.kind), x); p.append(bk, h);
-    var c = contents(w.kind, w.opts);
-    if (c.length) p.append(group(c), icueCard('Tout le reste se règle dans iCUE', 'Affichage, thème, couleur, fond et taille du texte.'));
-    else p.append(icueCard('Ce widget se règle dans iCUE', 'Ouvre iCUE, choisis le XENEON EDGE, puis touche ce widget : tous ses réglages sont là.'));
-    var s = el('div', 'stack');
-    if (it.kind === 'discord') s.append(btn('Relier Discord', function () { go('links'); }));
-    if (window.GUIDES && GUIDES[it.kind]) s.append(btn('Voir le guide de ce widget', function () { guideSel = it.kind; go('guides'); }));
-    p.append(s);
-    if (c.length && it.kind !== 'reference') p.append(el('p', 'note', 'Dans iCUE, le réglage « Nom dans le Hub » d\u2019un widget relie ce widget à ces réglages. Deux copies avec deux noms ont chacune les leurs.'));
+    var it = instances().filter(function (x) { return x.name === sel; })[0]; if (!it) { sel = '#list'; p.className = 'ibody lists'; return widgetList(p); }
+    var K = KINDS[it.kind], h = el('div', 'whead'), x = el('div'), acts = el('div', 'stack');
+    x.append(el('h2', '', shown(it)), el('p', 'sub', it.name === K.name ? K.desc : K.label)); h.append(kindPic(it.kind), x);
+    acts.append(btn('Ouvrir la fiche', function () { openKind(it.kind); }), btn('Tous les widgets', function () { select('#list'); }));
+    p.append(pane('', [h, acts], 'id'), pane('', widgetForm(sel, it.kind), 'form')); var how = howTo(it.kind); if (how) p.append(how);
   }
 
   function mixItems() { return wl.data.mixes.map(function (m) { return [wl.mixName(m.name), wl.mixName(m.name)]; }); }
@@ -316,26 +308,24 @@
   function layoutEditor(p) {
     var l = cfg.layout = JSON.parse(JSON.stringify(layout()));
     function changed() { save(); stage(); inspector(); }
-    p.append(el('h2', '', 'Disposition de l\u2019aperçu'), el('p', 'sub', 'Pour essayer une composition. La vraie place des widgets se choisit dans iCUE.'));
-    p.append(segment([['h', 'Horizontal'], ['v', 'Vertical']], l.orient, function (v) { l.orient = v; changed(); }));
-    p.lastChild.style.display = 'flex';
-    var pl = el('div', 'presets'), cur = JSON.stringify(l.items.map(function (x) { return [x.kind, x.size]; }));
+    var side = segment([['h', 'Horizontal'], ['v', 'Vertical']], l.orient, function (v) { l.orient = v; changed(); });
+    var pl = el('div', 'presets ' + l.orient), cur = JSON.stringify(l.items.map(function (x) { return [x.kind, x.size]; }));
     PRESETS.filter(function (x) { return x.orient === l.orient; }).forEach(function (x) {
       var items = x.items.map(function (y) { return { kind: y[0], size: y[1] }; }), b = el('button', 'preset' + (JSON.stringify(x.items) === cur ? ' on' : ''));
       b.append(thumb(x.orient, items), document.createTextNode(x.name)); b.onclick = function () { l.items = items; changed(); }; pl.append(b);
     });
-    p.append(sec('Modèles'), pl);
     var placed = pack(l), rows = l.items.map(function (it, i) {
       var r = el('div', 'row lay' + (placed[i].out ? ' out' : ''));
       var kind = dropdown('Widget', Object.keys(KINDS).map(function (k) { return [k, KINDS[k].label]; }), it.kind, function (v) { it.kind = v; delete it.name; changed(); });
       var size = segment(['S', 'M', 'L', 'XL'].map(function (z) { return [z, z]; }), it.size, function (z) { it.size = z; changed(); }); size.classList.add('sizes');
       function mini(k, title, act) { var b = el('button', 'mini'); b.title = title; b.setAttribute('aria-label', title); b.append(svg(k)); b.onclick = act; return b; }
       var up = mini('up', 'Monter', function () { l.items.splice(i - 1, 0, l.items.splice(i, 1)[0]); changed(); }); up.disabled = i === 0;
-      r.append(kind, up, mini('del', 'Retirer', function () { l.items.splice(i, 1); changed(); }), el('span', 'brk'), size); return r;
+      r.append(kind, up, mini('del', 'Retirer', function () { l.items.splice(i, 1); changed(); })); r.insertBefore(size, up); return r;
     });
     var free = freeCells(l), full = placed.some(function (q) { return q.out; });
-    p.append(sec('Widgets, dans l\u2019ordre'), group(rows), el('p', 'note', full ? 'Les widgets en rouge ne tiennent plus sur l\u2019écran.' : free ? 'Place libre : ' + free + ' emplacement' + (free > 1 ? 's' : '') + ' S.' : 'L\u2019écran est plein.'));
-    var add = btn('Ajouter un widget', function () { l.items.push({ kind: 'clock', size: 'S' }); changed(); }); add.disabled = !free || full; var s = el('div', 'stack'); s.append(add); p.append(s);
+    var add = btn('Ajouter un widget', function () { l.items.push({ kind: 'clock', size: 'S' }); changed(); }); add.disabled = !free || full;
+    var list = el('div', 'lrows'); rows.forEach(function (r) { list.append(r); });
+    p.append(pane('Modèles', [side, pl], 'mods'), pane('Widgets, dans l\u2019ordre', [list, el('p', 'note', full ? 'Les widgets en rouge ne tiennent plus sur l\u2019écran.' : free ? 'Place libre : ' + free + ' emplacement' + (free > 1 ? 's' : '') + ' S.' : 'L\u2019écran est plein.'), add, el('p', 'note', 'Pour essayer une composition. La vraie place des widgets se choisit dans iCUE.')], 'ord'));
   }
 
   function select(name) {
@@ -343,27 +333,38 @@
     Array.from(document.querySelectorAll('.slot')).forEach(function (s) { s.classList.toggle('sel', s.dataset.name === name); });
     inspector();
   }
-  function hint() { $('hint').textContent = $('stage').classList.contains('try') ? 'Touche les widgets comme sur l\u2019écran.' : 'Clique sur un widget pour le régler.'; }
+  function hint() { $('hint').textContent = $('stage').classList.contains('try') ? 'Touche les widgets comme sur l\u2019écran.' : layout().items.some(function (it) { return KINDS[it.kind] && sample(it.kind, itemName(it)); }) ? 'Clique sur un widget pour le régler. Certains montrent un exemple.' : 'Clique sur un widget pour le régler.'; }
+
+  /* Sans son logiciel, un widget n'aurait rien à montrer : l'aperçu passe alors en exemple. */
+  function sample(k, name) {
+    var o = ((cfg.widgets || {})[name] || {}).opts || {}; function none(x) { return !Array.isArray(x) || !x.length; }
+    if (k === 'agenda') return none(o.calendars) && none(o.events);
+    if (k === 'commissions') return none(o.items);
+    if (k === 'mixer' || k === 'compact') return wl.data.state !== 'on';
+    if (k === 'discord') return (Hub.discord() || {}).phase !== 'on';
+    return !!KINDS[k].demo || /^(scenes|chat|alerts|actions|avatar)$/.test(k);
+  }
+  function frame(kind, name) { var f = el('iframe'); f.title = KINDS[kind].label; f.tabIndex = -1; f.src = '/w/' + KINDS[kind].dir + '/index.html?pv=' + encodeURIComponent(JSON.stringify({ hubName: name, demoMode: sample(kind, name) })); return f; }
 
   /* ---------- Aperçu : les vrais widgets, dans un Edge à l'échelle ---------- */
   var stageKey = '';
   function stage() {
-    var l = layout(), placed = pack(l).filter(function (q) { return !q.out; }), key = l.orient + JSON.stringify(placed.map(function (q) { return [q.it.kind, itemName(q.it), q.x, q.y, q.w, q.h]; }));
+    var l = layout(), placed = pack(l).filter(function (q) { return !q.out; }), key = l.orient + JSON.stringify(placed.map(function (q) { return [q.it.kind, sample(q.it.kind, itemName(q.it)), itemName(q.it), q.x, q.y, q.w, q.h]; }));
     if (key === stageKey) return fit();
     stageKey = key;
-    hint(); var e = $('edge'); e.textContent = ''; e.style.width = (l.orient === 'h' ? 2536 : 696) + 'px'; e.style.height = (l.orient === 'h' ? 696 : 2536) + 'px';
+    hint(); $('main').classList.toggle('tall', l.orient === 'v'); var e = $('edge'); e.textContent = ''; e.style.width = (l.orient === 'h' ? 2536 : 696) + 'px'; e.style.height = (l.orient === 'h' ? 696 : 2536) + 'px';
     placed.forEach(function (q) {
-      var K = KINDS[q.it.kind], name = itemName(q.it), s = el('div', 'slot'), f = el('iframe'), pick = el('button', 'pick');
+      var K = KINDS[q.it.kind], name = itemName(q.it), s = el('div', 'slot'), f = frame(q.it.kind, name), pick = el('button', 'pick');
       s.style.left = q.x + 'px'; s.style.top = q.y + 'px'; s.style.width = q.w + 'px'; s.style.height = q.h + 'px'; s.dataset.name = name;
       s.classList.toggle('sel', sel === name);
-      f.title = K.label; f.tabIndex = -1; pick.setAttribute('aria-label', 'Régler ' + K.label); f.src = '/w/' + K.dir + '/index.html?pv=' + encodeURIComponent(JSON.stringify({ hubName: name, demoMode: !!K.demo }));
+      pick.setAttribute('aria-label', 'Régler ' + K.label);
       pick.onclick = function () { select(name); };
       s.append(f, pick); e.append(s);
     });
     fit();
   }
   function fit() {
-    var st = $('stage'), b = $('bezel'), e = $('edge'), W = e.offsetWidth + 28, H = e.offsetHeight + 28, k = Math.min((st.clientWidth - 40) / W, (st.clientHeight - 60) / H);
+    var st = $('stage'), b = $('bezel'), e = $('edge'), W = e.offsetWidth + 88, H = e.offsetHeight + 88, k = Math.min((st.clientWidth - 72) / W, (st.clientHeight - 56) / H);
     b.style.transform = 'translate(-50%, -50%) scale(' + Math.max(.1, k) + ')';
   }
   addEventListener('resize', fit);
@@ -375,24 +376,48 @@
   function plain(s) { return String(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(); }
   /* Cherche dans les textes français et leur traduction affichée. */
   function match(q) { q = plain(q).trim(); if (!q) return true; var all = Array.prototype.slice.call(arguments, 1).map(function (x) { return plain(x) + ' ' + plain(I18N.t(x)); }).join(' '); return q.split(/\s+/).every(function (w) { return all.indexOf(w) >= 0; }); }
+  var cat = '';
+  function shot(k) { return '/ui/shots/' + k + '-' + (I18N.lang === 'en' ? 'en' : 'fr') + '.webp'; }
+  function openKind(k) { kindSel = k; go('widget'); $('p-widget').scrollTop = 0; }
   function pageWidgets() {
-    var p = $('p-widgets'), q = $('q').value, top = p.scrollTop, some = false; p.textContent = '';
-    if (!q && !live.some(function (w) { return !w.preview; })) {
-      var s = el('div', 'start'), x = el('div', 'tx'); x.append(el('b', '', 'Aucun widget branché pour l\u2019instant'), el('small', '', 'Télécharge les widgets, importe-les dans iCUE, puis pose-les sur ton écran : ils apparaîtront ici.'));
-      s.append(x, btn('Comment faire', function () { guideSel = 'start'; go('guides'); }), btn('Télécharger les widgets', function () { Hub.call('hub.openUrl', { what: 'widgets' }).catch(fail); }, 'blue')); s.style.margin = '0 0 20px'; p.append(s);
-    }
+    var p = $('p-widgets'), q = $('q').value, top = p.scrollTop, none = !live.some(function (w) { return !w.preview; }); p.textContent = '';
+    var f = el('div', 'chips'); f.setAttribute('role', 'group'); f.setAttribute('aria-label', 'Catégories');
+    [['', 'Tous']].concat(CATS.map(function (c) { return [c[0], c[0]]; })).forEach(function (c) { var b = el('button', c[0] === cat ? 'on' : '', c[1]); b.setAttribute('aria-pressed', c[0] === cat); b.onclick = function () { cat = c[0]; pageWidgets(); }; f.append(b); });
+    p.append(f);
+    var g = el('div', 'grid'); p.append(g);
     CATS.forEach(function (c) {
-      var list = c[1].filter(function (k) { return match(q, KINDS[k].label, KINDS[k].desc, c[0]); }); if (!list.length) return; some = true;
-      var g = el('div', 'grid'); p.append(sec(c[0]), g);
-      list.forEach(function (k) {
-        var K = KINDS[k], n = onEdge(k), b = el('button', 'wcard'), t = el('span', 'tx'); t.append(el('b', '', K.label), el('small', '', K.desc));
-        if (n.length) { var o = el('span', 'on-edge'); o.append(el('i', 'dot on'), document.createTextNode(n.length > 1 ? n.length + ' sur l\u2019Edge' : 'Sur l\u2019Edge')); o.title = n.map(function (w) { return w.name + ' (' + w.w + ' × ' + w.h + ')'; }).join(', '); t.append(o); }
-        b.append(kindPic(k), t); b.onclick = function () { go('look'); select((n[0] && n[0].name) || K.name); }; g.append(b);
+      if (cat && c[0] !== cat) return;
+      c[1].filter(function (k) { return match(q, KINDS[k].label, KINDS[k].desc, c[0]); }).forEach(function (k) {
+        var K = KINDS[k], n = onEdge(k), b = el('button', 'wcard'), s = el('span', 'shot'), im = el('img'), t = el('span', 'tx'); im.src = shot(k); im.alt = ''; im.width = 840; im.height = 344; im.decoding = 'async'; s.append(im); t.append(el('b', '', K.label), el('small', '', K.desc));
+        if (n.length) { var o = el('span', 'on-edge'); o.append(el('i', 'dot on'), document.createTextNode(n.length > 1 ? n.length + ' sur l\u2019Edge' : 'Sur l\u2019Edge')); o.title = n.map(function (w) { return w.name + ' (' + w.w + ' × ' + w.h + ')'; }).join(', '); s.append(o); }
+        b.append(s, t); b.onclick = function () { openKind(k); }; g.append(b);
       });
     });
-    if (!some) p.append(el('p', 'empty', 'Aucun widget trouvé'));
+    if (!g.children.length) { g.remove(); p.append(el('p', 'empty', 'Aucun widget trouvé')); }
+    else if (none && !q) {
+      var d = el('div', 'start'), x = el('div', 'tx'); x.append(el('b', '', 'Aucun widget branché pour l\u2019instant'), el('small', '', 'Télécharge les widgets, importe-les dans iCUE, puis pose-les sur ton écran : ils apparaîtront ici.'));
+      d.append(x, btn('Comment faire', function () { guideSel = 'start'; go('guides'); }), btn('Télécharger les widgets', function () { Hub.call('hub.openUrl', { what: 'widgets' }).catch(fail); }, 'blue')); p.insertBefore(d, g);
+    }
     p.scrollTop = top;
   }
+
+  /* ---------- Fiche d'un widget : le vrai widget en grand, à la taille voulue, ses réglages et son mode d'emploi ---------- */
+  function pageWidget() {
+    var p = $('p-widget'), k = kindSel, K = KINDS[k], n = onEdge(k)[0], name = (n && n.name) || K.name;
+    var old = p.querySelector('.show'), key = [k, name, kindSize, sample(k, name)].join(), keep = old && old.dataset.key === key;
+    var bk = el('button', 'back'); bk.append(svg('back'), el('span', '', 'Tous les widgets')); bk.onclick = function () { go('widgets'); };
+    var h = el('div', 'fhead'), x = el('div', 'tx'); x.append(el('h1', '', K.label), el('p', '', K.desc));
+    var sz = segment(['S', 'M', 'L', 'XL'].map(function (z) { return [z, z]; }), kindSize, function (z) { kindSize = z; drawShow(); }); sz.setAttribute('aria-label', 'Taille'); h.append(kindPic(k), x, sz);
+    var show = keep ? old : el('div', 'show'), cols = el('div', 'fcols');
+    Array.from(p.children).forEach(function (c) { if (c !== show) c.remove(); });
+    function drawShow() { show.textContent = ''; show.dataset.key = [k, name, kindSize, sample(k, name)].join(); var b = el('div', 'solo'), d = DIMS.h[kindSize]; b.style.width = d[0] + 'px'; b.style.height = d[1] + 'px'; b.append(frame(k, name)); show.append(b); fitShow(); }
+    cols.append(pane('Réglages', loaded ? widgetForm(name, k) : [el('p', 'sub', 'Connexion à Edge Hub…')], 'form'));
+    var how = howTo(k); if (how) cols.append(how);
+    p.prepend(bk, h); if (!keep) p.append(show); p.append(cols); reshow = function () { if (page === 'widget' && show.dataset.key !== [k, name, kindSize, sample(k, name)].join()) drawShow(); }; if (!keep) drawShow(); else fitShow();
+  }
+  var reshow = function () {};
+  function fitShow() { var s = document.querySelector('#p-widget .show'), b = s && s.firstChild; if (!b) return; var w = b.offsetWidth, h = b.offsetHeight, k = Math.min((s.clientWidth - 64) / w, (s.clientHeight - 56) / h); b.style.transform = 'translate(-50%, -50%) scale(' + Math.max(.05, k) + ')'; }
+  addEventListener('resize', fitShow);
   $('q').oninput = pageWidgets;
 
   /* ---------- Page Connexions ---------- */
@@ -449,7 +474,7 @@
     var open = dcMore === null ? ph === 'auth' || ph === 'error' : dcMore; dcBox.querySelector('#dcMore').hidden = !open;
     dcBox.querySelector('#dcTgl').textContent = open ? 'Replier' : ph === 'setup' ? 'Configurer' : 'Modifier';
   }
-  Hub.on('discord', function () { dcPaint(); });
+  Hub.on('discord', function () { dcPaint(); if (loaded) stage(); });
 
   /* ---------- Page Réglages : langue, démarrage, sauvegardes ---------- */
   var info = null;
@@ -533,7 +558,7 @@
   function ago(t) { var m = Math.round((Date.now() / 1000 - t) / 60); return m < 1 ? 'à l\u2019instant' : m < 60 ? 'il y a ' + m + ' min' : m < 1440 ? 'il y a ' + Math.round(m / 60) + ' h' : 'le ' + new Date(t * 1000).toLocaleDateString(I18N.loc()); }
   function paintUpd() {
     var av = upd.state === 'available', b = $('updSide'); $('nUpdate').hidden = !av; b.hidden = !av || page === 'about'; b.textContent = '';
-    if (av) { b.append(el('b', '', 'Mise à jour disponible'), el('span', '', 'Version ' + upd.version)); b.onclick = function () { go('about'); }; }
+    if (av) { b.textContent = 'Mise à jour ' + upd.version; b.onclick = function () { go('about'); }; }
     if (page !== 'about') return;
     var old = $('updRow'); if (old) { var r = updRow(); r.id = 'updRow'; old.replaceWith(r); }
     var h = $('hist'); if (h && h.dataset.key !== histKey()) drawHistory(h);
@@ -565,7 +590,7 @@
   function channelNote() { return upd.channel === 'beta' ? 'Bêta : les nouveautés en avance, avec parfois des bugs. Une version stable plus récente t\u2019est aussi proposée.' : 'Stable : les versions finies, recommandé.'; }
   function pageAbout() {
     var p = $('p-about'); p.textContent = '';
-    var h = el('div', 'hero'), im = el('img'), d = el('div'), t = el('h2', '', 'Edge Hub'), ver = info ? info.version : '…'; im.src = '/ui/icon.svg'; im.alt = '';
+    var h = el('div', 'hero'), im = el('img'), d = el('div'), t = el('h1', '', 'Edge Hub'), ver = info ? info.version : '…'; im.src = '/ui/icon.svg'; im.alt = '';
     if (/-/.test(ver)) t.append(el('span', 'tag', 'Bêta'));
     d.append(t, el('p', '', 'Tes widgets pour le Corsair XENEON EDGE, reliés à tes logiciels.'), el('small', 'sel', 'Version ' + ver)); h.append(im, d);
     var ur = updRow(); ur.id = 'updRow'; var cn = el('p', 'note', channelNote()), hist = el('div'); hist.id = 'hist';
@@ -579,12 +604,13 @@
     });
     function web(what) { var b = btn('Ouvrir', function () { Hub.call('hub.openUrl', { what: what }).catch(fail); }); b.append(svg('out')); return b; }
     function dir(name, path, what) { return row(name, path, btn('Ouvrir', function () { Hub.call('hub.openFolder', { what: what }).catch(fail); })); }
-    p.append(h, sec('Mises à jour'), group([ur, row('Canal de mise à jour', '', ch),
+    var A = el('div', 'col'), B = el('div', 'col'), two = el('div', 'two'); two.append(A, B); p.append(h, two);
+    A.append(sec('Mises à jour'), group([ur, row('Canal de mise à jour', '', ch),
       row('Installer automatiquement', 'Au lancement d\u2019Edge Hub seulement, jamais pendant que tu t\u2019en sers.', switcher('Installer automatiquement', upd.auto, function (v) { Hub.call('hub.updatePrefs', { auto: v }).then(setUpd, fail); }))]), cn,
-      sec('Nouveautés'), hist,
       sec('Aide'), group([row('Guides', 'À quoi sert chaque widget et comment le personnaliser.', btn('Lire', function () { go('guides'); })), row('Signaler un problème', 'Sur GitHub. Copie d\u2019abord les informations techniques et colle-les dans ton message.', [btn('Copier les infos', copyDiag), web('issues')]), row('Toutes les versions', 'Edge Hub et ses widgets, sur GitHub.', web('releases'))]));
-    if (info) p.append(sec('Fichiers'), group([dir('Réglages', info.config, 'config'), dir('Sauvegardes', info.backups, 'backups'), dir('Journal', info.log, 'log')]));
-    p.append(el('p', 'note', 'Fermer cette fenêtre n\u2019arrête pas Edge Hub : il reste près de l\u2019horloge pour tes widgets. Pour le quitter, clic droit sur son icône, puis « Quitter le Hub ».'),
+    if (info) A.append(sec('Fichiers'), group([dir('Réglages', info.config, 'config'), dir('Sauvegardes', info.backups, 'backups'), dir('Journal', info.log, 'log')]));
+    B.append(sec('Nouveautés'), hist);
+    A.append(el('p', 'note', 'Fermer cette fenêtre n\u2019arrête pas Edge Hub : il reste près de l\u2019horloge pour tes widgets. Pour le quitter, clic droit sur son icône, puis « Quitter le Hub ».'),
       el('p', 'note', 'Edge Hub est un projet indépendant, sans lien avec Corsair ou Elgato.'));
     drawHistory(hist);
   }
@@ -604,14 +630,14 @@
       b.append(k === 'start' ? pic('/ui/icon-small.svg') : kindPic(k), el('span', '', k === 'start' ? G[k][en ? 'en' : 'fr'].t : KINDS[k].label)); b.onclick = function () { guideSel = k; pageGuides(); }; nav.append(b);
     });
     var g = (G[guideSel] || G.start)[en ? 'en' : 'fr'], K = KINDS[guideSel], hd = el('div', 'ghead'), ht = el('div');
-    ht.append(el('h2', '', K ? I18N.t(K.label) : g.t), el('p', '', g.use)); hd.append(K ? kindPic(guideSel) : pic('/ui/icon.svg'), ht); body.append(hd);
+    ht.append(el('h1', '', K ? I18N.t(K.label) : g.t), el('p', '', g.use)); hd.append(K ? kindPic(guideSel) : pic('/ui/icon.svg'), ht); if (K) { var im = el('img', 'gshot'); im.src = shot(guideSel); im.alt = ''; im.width = 840; im.height = 344; body.append(im); } body.append(hd);
     var H = en ? ['How to use it', 'Settings in iCUE', 'Good to know', 'Settings in Edge Hub'] : ['Comment l\u2019utiliser', 'Réglages dans iCUE', 'Bon à savoir', 'Réglages dans Edge Hub'];
     [['how', H[0]], ['hub', H[3]], ['custom', H[1]], ['tips', H[2]]].forEach(function (x) {
       if (!g[x[0]] || !g[x[0]].length) return;
-      var s = el('section'), ul = el(x[0] === 'how' ? 'ol' : 'ul'); s.append(el('h3', '', x[1])); g[x[0]].forEach(function (t) { ul.append(el('li', '', t)); }); s.append(ul); body.append(s);
+      var s = el('section'), ul = el(x[0] === 'how' ? 'ol' : 'ul'); s.append(el('h2', '', x[1])); g[x[0]].forEach(function (t) { ul.append(el('li', '', t)); }); s.append(ul); body.append(s);
     });
     var acts = el('div', 'gacts'); function act(t, f, c) { acts.append(btn(t, f, c)); }
-    if (K) act(en ? 'Set up this widget' : 'Régler ce widget', function () { var it = instances().filter(function (x) { return x.kind === guideSel; })[0]; go('look'); if (it) select(it.name); }, 'blue');
+    if (K) act(en ? 'Set up this widget' : 'Régler ce widget', function () { openKind(guideSel); }, 'blue');
     else act(en ? 'Download the widgets' : 'Télécharger les widgets', function () { Hub.call('hub.openUrl', { what: 'widgets' }).catch(fail); }, 'blue');
     if (guideSel === 'discord') act(en ? 'Link Discord' : 'Relier Discord', function () { go('links'); });
     if (guideSel === 'reference') act(en ? 'Open the References folder' : 'Ouvrir le dossier Références', function () { Hub.call('hub.openFolder', { what: 'refs' }).catch(fail); });
@@ -620,25 +646,27 @@
 
   /* ---------- Navigation : la page est gardée dans l'adresse (#widgets), pour survivre à un rechargement ---------- */
   var PAGES = {
-    look: ['Tableau de bord', 'L\u2019aperçu de ton écran, avec tes vrais widgets.', function () { inspector(); fit(); }], widgets: ['Widgets', 'Clique sur un widget pour le régler.', pageWidgets], links: ['Connexions', 'Les logiciels que tes widgets commandent.', pageLinks],
-    guides: ['Guides', 'À quoi sert chaque widget, comment l\u2019utiliser et le personnaliser.', pageGuides], data: ['Réglages', 'Langue, démarrage et sauvegardes.', pageData], about: ['À propos', 'Version, mises à jour et aide.', pageAbout]
+    look: ['Mon Edge', '', function () { inspector(); fit(); }], widgets: ['Widgets', '', pageWidgets], links: ['Connexions', 'Les logiciels que tes widgets commandent.', pageLinks],
+    guides: ['Guides', '', pageGuides], data: ['Réglages', '', pageData], about: ['À propos', '', pageAbout], widget: ['Widget', '', pageWidget]
   };
   function go(pg) {
-    var same = page === pg; page = pg; if (location.hash !== '#' + pg) history.replaceState(null, '', '#' + pg);
-    Array.from(document.querySelectorAll('.nav')).forEach(function (x) { var on = x.dataset.page === pg; x.classList.toggle('on', on); if (on) x.setAttribute('aria-current', 'page'); else x.removeAttribute('aria-current'); });
-    $('pageTitle').textContent = PAGES[pg][0]; $('pageSub').textContent = PAGES[pg][1];
-    var look = pg === 'look'; $('stage').hidden = $('mode').hidden = $('insp').hidden = !look; $('app').classList.toggle('wide', !look); $('search').hidden = pg !== 'widgets';
-    ['widgets', 'links', 'guides', 'data', 'about'].forEach(function (x) { $('p-' + x).hidden = x !== pg; if (x === pg && !same) $('p-' + x).scrollTop = 0; });
+    var same = page === pg, was = page, h = '#' + (pg === 'widget' ? 'widget/' + kindSel : pg); page = pg;
+    if (location.hash !== h) { if (pg === 'widget' || was === 'widget') history.pushState(null, '', h); else history.replaceState(null, '', h); }
+    Array.from(document.querySelectorAll('.nav')).forEach(function (x) { var on = x.dataset.page === (pg === 'widget' ? 'widgets' : pg); x.classList.toggle('on', on); if (on) x.setAttribute('aria-current', 'page'); else x.removeAttribute('aria-current'); });
+    $('pageTitle').textContent = PAGES[pg][0]; $('pageSub').textContent = PAGES[pg][1]; $('pageSub').hidden = !PAGES[pg][1];
+    var look = pg === 'look'; $('stage').hidden = $('insp').hidden = !look; $('top').hidden = /^(look|widget|guides|about)$/.test(pg); $('top').className = 'top' + (/^(links|data)$/.test(pg) ? ' narrow' : ''); $('search').hidden = pg !== 'widgets'; $('main').classList.toggle('desk', look);
+    ['widgets', 'widget', 'links', 'guides', 'data', 'about'].forEach(function (x) { $('p-' + x).hidden = x !== pg; if (x === pg && !same) $('p-' + x).scrollTop = 0; });
+    if (pg !== 'widget') $('p-widget').textContent = '';
     PAGES[pg][2](); paintUpd(); if (pg === 'about' && Hub.up()) readUpd();
   }
-  function fromHash() { var h = location.hash.slice(1); if (h === 'update') { go('about'); if (upd.state !== 'available' && !busyUpd()) whenUp(checkUpd); } else go(PAGES[h] ? h : 'look'); }
+  function fromHash() { var h = location.hash.slice(1); if (h === 'update') { go('about'); if (upd.state !== 'available' && !busyUpd()) whenUp(checkUpd); } else if (/^widget\/\w+$/.test(h) && KINDS[h.slice(7)]) { kindSel = h.slice(7); go('widget'); } else go(PAGES[h] && h !== 'widget' ? h : 'look'); }
   function whenUp(f) { if (Hub.up()) f(); else setTimeout(function () { whenUp(f); }, 300); }
-  addEventListener('hashchange', fromHash);
+  addEventListener('hashchange', fromHash); addEventListener('popstate', fromHash);
   Array.from(document.querySelectorAll('.nav')).forEach(function (n) { n.onclick = function () { go(n.dataset.page); }; });
   Array.from(document.querySelectorAll('[data-go]')).forEach(function (n) { n.onclick = function () { go(n.dataset.go); }; });
   /* Clavier : Ctrl+1 à 6 pour les pages, Ctrl+F pour chercher. Les raccourcis de navigateur (imprimer, enregistrer la page…) n'ont rien à faire ici. */
   addEventListener('keydown', function (e) {
-    var k = e.key.toLowerCase(); if (!e.ctrlKey || e.altKey) { if (k === 'f3' || k === 'f7') e.preventDefault(); return; }
+    var k = e.key.toLowerCase(); if (!e.ctrlKey || e.altKey) { if (k === 'f3' || k === 'f7') e.preventDefault(); if (k === 'escape' && page === 'widget' && !$('ask').open && !typing()) go('widgets'); return; }
     var n = /^Digit([1-6])$/.exec(e.code); if (n && !$('ask').open) { e.preventDefault(); go(Object.keys(PAGES)[n[1] - 1]); }
     else if (k === 'f') { e.preventDefault(); if (!$('ask').open) { if (page !== 'widgets') go('widgets'); $('q').focus(); $('q').select(); } }
     else if ('pgjsuo'.indexOf(k) >= 0) e.preventDefault();
@@ -650,12 +678,12 @@
   var liveKey = '';
   function status() {
     var up = Hub.up(), on = wl.data.state === 'on';
-    $('dHub').className = 'dot' + (up ? ' on' : ' warn'); $('tHub').textContent = up ? 'Edge Hub en marche' : 'Edge Hub injoignable';
-    $('dWl').className = 'dot' + (on ? ' on' : ''); $('tWl').textContent = on ? 'Wave Link connecté' : 'Wave Link fermé';
+    $('dHub').className = 'dot' + (up ? ' on' : ' warn'); $('tHub').textContent = !up ? 'Edge Hub injoignable' : on ? 'Wave Link connecté' : 'Wave Link fermé';
+    $('dWl').className = 'dot' + (on ? ' on' : ''); $('dHub').hidden = up; $('dWl').hidden = !up;
     $('offline').hidden = up || !status.seen; if (up) status.seen = true;
     var l = live.filter(function (w) { return !w.preview; }), n = l.length; $('nWidgets').textContent = n || ''; $('nWidgets').title = n ? n + ' sur l\u2019Edge' : '';
     var k = JSON.stringify(l) + up + wl.data.state + wl.data.mixes.length + wl.data.channels.length; if (k === liveKey) return; liveKey = k;
-    if (page === 'links') pageLinks(); if (page === 'widgets') pageWidgets();
+    if (page === 'links') pageLinks(); if (page === 'widgets') pageWidgets(); if (page === 'widget' && !typing()) pageWidget(); if (loaded) stage();
   }
   Hub.on('hub', function (up) {
     status(); if (!up) return;

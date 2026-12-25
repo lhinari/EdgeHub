@@ -30,6 +30,7 @@ Everything runs on your PC: no account, no cloud. The app is a small native Rust
 ## Screenshots
 
 <table>
+  <tr><td align="center"><img src="docs/screenshots/app.png" alt="The Edge Hub app: live preview of the screen and its settings"><br><sub>The Edge Hub app: live preview of the screen and its settings</sub></td></tr>
   <tr><td align="center"><img src="docs/screenshots/dashboard.png" alt="Dashboard: Wave Link mixer, music, clock, PC sensors"><br><sub>Dashboard: Wave Link mixer, music, clock, PC sensors</sub></td></tr>
   <tr><td align="center"><img src="docs/screenshots/voice.png" alt="Discord: servers, channels, live messages and voice"><br><sub>Discord: servers, channels, live messages and voice</sub></td></tr>
   <tr><td align="center"><img src="docs/screenshots/live.png" alt="Streaming: Meld scenes, Twitch chat, events, Streamer.bot actions"><br><sub>Streaming: Meld scenes, Twitch chat, events, Streamer.bot actions</sub></td></tr>

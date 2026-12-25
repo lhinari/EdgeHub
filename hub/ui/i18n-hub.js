@@ -9,6 +9,9 @@ Object.assign(window.I18N_EN = window.I18N_EN || {}, {
   'À quoi sert chaque widget, comment l’utiliser et le personnaliser.': 'What each widget does, how to use it and customize it.',
   'Edge Hub en marche': 'Edge Hub is running', 'Edge Hub injoignable': 'Edge Hub is unreachable', 'Edge Hub ne répond plus. Nouvel essai…': 'Edge Hub is not responding. Trying again…',
   'Connexion à Edge Hub…': 'Connecting to Edge Hub…', 'Enregistré': 'Saved', 'Non enregistré : {s}': 'Not saved: {s}',
+  'Mon Edge': 'My Edge', 'Tous': 'All', 'Catégories': 'Categories', 'Taille': 'Size', 'Ouvrir la fiche': 'Open details', 'Mise à jour {s}': 'Update {s}', 'Comment l’utiliser': 'How to use it', 'Lire le guide complet': 'Read the full guide',
+  'Clique sur un widget pour le régler. Certains montrent un exemple.': 'Click a widget to set it up. Some show sample content.',
+  'Le thème, la couleur, le fond et la taille du texte se règlent dans iCUE, pour chaque widget.': 'Theme, color, background and text size are set in iCUE, for each widget.',
   /* Commun */
   'Annuler': 'Cancel', 'Ouvrir': 'Open', 'Lire': 'Read', 'Réessayer': 'Try again', 'Installer': 'Install', 'Importer': 'Import', 'Exporter': 'Export', 'Modifier': 'Edit', 'Replier': 'Collapse', 'Configurer': 'Set up',
   'Régler': 'Set up', 'Essayer': 'Try', 'Régler {s}': 'Set up {s}', '{0} au plus': '{0} at most', '{0} au plus : décoche-en un d’abord': '{0} at most: untick one first', '{0} Ko': '{0} KB',

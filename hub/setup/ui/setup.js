@@ -16,10 +16,9 @@
     fr: {
       title: 'Installation de Edge Hub', utitle: 'Désinstallation de Edge Hub', mtitle: 'Mise à jour d’Edge Hub', sUpdate: 'Mise à jour', mTitle: 'Passage à la version {0}…', mLead: 'Quelques secondes. Edge Hub se rouvre tout seul, avec tes réglages.', min: 'Réduire', close: 'Fermer',
       sWelcome: 'Bienvenue', sOptions: 'Options', sInstall: 'Installation', sDone: 'Terminé', sUninstall: 'Désinstallation', sRemove: 'Retrait',
-      wTitle: 'Bienvenue dans <em>Edge Hub</em>', wLead: 'Le centre de réglages de tes widgets pour le Corsair XENEON EDGE.',
-      f1: 'Réglages en direct', f1d: 'Couleurs, verre, tailles : l’écran change sous tes yeux.',
+      wTitle: 'Bienvenue dans Edge Hub', wLead: 'Le centre de réglages de tes widgets pour le Corsair XENEON EDGE.',
+      f1: 'Réglages en direct', f1d: 'Formes, verre, listes : l’écran change sous tes yeux.',
       f2: 'Son et vocal', f2d: 'Wave Link et Discord, au doigt.',
-      f3: 'Ta journée', f3d: 'Agenda, météo, Steam, tâches.',
       f4: 'Discret', f4d: 'Près de l’horloge, démarre avec Windows.',
       already: 'Edge Hub {0} est déjà installé. Tu peux le réinstaller ou le désinstaller.',
       older: 'Edge Hub {0} est installé : cette version le met à jour. Tes réglages sont gardés.',
@@ -31,10 +30,10 @@
       oDir: 'Dossier d’installation',
       pTitle: 'Installation…', pLead: 'Quelques secondes. Ne ferme pas cette fenêtre.',
       p1: 'Préparation', p2: 'Copie des fichiers', p3: 'Raccourcis et démarrage', p4: 'Finalisation',
-      dTitle: 'Edge Hub est <em>prêt</em>', dLead: 'Son icône t’attend près de l’horloge.',
+      dTitle: 'Edge Hub est prêt', dLead: 'Son icône t’attend près de l’horloge.',
       d1: 'Télécharge les widgets', d1b: '(fichiers .icuewidget)', d2: 'Importe-les dans iCUE et place-les sur ton XENEON EDGE.', d3: 'Règle-les depuis Edge Hub : la page Guides explique chacun.',
       eTitle: 'L’installation n’a pas abouti', eLead: 'Rien n’a été cassé. Tu peux réessayer ; si ça recommence, ce message aidera à trouver la cause :',
-      uTitle: 'Désinstaller <em>Edge Hub</em>', uLead: 'Edge Hub va être retiré de ce PC. Tes widgets restent dans iCUE, mais ils ne recevront plus leurs réglages.',
+      uTitle: 'Désinstaller Edge Hub', uLead: 'Edge Hub va être retiré de ce PC. Tes widgets restent dans iCUE, mais ils ne recevront plus leurs réglages.',
       uData: 'Supprimer aussi mes réglages', uDataD: 'Apparence, widgets, sauvegardes et connexion Discord. Garde-les si tu comptes réinstaller.',
       uNone: 'Edge Hub n’est pas installé sur ce PC.',
       upTitle: 'Désinstallation…', upLead: 'Edge Hub se ferme et ses fichiers sont retirés.',
@@ -47,10 +46,9 @@
     en: {
       title: 'Edge Hub Setup', utitle: 'Uninstall Edge Hub', mtitle: 'Edge Hub Update', sUpdate: 'Update', mTitle: 'Updating to version {0}…', mLead: 'A few seconds. Edge Hub reopens on its own, with your settings.', min: 'Minimize', close: 'Close',
       sWelcome: 'Welcome', sOptions: 'Options', sInstall: 'Install', sDone: 'Done', sUninstall: 'Uninstall', sRemove: 'Removal',
-      wTitle: 'Welcome to <em>Edge Hub</em>', wLead: 'The settings hub for your Corsair XENEON EDGE widgets.',
-      f1: 'Live settings', f1d: 'Colors, glass, sizes: the screen changes as you go.',
+      wTitle: 'Welcome to Edge Hub', wLead: 'The settings hub for your Corsair XENEON EDGE widgets.',
+      f1: 'Live settings', f1d: 'Shapes, glass, lists: the screen changes as you go.',
       f2: 'Sound and voice', f2d: 'Wave Link and Discord at your fingertips.',
-      f3: 'Your day', f3d: 'Calendar, weather, Steam, to-dos.',
       f4: 'Out of the way', f4d: 'Next to the clock, starts with Windows.',
       already: 'Edge Hub {0} is already installed. You can reinstall or uninstall it.',
       older: 'Edge Hub {0} is installed: this version updates it. Your settings are kept.',
@@ -62,10 +60,10 @@
       oDir: 'Install folder',
       pTitle: 'Installing…', pLead: 'A few seconds. Please keep this window open.',
       p1: 'Getting ready', p2: 'Copying files', p3: 'Shortcuts and startup', p4: 'Finishing',
-      dTitle: 'Edge Hub is <em>ready</em>', dLead: 'Its icon is waiting next to the clock.',
+      dTitle: 'Edge Hub is ready', dLead: 'Its icon is waiting next to the clock.',
       d1: 'Download the widgets', d1b: '(.icuewidget files)', d2: 'Import them in iCUE and place them on your XENEON EDGE.', d3: 'Set them up in Edge Hub: the Guides page explains each one.',
       eTitle: 'Setup did not finish', eLead: 'Nothing was broken. You can try again; if it happens again, this message will help find the cause:',
-      uTitle: 'Uninstall <em>Edge Hub</em>', uLead: 'Edge Hub will be removed from this PC. Your widgets stay in iCUE, but they will no longer get their settings.',
+      uTitle: 'Uninstall Edge Hub', uLead: 'Edge Hub will be removed from this PC. Your widgets stay in iCUE, but they will no longer get their settings.',
       uData: 'Also delete my settings', uDataD: 'Look, widgets, backups and Discord connection. Keep them if you plan to reinstall.',
       uNone: 'Edge Hub is not installed on this PC.',
       upTitle: 'Uninstalling…', upLead: 'Edge Hub is closing and its files are being removed.',
@@ -120,6 +118,7 @@
     $('note').textContent = '';
     var back = $('back'), next = $('next');
     back.hidden = false; next.hidden = false; next.disabled = false; next.className = 'btn'; back.className = 'btn ghost';
+    document.body.dataset.v = pages()[S.page]; document.body.dataset.lang = S.lang || document.documentElement.lang || 'fr';
     VIEWS[pages()[S.page]](np, back, next);
   }
 
@@ -137,11 +136,7 @@
       }
       p.append(el('p', 'lead', lead));
       var f = el('div', 'feats');
-      [['sliders', 'f1', '#ff7eb6,#a99bff'], ['wave', 'f2', '#5e8bff,#a6e4f2'], ['cal', 'f3', '#e9c46f,#ff9f6b'], ['moon', 'f4', '#7c6cff,#3a2f8f']].forEach(function (x) {
-        var d = el('div', 'feat'), ic = el('span', 'ic', svg(x[0])); ic.style.background = 'linear-gradient(135deg,' + x[2] + ')';
-        var tx = el('div'); tx.append(el('b', '', t(x[1])), el('span', '', t(x[1] + 'd')));
-        d.append(ic, tx); f.append(d);
-      });
+      ['f1', 'f2', 'f4'].forEach(function (k) { var d = el('div'); d.append(el('b', '', t(k)), el('span', '', t(k + 'd'))); f.append(d); });
       p.append(f);
     },
     options: function (p, back, next) {
