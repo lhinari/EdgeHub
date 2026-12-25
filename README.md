@@ -60,6 +60,8 @@ Each widget has a guide in the app (**Guides** page): what it does, how to use i
 
 Wave Link, Discord, Steam and the calendar go through Edge Hub, so keep it running (it starts with Windows). Discord needs a one-time setup: Discord only lets you control your own client through an app you create on the Discord Developer Portal. The **Connections** page walks you through it in five steps.
 
+Edge Hub then keeps itself up to date: it checks GitHub for new releases and installs them from **About**, where you can also pick the stable or beta channel and turn on automatic installation. Widgets are updated by importing the new files in iCUE.
+
 ## Try the widgets without an EDGE
 
 The repository has a simulator: a 2560 × 720 screen like the EDGE, ready-made layouts, the iCUE settings panel of each widget, demo data or your real apps, French or English.
@@ -104,7 +106,7 @@ index.html          the simulator
 
 ## Privacy
 
-Edge Hub only listens on `127.0.0.1:18950` and refuses requests from websites. Settings are stored in `%APPDATA%\EdgeHub\config.json`; your Discord app secret and tokens stay in a separate file there and are never sent to the widgets. The only online services are the ones you turn on: Open-Meteo (weather), warframestat.us (Warframe), your calendar links, Discord and the Steam image cache.
+Edge Hub only listens on `127.0.0.1:18950` and refuses requests from websites. Settings are stored in `%APPDATA%\EdgeHub\config.json`; your Discord app secret and tokens stay in a separate file there and are never sent to the widgets. Apart from GitHub, the only online services are the ones you turn on: Open-Meteo (weather), warframestat.us (Warframe), your calendar links, Discord and the Steam image cache. To look for updates, it only asks GitHub for the list of releases of this project; the downloaded installer is checked against the SHA-256 published by GitHub.
 
 ## Not affiliated
 

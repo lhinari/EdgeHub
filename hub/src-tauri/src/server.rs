@@ -26,7 +26,7 @@ use std::{
     path::{Path, PathBuf},
     sync::{
         atomic::{AtomicI64, AtomicU64, Ordering},
-        Arc, Mutex,
+        Arc, Mutex, OnceLock,
     },
     time::Duration,
 };
@@ -44,6 +44,18 @@ struct Client {
     info: Option<Value>,
 }
 
+/// Ce que le serveur demande au programme (icône, fenêtre, démarrage) ; absent pendant les tests.
+pub struct Shell {
+    pub quit: Box<dyn Fn() + Send + Sync>,
+    pub visible: Box<dyn Fn() -> bool + Send + Sync>,
+    /// Lit, ou change si une valeur est donnée, le lancement avec Windows.
+    pub autostart: Box<dyn Fn(Option<bool>) -> bool + Send + Sync>,
+    /// Version disponible (ou aucune), pour le menu de l'icône.
+    pub update: Box<dyn Fn(Option<String>) + Send + Sync>,
+    /// Les réglages ont changé (langue du menu).
+    pub config: Box<dyn Fn() + Send + Sync>,
+}
+
 pub struct Hub {
     config: Mutex<Value>,
     cfg_path: PathBuf,
@@ -57,6 +69,8 @@ pub struct Hub {
     next_id: AtomicI64,
     on_wavelink: Box<dyn Fn(bool) + Send + Sync>,
     pub(crate) dc: crate::discord::Dc,
+    pub(crate) upd: crate::update::Updates,
+    pub shell: OnceLock<Shell>,
 }
 
 /* ---------------- Journal (%TEMP%, jamais dans le projet) ---------------- */
@@ -93,6 +107,8 @@ impl Hub {
             next_id: AtomicI64::new(1),
             on_wavelink,
             dc: Default::default(),
+            upd: Default::default(),
+            shell: OnceLock::new(),
         })
     }
 
@@ -144,6 +160,10 @@ impl Hub {
         std::fs::write(&tmp, text)?;
         std::fs::rename(&tmp, &self.cfg_path)?;
         *cur = c;
+        drop(cur);
+        if let Some(s) = self.shell.get() {
+            (s.config)();
+        }
         Ok(())
     }
     fn config_event(&self) -> String {
@@ -315,6 +335,7 @@ async fn request(hub: &Arc<Hub>, cid: u64, text: &str) {
                 "backups": hub.backups_dir().display().to_string(),
                 "log": log_path().display().to_string(),
                 "wavelink": hub.wl_on(),
+                "autostart": hub.shell.get().map(|s| (s.autostart)(None)),
                 "port": PORT
             });
             hub.send_to(cid, reply(&id, Some(info), None));
@@ -404,9 +425,33 @@ async fn request(hub: &Arc<Hub>, cid: u64, text: &str) {
             let url = match params.get("what").and_then(Value::as_str) {
                 Some("discordPortal") => "https://discord.com/developers/applications",
                 Some("repo") => "https://github.com/lhinari/EdgeHub",
+                Some("releases") => "https://github.com/lhinari/EdgeHub/releases",
+                Some("widgets") => "https://github.com/lhinari/EdgeHub/releases/latest",
+                Some("issues") => "https://github.com/lhinari/EdgeHub/issues",
                 _ => return hub.send_to(cid, reply(&id, None, Some("page inconnue".into()))),
             };
             let _ = std::process::Command::new("explorer.exe").arg(url).spawn();
+            hub.send_to(cid, reply(&id, Some(json!(true)), None));
+        }
+        "hub.autostart" => {
+            let v = hub.shell.get().map(|s| (s.autostart)(params["on"].as_bool()));
+            hub.send_to(cid, reply(&id, Some(json!(v)), None));
+        }
+        /* Mises à jour : la fenêtre relit l'état pendant une recherche ou un téléchargement. */
+        "hub.updateState" => hub.send_to(cid, reply(&id, Some(crate::update::state(hub)), None)),
+        "hub.updateCheck" | "hub.updatePrefs" => {
+            let (h, prefs) = (hub.clone(), method == "hub.updatePrefs");
+            tokio::spawn(async move {
+                if prefs {
+                    crate::update::set_prefs(&h, &params);
+                }
+                /* Changer de canal relance la recherche ; l'installation automatique seule, non. */
+                let v = if prefs && params["channel"].is_null() { crate::update::state(&h) } else { crate::update::check(&h).await };
+                h.send_to(cid, reply(&id, Some(v), None));
+            });
+        }
+        "hub.updateInstall" => {
+            tokio::spawn(crate::update::install(hub.clone()));
             hub.send_to(cid, reply(&id, Some(json!(true)), None));
         }
         "hub.openFolder" => {
@@ -811,6 +856,7 @@ pub async fn serve(hub: Arc<Hub>) -> std::io::Result<()> {
     let app = Router::new().fallback(move |ws: Result<WebSocketUpgrade, WebSocketUpgradeRejection>, req: Request| handle(h.clone(), ws, req));
     tokio::spawn(crate::discord::keep(hub.clone()));
     if !cfg!(test) {
+        tokio::spawn(crate::update::keep(hub.clone()));
         tokio::spawn(keep_wavelink(hub));
     }
     axum::serve(listener, app).await
@@ -827,7 +873,19 @@ mod tests {
         let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
         tokio::runtime::Runtime::new().unwrap().block_on(async move {
             let hub = Hub::new(root.join("hub/ui"), root.join("widgets"), Box::new(|_| {}));
-            let _ = tokio::time::timeout(Duration::from_secs(900), serve(hub)).await;
+            let auto = Mutex::new(true);
+            let _ = hub.shell.set(Shell {
+                quit: Box::new(|| log("essai : le Hub se fermerait ici")),
+                visible: Box::new(|| true),
+                autostart: Box::new(move |on| {
+                    let mut a = auto.lock().unwrap();
+                    *a = on.unwrap_or(*a);
+                    *a
+                }),
+                update: Box::new(|v| log(&format!("essai : version du menu {v:?}"))),
+                config: Box::new(|| {}),
+            });
+            let _ = tokio::time::timeout(Duration::from_secs(3600), serve(hub)).await;
         });
     }
     #[test]

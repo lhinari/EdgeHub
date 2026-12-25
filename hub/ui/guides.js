@@ -7,12 +7,12 @@ window.GUIDES = {
       how: ['Installe Edge Hub : il démarre avec Windows et reste près de l’horloge.', 'Dans iCUE, ouvre le XENEON EDGE, puis « Widgets » : importe les fichiers .icuewidget (bouton +).', 'Pose les widgets sur l’écran et choisis leur taille (S, M, L ou XL) dans iCUE.', 'Reviens ici : chaque widget posé apparaît dans « Widgets ». Dans iCUE, touche un widget pour ouvrir ses réglages.'],
       hub: ['Les formes communes : arrondis, espaces, verre, graisse des titres, accessibilité.', 'Ce qui s’écrit ou se choisit dans une liste : tâches, planning, agenda, palettes, commissions, canaux de Wave Link.'],
       custom: ['Thème, couleur, fond, taille du texte et affichage : dans les réglages de chaque widget.', 'Les widgets suivent la langue d’iCUE.'],
-      tips: ['Deux copies du même widget ? Donne-leur deux noms différents dans iCUE (réglage « Nom dans le Hub ») : chacune aura ses propres listes.', 'Le « Mode démo » d’un widget (réglage iCUE) montre de fausses données, pratique pour essayer.', 'Tes réglages sont sauvegardés tout seuls : page Mes données.'] },
+      tips: ['Deux copies du même widget ? Donne-leur deux noms différents dans iCUE (réglage « Nom dans le Hub ») : chacune aura ses propres listes.', 'Le « Mode démo » d’un widget (réglage iCUE) montre de fausses données, pratique pour essayer.', 'Tes réglages sont sauvegardés tout seuls : page Réglages.'] },
     en: { t: 'Getting started', use: 'Edge Hub links the "Edge" widgets on your XENEON EDGE to Wave Link, Discord or Steam, and holds what iCUE cannot set.',
       how: ['Install Edge Hub: it starts with Windows and stays near the clock.', 'In iCUE, open the XENEON EDGE, then "Widgets": import the .icuewidget files (+ button).', 'Place the widgets on the screen and pick their size (S, M, L or XL) in iCUE.', 'Come back here: every placed widget shows up in "Widgets". In iCUE, tap a widget to open its settings.'],
       hub: ['The shared shapes: corners, spacing, glass, title weight, accessibility.', 'What you write or pick from a list: tasks, schedule, calendar, palettes, commissions, Wave Link channels.'],
       custom: ['Theme, color, background, text size and display: in each widget’s settings.', 'Widgets follow the iCUE language.'],
-      tips: ['Two copies of the same widget? Give them two names in iCUE ("Name in the Hub" setting): each gets its own lists.', 'A widget’s "Demo mode" (iCUE setting) shows fake data, handy to try it out.', 'Your settings are backed up automatically: My data page.'] }
+      tips: ['Two copies of the same widget? Give them two names in iCUE ("Name in the Hub" setting): each gets its own lists.', 'A widget’s "Demo mode" (iCUE setting) shows fake data, handy to try it out.', 'Your settings are backed up automatically: Settings page.'] }
   },
   mixer: {
     fr: { use: 'Le son de Wave Link sur l’Edge : un fader et un bouton muet par canal, dans le mix choisi.',

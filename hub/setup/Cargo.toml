@@ -1,6 +1,6 @@
 [package]
 name = "edge-hub-setup"
-version = "0.9.1"
+version = "0.10.0"
 description = "Edge Hub : installation et désinstallation"
 authors = ["Edge Hub"]
 edition = "2021"

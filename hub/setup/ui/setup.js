@@ -14,7 +14,7 @@
 
   var TX = {
     fr: {
-      title: 'Installation de Edge Hub', utitle: 'Désinstallation de Edge Hub', min: 'Réduire', close: 'Fermer',
+      title: 'Installation de Edge Hub', utitle: 'Désinstallation de Edge Hub', mtitle: 'Mise à jour d’Edge Hub', sUpdate: 'Mise à jour', mTitle: 'Passage à la version {0}…', mLead: 'Quelques secondes. Edge Hub se rouvre tout seul, avec tes réglages.', min: 'Réduire', close: 'Fermer',
       sWelcome: 'Bienvenue', sOptions: 'Options', sInstall: 'Installation', sDone: 'Terminé', sUninstall: 'Désinstallation', sRemove: 'Retrait',
       wTitle: 'Bienvenue dans <em>Edge Hub</em>', wLead: 'Le centre de réglages de tes widgets pour le Corsair XENEON EDGE.',
       f1: 'Réglages en direct', f1d: 'Couleurs, verre, tailles : l’écran change sous tes yeux.',
@@ -45,7 +45,7 @@
       retry: 'Réessayer', uninstall: 'Désinstaller', cancel: 'Annuler', version: 'Version {0}'
     },
     en: {
-      title: 'Edge Hub Setup', utitle: 'Uninstall Edge Hub', min: 'Minimize', close: 'Close',
+      title: 'Edge Hub Setup', utitle: 'Uninstall Edge Hub', mtitle: 'Edge Hub Update', sUpdate: 'Update', mTitle: 'Updating to version {0}…', mLead: 'A few seconds. Edge Hub reopens on its own, with your settings.', min: 'Minimize', close: 'Close',
       sWelcome: 'Welcome', sOptions: 'Options', sInstall: 'Install', sDone: 'Done', sUninstall: 'Uninstall', sRemove: 'Removal',
       wTitle: 'Welcome to <em>Edge Hub</em>', wLead: 'The settings hub for your Corsair XENEON EDGE widgets.',
       f1: 'Live settings', f1d: 'Colors, glass, sizes: the screen changes as you go.',
@@ -93,17 +93,19 @@
   };
   function svg(k) { return '<svg viewBox="0 0 24 24">' + ICONS[k] + '</svg>'; }
 
+  /* Numéros de version, bêtas comprises : 1.0.0-beta.2 < 1.0.0-beta.10 < 1.0.0. */
   function cmp(a, b) {
-    var x = String(a).split('.').map(Number), y = String(b).split('.').map(Number);
-    for (var i = 0; i < 3; i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) - (y[i] || 0); }
-    return 0;
+    var p = String(a).split('-'), q = String(b).split('-'), x = p[0].split('.'), y = q[0].split('.'), i;
+    for (i = 0; i < 3; i++) { if ((+x[i] || 0) !== (+y[i] || 0)) return (+x[i] || 0) - (+y[i] || 0); }
+    if (!p[1] || !q[1]) return (p[1] ? 0 : 1) - (q[1] ? 0 : 1);
+    return p[1].localeCompare(q[1], 'en', { numeric: true });
   }
-  function pages() { return S.mode === 'install' ? ['welcome', 'options', 'progress', 'done'] : ['confirm', 'progress', 'done']; }
-  function stepNames() { return S.mode === 'install' ? [t('sWelcome'), t('sOptions'), t('sInstall'), t('sDone')] : [t('sUninstall'), t('sRemove'), t('sDone')]; }
+  function pages() { return S.mode === 'update' ? ['progress', 'done'] : S.mode === 'install' ? ['welcome', 'options', 'progress', 'done'] : ['confirm', 'progress', 'done']; }
+  function stepNames() { return S.mode === 'update' ? [t('sUpdate'), t('sDone')] : S.mode === 'install' ? [t('sWelcome'), t('sOptions'), t('sInstall'), t('sDone')] : [t('sUninstall'), t('sRemove'), t('sDone')]; }
 
   function render() {
     document.documentElement.lang = S.lang;
-    var title = t(S.mode === 'install' ? 'title' : 'utitle');
+    var title = t(S.mode === 'uninstall' ? 'utitle' : S.mode === 'update' ? 'mtitle' : 'title');
     document.title = title;
     if (api.win && api.win.setTitle) api.win.setTitle(title);
     $('min').setAttribute('aria-label', t('min')); $('x').setAttribute('aria-label', t('close'));
@@ -169,7 +171,7 @@
     },
     progress: function (p, back, next) {
       var un = S.mode === 'uninstall';
-      p.append(el('h1', '', t(un ? 'upTitle' : 'pTitle')), el('p', 'lead', t(un ? 'upLead' : 'pLead')));
+      p.append(el('h1', '', S.mode === 'update' ? t('mTitle', S.info.version) : t(un ? 'upTitle' : 'pTitle')), el('p', 'lead', t(un ? 'upLead' : S.mode === 'update' ? 'mLead' : 'pLead')));
       var pr = el('div', 'prog'), tr = el('div', 'track'), fill = el('div', 'fill' + (un ? ' red' : ''));
       fill.id = 'fill'; tr.append(fill);
       var tx = el('div', 'prog-tx'); var a = el('b'); a.id = 'ptext'; var b = el('span'); b.id = 'ppct';
@@ -229,9 +231,9 @@
   function run() {
     S.busy = true; S.error = null; S.pct = 0; setProgress(0);
     var v = 0, timer = setInterval(function () { v += (92 - v) * 0.06; setProgress(v); }, 120);
-    var job = S.mode === 'install'
-      ? api.install({ autostart: S.opts.autostart, desktop: S.opts.desktop })
-      : api.uninstall({ removeData: S.opts.removeData });
+    var job = S.mode === 'uninstall'
+      ? api.uninstall({ removeData: S.opts.removeData })
+      : api.install({ autostart: S.opts.autostart, desktop: S.opts.desktop });
     var started = Date.now();
     Promise.resolve(job).then(function () { return null; }, function (e) { return e || 'error'; }).then(function (e) {
       /* Au moins 1,6 s à l'écran, pour qu'on voie ce qui s'est passé. */
@@ -239,12 +241,17 @@
         clearInterval(timer); S.busy = false;
         if (e) { S.error = e; S.page = pages().indexOf('done'); render(); return; }
         setProgress(100);
-        setTimeout(function () { S.page = pages().indexOf('done'); render(); }, 450);
+        setTimeout(function () { if (S.mode === 'update') return close(); S.page = pages().indexOf('done'); render(); }, 450);
       }, Math.max(0, 1600 - (Date.now() - started)));
     });
   }
 
-  function close() { if (!S.busy) { if (api.win) api.win.close(); else window.close(); } }
+  function close() {
+    if (S.busy) return;
+    function bye() { if (api.win) api.win.close(); else window.close(); }
+    /* Après une mise à jour, réussie ou non, le Hub se rouvre. */
+    if (S.mode === 'update') Promise.resolve(api.openHub()).catch(function () {}).then(bye); else bye();
+  }
 
   document.querySelectorAll('.lang button').forEach(function (b) { b.onclick = function () { S.lang = b.dataset.lang; render(); }; });
   $('x').onclick = close;
@@ -256,12 +263,15 @@
 
   Promise.resolve(api.info()).then(function (info) {
     S.info = info; S.mode = info.mode;
+    /* Une réinstallation garde les choix déjà faits. */
+    if (info.installed) { S.opts.autostart = info.installed.autostart !== false; S.opts.desktop = !!info.installed.desktop; }
     var q = new URLSearchParams(location.search);
     if (q.get('page')) S.page = +q.get('page');
     if (q.get('lang')) S.lang = q.get('lang');
     if (q.get('error')) { S.error = q.get('error'); S.page = pages().length - 1; }
     render();
     if (api.win && api.win.show) api.win.show();
+    if (S.mode === 'update' && !S.error) run();
   });
 
   function demo() {
@@ -269,7 +279,7 @@
     var wait = function (ok) { return new Promise(function (res, rej) { setTimeout(function () { ok ? res({}) : rej('installer exit code 2'); }, 2500); }); };
     return {
       info: function () {
-        return { version: '0.9.1', mode: q.get('mode') || 'install', dir: 'C:\\Users\\Vous\\AppData\\Local\\Edge Hub', data: true,
+        return { version: '0.10.0', mode: q.get('mode') || 'install', dir: 'C:\\Users\\Vous\\AppData\\Local\\Edge Hub', data: true,
           installed: q.get('installed') ? { dir: 'C:\\Users\\Vous\\AppData\\Local\\Edge Hub', version: q.get('installed') } : null };
       },
       install: function () { return wait(!q.get('fail')); },

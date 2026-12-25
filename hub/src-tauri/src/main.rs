@@ -6,8 +6,13 @@
 mod discord;
 mod discord_chat;
 mod server;
+mod update;
 
 use std::path::PathBuf;
+use std::sync::{
+    atomic::{AtomicBool, Ordering},
+    Arc, Mutex,
+};
 use tauri::{
     image::Image,
     menu::{CheckMenuItem, Menu, MenuItem, PredefinedMenuItem},
@@ -17,11 +22,15 @@ use tauri::{
 use tauri_plugin_autostart::{MacosLauncher, ManagerExt};
 
 const HOME: &str = "http://127.0.0.1:18950/";
+const MIN: (f64, f64) = (1040.0, 640.0);
 
-/* Langue du menu de l'icône : celle choisie dans le Hub (look.lang), sinon celle de Windows. Lue au démarrage. */
+fn data_dir() -> PathBuf {
+    std::env::var_os("APPDATA").map(PathBuf::from).unwrap_or_default().join("EdgeHub")
+}
+
+/* Langue du menu de l'icône : celle choisie dans le Hub (look.lang), sinon celle de Windows. */
 fn english() -> bool {
-    let base = std::env::var_os("APPDATA").map(PathBuf::from).unwrap_or_default();
-    let lang = std::fs::read_to_string(base.join("EdgeHub").join("config.json"))
+    let lang = std::fs::read_to_string(data_dir().join("config.json"))
         .ok()
         .and_then(|t| serde_json::from_str::<serde_json::Value>(&t).ok())
         .and_then(|v| v.pointer("/look/lang").and_then(|l| l.as_str()).map(String::from))
@@ -52,19 +61,39 @@ fn message(text: &str) {
     unsafe { MessageBoxW(0, t.as_ptr(), c.as_ptr(), 0x10030) };
 }
 
-/// Ouvre la fenêtre de réglages (ou la ramène devant si elle existe déjà).
-fn open_ui(app: &AppHandle) {
+/// Taille de la fenêtre : la dernière choisie, sinon une taille confortable, toujours dans l'écran.
+fn window_size(app: &AppHandle) -> (f64, f64) {
+    let p = update::prefs(&data_dir());
+    let (w, h) = (p["window"][0].as_f64().unwrap_or(1440.0), p["window"][1].as_f64().unwrap_or(900.0));
+    let (mw, mh) = app
+        .primary_monitor()
+        .ok()
+        .flatten()
+        .map(|m| {
+            let a = m.work_area();
+            (a.size.width as f64 / m.scale_factor(), a.size.height as f64 / m.scale_factor())
+        })
+        .unwrap_or((1920.0, 1040.0));
+    (w.min(mw - 24.0).max(MIN.0), h.min(mh - 48.0).max(MIN.1))
+}
+
+/// Ouvre la fenêtre de réglages (ou la ramène devant si elle existe déjà), sur une page précise si elle est donnée.
+fn open_ui(app: &AppHandle, page: Option<&str>) {
     if let Some(w) = app.get_webview_window("main") {
+        if let Some(p) = page {
+            let _ = w.eval(format!("location.hash = '{p}'"));
+        }
         let _ = w.unminimize();
         let _ = w.show();
         let _ = w.set_focus();
         return;
     }
-    let url = WebviewUrl::External(HOME.parse().expect("adresse du Hub"));
+    let url = WebviewUrl::External(format!("{HOME}#{}", page.unwrap_or("")).parse().expect("adresse du Hub"));
+    let (w, h) = window_size(app);
     let built = WebviewWindowBuilder::new(app, "main", url)
         .title("Edge Hub")
-        .inner_size(1560.0, 940.0)
-        .min_inner_size(1180.0, 720.0)
+        .inner_size(w, h)
+        .min_inner_size(MIN.0, MIN.1)
         .center()
         .theme(Some(tauri::Theme::Dark))
         .background_color(tauri::window::Color(13, 13, 16, 255))
@@ -104,7 +133,7 @@ fn main() {
 
     tauri::Builder::default()
         /* Une seule copie : relancer le Hub ouvre simplement sa fenêtre. */
-        .plugin(tauri_plugin_single_instance::init(|app, _args, _cwd| open_ui(app)))
+        .plugin(tauri_plugin_single_instance::init(|app, _args, _cwd| open_ui(app, None)))
         .plugin(tauri_plugin_autostart::init(MacosLauncher::LaunchAgent, Some(vec!["--silent"])))
         .setup(move |app| {
             let handle = app.handle().clone();
@@ -112,8 +141,9 @@ fn main() {
             let _ = std::fs::write(server::log_path(), "");
 
             /* ---------- Icône près de l'horloge ---------- */
-            let en = english();
-            let tx = move |fr: &'static str, e: &'static str| if en { e } else { fr };
+            let en = Arc::new(AtomicBool::new(english()));
+            let en0 = en.load(Ordering::Relaxed);
+            let tx = move |fr: &'static str, e: &'static str| if en0 { e } else { fr };
             let open = MenuItem::with_id(app, "open", tx("Ouvrir le Hub", "Open the Hub"), true, None::<&str>)?;
             let wl = MenuItem::with_id(app, "wl", tx("Wave Link : recherche…", "Wave Link: searching…"), false, None::<&str>)?;
             /* Version installée : lancement avec Windows activé au premier démarrage (décochable dans le menu). */
@@ -131,7 +161,9 @@ fn main() {
             let auto = CheckMenuItem::with_id(app, "auto", tx("Lancer avec Windows", "Start with Windows"), true, auto_on, None::<&str>)?;
             let quit = MenuItem::with_id(app, "quit", tx("Quitter le Hub", "Quit the Hub"), true, None::<&str>)?;
             let sep = PredefinedMenuItem::separator(app)?;
-            let menu = Menu::with_items(app, &[&open, &wl, &sep, &auto, &quit])?;
+            let upd = MenuItem::with_id(app, "update", tx("Rechercher les mises à jour…", "Check for updates…"), true, None::<&str>)?;
+            let sep2 = PredefinedMenuItem::separator(app)?;
+            let menu = Menu::with_items(app, &[&open, &wl, &sep, &auto, &upd, &sep2, &quit])?;
             let auto_item = auto.clone();
             TrayIconBuilder::with_id("hub")
                 .icon(Image::from_bytes(include_bytes!("../icons/tray.png"))?)
@@ -139,7 +171,8 @@ fn main() {
                 .menu(&menu)
                 .show_menu_on_left_click(false)
                 .on_menu_event(move |app, e| match e.id().as_ref() {
-                    "open" => open_ui(app),
+                    "open" => open_ui(app, None),
+                    "update" => open_ui(app, Some("update")),
                     "auto" => {
                         let al = app.autolaunch();
                         let on = al.is_enabled().unwrap_or(false);
@@ -151,27 +184,71 @@ fn main() {
                 })
                 .on_tray_icon_event(|tray, e| {
                     if let TrayIconEvent::Click { button: MouseButton::Left, button_state: MouseButtonState::Up, .. } = e {
-                        open_ui(tray.app_handle());
+                        open_ui(tray.app_handle(), None);
                     }
                 })
                 .build(app)?;
 
             /* ---------- Serveur local ---------- */
             let (ui_dir, widgets_dir) = dirs(&handle);
-            let wl_item = wl.clone();
+            /* Textes du menu qui changent : état de Wave Link, version disponible, langue. */
+            let wl_on = Arc::new(AtomicBool::new(false));
+            let next = Arc::new(Mutex::new(None::<String>));
+            let relabel = {
+                let (wl, open, auto, upd, quit, en, wl_on, next) = (wl.clone(), open.clone(), auto.clone(), upd.clone(), quit.clone(), en.clone(), wl_on.clone(), next.clone());
+                Arc::new(move || {
+                    let en = en.load(Ordering::Relaxed);
+                    let t = |fr: &'static str, e: &'static str| if en { e } else { fr };
+                    let _ = open.set_text(t("Ouvrir le Hub", "Open the Hub"));
+                    let _ = auto.set_text(t("Lancer avec Windows", "Start with Windows"));
+                    let _ = quit.set_text(t("Quitter le Hub", "Quit the Hub"));
+                    let _ = wl.set_text(if wl_on.load(Ordering::Relaxed) { t("Wave Link : connecté", "Wave Link: connected") } else { t("Wave Link : fermé", "Wave Link: closed") });
+                    let _ = upd.set_text(match next.lock().unwrap().as_deref() {
+                        Some(v) if en => format!("Install version {v}…"),
+                        Some(v) => format!("Installer la version {v}…"),
+                        None => t("Rechercher les mises à jour…", "Check for updates…").to_string(),
+                    });
+                })
+            };
+            let r = relabel.clone();
             let hub = server::Hub::new(
                 ui_dir,
                 widgets_dir,
                 Box::new(move |on| {
-                    let _ = wl_item.set_text(match (on, en) { (true, true) => "Wave Link: connected", (false, true) => "Wave Link: closed", (true, false) => "Wave Link : connecté", (false, false) => "Wave Link : fermé" });
+                    wl_on.store(on, Ordering::Relaxed);
+                    r();
                 }),
             );
+            let (h_quit, h_vis, h_auto, auto_item, r_upd, r_cfg, en_cfg) = (handle.clone(), handle.clone(), handle.clone(), auto.clone(), relabel.clone(), relabel, en.clone());
+            let _ = hub.shell.set(server::Shell {
+                quit: Box::new(move || h_quit.exit(0)),
+                visible: Box::new(move || h_vis.get_webview_window("main").is_some_and(|w| w.is_visible().unwrap_or(false))),
+                autostart: Box::new(move |on| {
+                    let al = h_auto.autolaunch();
+                    if let Some(on) = on {
+                        let _ = if on { al.enable() } else { al.disable() };
+                    }
+                    let now = al.is_enabled().unwrap_or(false);
+                    let _ = auto_item.set_checked(now);
+                    now
+                }),
+                update: Box::new(move |v| {
+                    *next.lock().unwrap() = v;
+                    r_upd();
+                }),
+                config: Box::new(move || {
+                    let e = english();
+                    if en_cfg.swap(e, Ordering::Relaxed) != e {
+                        r_cfg();
+                    }
+                }),
+            });
             let h2 = handle.clone();
             tauri::async_runtime::spawn(async move {
                 if let Err(e) = server::serve(hub).await {
                     server::log(&format!("port {} déjà pris : {}", server::PORT, e));
                     eprintln!("Edge Hub : le port {} est déjà pris ({}).", server::PORT, e);
-                    let text = if en {
+                    let text = if en.load(Ordering::Relaxed) {
                         "Edge Hub cannot start: another program is using port 18950.\n\nIt is often an older version still running. Quit it (icon next to the clock), then open Edge Hub again."
                     } else {
                         "Edge Hub ne peut pas démarrer : un autre programme utilise le port 18950.\n\nC\u{2019}est souvent une ancienne version encore ouverte. Quitte-la (icône près de l\u{2019}horloge), puis relance Edge Hub."
@@ -182,7 +259,7 @@ fn main() {
             });
 
             if !silent {
-                open_ui(&handle);
+                open_ui(&handle, None);
             }
             Ok(())
         })
@@ -190,6 +267,9 @@ fn main() {
         .on_window_event(|w, e| {
             if let WindowEvent::CloseRequested { api, .. } = e {
                 api.prevent_close();
+                if let (Ok(false), Ok(false), Ok(s), Ok(k)) = (w.is_maximized(), w.is_minimized(), w.inner_size(), w.scale_factor()) {
+                    update::set_pref(&data_dir(), "window", serde_json::json!([s.width as f64 / k, s.height as f64 / k]));
+                }
                 let _ = w.hide();
             }
         })

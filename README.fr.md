@@ -60,6 +60,8 @@ Chaque widget a son guide dans l'appli (page **Guides**) : à quoi il sert, comm
 
 Wave Link, Discord, Steam et l'agenda passent par Edge Hub : laisse-le tourner (il démarre avec Windows). Discord demande un réglage unique : Discord ne laisse piloter ton appli que par une appli que tu crées sur son portail développeur. La page **Connexions** te guide en cinq étapes.
 
+Ensuite, Edge Hub se met à jour lui-même : il cherche les nouvelles versions sur GitHub et les installe depuis **À propos**, où tu choisis aussi le canal stable ou bêta et l’installation automatique. Les widgets se mettent à jour en important les nouveaux fichiers dans iCUE.
+
 ## Essayer les widgets sans EDGE
 
 Le dépôt contient un simulateur : un écran de 2560 × 720 comme l'EDGE, des dispositions toutes faites, le panneau de réglages iCUE de chaque widget, des données de démo ou tes vrais logiciels, en français ou en anglais.
@@ -104,7 +106,7 @@ index.html          le simulateur
 
 ## Vie privée
 
-Edge Hub n'écoute que sur `127.0.0.1:18950` et refuse les requêtes venant de sites web. Les réglages sont dans `%APPDATA%\EdgeHub\config.json` ; le secret de ton appli Discord et ses jetons restent dans un fichier à part et ne sont jamais envoyés aux widgets. Les seuls services en ligne sont ceux que tu actives : Open-Meteo (météo), warframestat.us (Warframe), tes liens d'agenda, Discord et les images de Steam.
+Edge Hub n'écoute que sur `127.0.0.1:18950` et refuse les requêtes venant de sites web. Les réglages sont dans `%APPDATA%\EdgeHub\config.json` ; le secret de ton appli Discord et ses jetons restent dans un fichier à part et ne sont jamais envoyés aux widgets. À part GitHub, les seuls services en ligne sont ceux que tu actives : Open-Meteo (météo), warframestat.us (Warframe), tes liens d'agenda, Discord et les images de Steam. Pour chercher les mises à jour, il demande seulement à GitHub la liste des versions du projet ; l’installateur téléchargé est comparé à l’empreinte SHA-256 publiée par GitHub.
 
 ## Projet indépendant
 

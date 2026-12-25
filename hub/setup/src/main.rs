@@ -38,6 +38,29 @@ fn uninstall_mode() -> bool {
     std::env::args().any(|a| a == "--uninstall")
 }
 
+/// Lancé par le Hub après le téléchargement d'une nouvelle version : tout se fait sans question, puis le Hub se rouvre.
+fn update_mode() -> bool {
+    std::env::args().any(|a| a == "--update") && installed_dir().is_some()
+}
+
+fn autostart_on() -> bool {
+    hkcu().open_subkey(RUN).and_then(|k| k.get_value::<String, _>(NAME)).is_ok()
+}
+
+fn shortcut() -> Option<PathBuf> {
+    dirs::desktop_dir().map(|d| d.join(format!("{NAME}.lnk")))
+}
+
+/// Laisse au Hub le temps de se fermer : tant qu'il tourne, Windows refuse d'écrire dans son fichier.
+fn wait_closed(exe: &Path) {
+    for _ in 0..60 {
+        if !exe.is_file() || std::fs::OpenOptions::new().write(true).open(exe).is_ok() {
+            return;
+        }
+        std::thread::sleep(std::time::Duration::from_millis(250));
+    }
+}
+
 /// Dossier où Edge Hub est installé (écrit par l'installateur NSIS), s'il y est vraiment.
 fn installed_dir() -> Option<PathBuf> {
     let d: String = hkcu().open_subkey(DIR_KEY).ok()?.get_value("").ok()?;
@@ -61,9 +84,9 @@ fn data_dir() -> Option<PathBuf> {
 fn info() -> Value {
     json!({
         "version": VERSION,
-        "mode": if uninstall_mode() { "uninstall" } else { "install" },
+        "mode": if uninstall_mode() { "uninstall" } else if update_mode() { "update" } else { "install" },
         "dir": installed_dir().unwrap_or_else(default_dir),
-        "installed": installed_dir().map(|d| json!({ "dir": d, "version": installed_version() })),
+        "installed": installed_dir().map(|d| json!({ "dir": d, "version": installed_version(), "autostart": autostart_on(), "desktop": shortcut().is_some_and(|l| l.is_file()) })),
         "data": data_dir().map(|d| d.is_dir()).unwrap_or(false),
     })
 }
@@ -93,6 +116,9 @@ fn set_autostart(dir: &Path, on: bool) -> Result<(), String> {
 }
 
 fn do_install(o: InstallOpts) -> Result<Value, String> {
+    if let (true, Some(d)) = (update_mode(), installed_dir()) {
+        wait_closed(&d.join(EXE));
+    }
     let tmp = std::env::temp_dir().join(format!("EdgeHub-{VERSION}-files.exe"));
     std::fs::write(&tmp, PAYLOAD).map_err(err)?;
     let status = Command::new(&tmp).arg("/S").creation_flags(NO_WINDOW).status().map_err(err);
@@ -114,8 +140,8 @@ fn do_install(o: InstallOpts) -> Result<Value, String> {
     k.set_value("QuietUninstallString", &format!("\"{}\" /S", dir.join("uninstall.exe").display())).map_err(err)?;
 
     if !o.desktop {
-        if let Some(d) = dirs::desktop_dir() {
-            let _ = std::fs::remove_file(d.join(format!("{NAME}.lnk")));
+        if let Some(l) = shortcut() {
+            let _ = std::fs::remove_file(l);
         }
     }
     set_autostart(&dir, o.autostart)?;
@@ -171,7 +197,12 @@ async fn uninstall(remove_data: bool) -> Result<Value, String> {
 #[tauri::command]
 fn open_hub() -> Result<(), String> {
     let dir = installed_dir().ok_or("Edge Hub is not installed")?;
-    Command::new(dir.join(EXE)).current_dir(&dir).creation_flags(DETACHED).spawn().map_err(err)?;
+    let mut c = Command::new(dir.join(EXE));
+    /* Mise à jour lancée fenêtre fermée : le Hub revient sans fenêtre. */
+    if update_mode() && !std::env::args().any(|a| a == "--show") {
+        c.arg("--silent");
+    }
+    c.current_dir(&dir).creation_flags(DETACHED).spawn().map_err(err)?;
     Ok(())
 }
 
